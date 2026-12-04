@@ -7,8 +7,9 @@
 // - le démarrage de la page et la mise à jour à chaque tick.
 //
 // Le reste est rangé dans :
-// - grille.js    : la grille (clics, glisser, zones, déplacement),
-// - panneaux.js  : la boutique, le menu Vente et le panneau Détails.
+// - effets.js    : les petites animations (compteurs, secousse…),
+// - grille.js    : la maquette 3D (clics, glisser, zones, déplacement),
+// - panneaux.js  : le dock, le menu Vente et le panneau Détails.
 //
 // Principe : les boutons, les cases à cocher et la liste déroulante sont
 // créés une fois (et recréés seulement quand un palier s'ouvre), pour
@@ -121,6 +122,33 @@ function decrireQuantites(quantites) {
   return morceaux.join(" + ");
 }
 
+// Échappe un texte avant de le mettre dans du HTML (au cas où un nom de
+// data.js contiendrait un jour < > & ou des guillemets).
+function echapper(texte) {
+  return String(texte).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// Une recette en icônes, pour les vignettes et les infobulles :
+// « 2 🪨 → 1 🔲 2 s ». Chaque icône garde le nom du produit en infobulle
+// du navigateur (title) et pour les lecteurs d'écran.
+function recetteEnIcones(idRecette) {
+  const recette = DONNEES.recettes[idRecette];
+  function quantites(liste) {
+    const morceaux = [];
+    for (const idProduit in liste) {
+      const produit = DONNEES.produits[idProduit];
+      morceaux.push('<span class="qte">' + liste[idProduit] +
+        ' <span class="ic" role="img" aria-label="' + echapper(produit.nom) + '" title="' + echapper(produit.nom) + '">' +
+        echapper(produit.icone || produit.nom) + "</span></span>");
+    }
+    return morceaux.join(" + ");
+  }
+  return '<span class="recette">' + quantites(recette.entrees) + ' <span class="fleche">→</span> ' +
+    quantites(recette.sorties) + ' <span class="duree">' +
+    formaterNombre(dureeEnSecondes(idRecette)) + " " + T.secondes + "</span></span>";
+}
+
 // Décrit une recette : « 2 Fer → 1 Plaque de fer (2 s) ».
 // Pour un extracteur (pas d'entrée) : « → 1 Fer (1 s) ».
 function decrireRecette(idRecette) {
@@ -130,19 +158,146 @@ function decrireRecette(idRecette) {
     " (" + formaterNombre(dureeEnSecondes(idRecette)) + " " + T.secondes + ")";
 }
 
-// Affiche dans la barre de message le résultat d'une action du moteur.
+// ---------------------------------------------------------------------
+// Bandeau de message (en bas de l'écran)
+// ---------------------------------------------------------------------
+// Il apparaît, reste quelques secondes, puis s'efface. "genre" change
+// sa couleur : "" (info), "erreur" ou "communique" (annonces ironiques,
+// qui restent plus longtemps). "persistant" : il ne s'efface pas seul.
+
+let minuterieMessage = null;
+// Avertissement important (autre onglet, sauvegarde impossible) : il
+// revient dès que le message suivant s'efface.
+let messagePersistant = null;
+
+function montrerMessage(texte, genre, persistant) {
+  if (persistant) messagePersistant = { texte: texte, genre: genre };
+  const zone = document.getElementById("message");
+  zone.textContent = texte;
+  zone.className = "visible " + (genre || "");
+  clearTimeout(minuterieMessage);
+  if (persistant) return;
+  // Le temps de lecture grandit avec la longueur du texte.
+  const duree = Math.min(12000, 2500 + texte.length * 55) * (genre === "communique" ? 1.3 : 1);
+  minuterieMessage = setTimeout(cacherMessage, duree);
+}
+
+function cacherMessage() {
+  clearTimeout(minuterieMessage);
+  if (messagePersistant) {
+    montrerMessage(messagePersistant.texte, messagePersistant.genre, true);
+    return;
+  }
+  const zone = document.getElementById("message");
+  zone.classList.remove("visible");
+}
+
+// Affiche le résultat d'une action du moteur.
 // "resultat" vaut { ok, message, valeurs }.
 function afficherResultat(resultat) {
-  const zone = document.getElementById("message");
-  zone.textContent = remplir(T[resultat.message], resultat.valeurs);
-  zone.className = resultat.ok ? "" : "erreur";
+  montrerMessage(remplir(T[resultat.message], resultat.valeurs), resultat.ok ? "" : "erreur");
 }
 
 // Affiche un simple texte d'aide (pas une erreur).
-function afficherAide(texte) {
-  const zone = document.getElementById("message");
-  zone.textContent = texte;
-  zone.className = "";
+function afficherAide(texte, persistant) {
+  montrerMessage(texte, "", persistant);
+}
+
+
+// ---------------------------------------------------------------------
+// Infobulles
+// ---------------------------------------------------------------------
+// Une seule infobulle pour toute la page. Chaque élément qui en a une
+// reçoit une fonction qui fabrique son contenu (du HTML) au moment où
+// elle s'affiche : il est donc toujours à jour (prix, vitesse…).
+//   definirInfobulle(bouton, function () { return "<strong>Mine</strong>"; });
+// Elle suit la souris, ou se place sous l'élément quand on y arrive au
+// clavier (touche Tab).
+
+function definirInfobulle(element, fabriquerContenu) {
+  element.infobulle = fabriquerContenu;
+}
+
+// L'élément (ou son parent le plus proche) qui a une infobulle, ou null.
+function porteurInfobulle(element) {
+  while (element && element !== document.body) {
+    if (element.infobulle) return element;
+    element = element.parentElement;
+  }
+  return null;
+}
+
+let porteurActuel = null;
+let minuterieInfobulle = null;
+
+function installerInfobulles() {
+  const bulle = document.getElementById("infobulle");
+
+  function cacher() {
+    clearTimeout(minuterieInfobulle);
+    if (porteurActuel) porteurActuel.removeAttribute("aria-describedby");
+    porteurActuel = null;
+    bulle.classList.remove("visible");
+  }
+
+  // Remplit et montre la bulle. x, y : où la placer (coin haut gauche).
+  function montrer(porteur, x, y) {
+    const contenu = porteur.infobulle();
+    if (!contenu) {
+      bulle.classList.remove("visible");
+      return;
+    }
+    bulle.innerHTML = contenu;
+    bulle.classList.add("visible");
+    // Les lecteurs d'écran lisent la bulle avec l'élément.
+    porteur.setAttribute("aria-describedby", "infobulle");
+    placer(x, y);
+  }
+
+  // Garde la bulle dans la fenêtre.
+  function placer(x, y) {
+    const largeur = bulle.offsetWidth, hauteur = bulle.offsetHeight;
+    const gauche = Math.min(x + 16, window.innerWidth - largeur - 8);
+    let haut = y + 20;
+    if (haut + hauteur > window.innerHeight - 8) haut = y - hauteur - 12;
+    bulle.style.left = Math.max(8, gauche) + "px";
+    bulle.style.top = Math.max(8, haut) + "px";
+  }
+
+  document.addEventListener("pointerover", function (evenement) {
+    if (geste) return; // pendant un glisser sur la grille, pas de bulle
+    const porteur = porteurInfobulle(evenement.target);
+    if (porteur === porteurActuel) return;
+    if (!porteur) { cacher(); return; }
+    porteurActuel = porteur;
+    clearTimeout(minuterieInfobulle);
+    const x = evenement.clientX, y = evenement.clientY;
+    // Petit délai pour la première bulle (sinon elles clignotent quand on
+    // traverse la page) ; aucun délai quand une bulle est déjà ouverte.
+    const delai = bulle.classList.contains("visible") ? 0 : 350;
+    minuterieInfobulle = setTimeout(function () {
+      if (porteurActuel === porteur) montrer(porteur, x, y);
+    }, delai);
+  });
+
+  document.addEventListener("pointermove", function (evenement) {
+    if (geste) { cacher(); return; }
+    if (bulle.classList.contains("visible")) placer(evenement.clientX, evenement.clientY);
+  });
+  document.addEventListener("pointerdown", cacher);
+
+  // Au clavier : la bulle s'ouvre sous l'élément qui reçoit le focus.
+  document.addEventListener("focusin", function (evenement) {
+    const porteur = porteurInfobulle(evenement.target);
+    if (!porteur || !evenement.target.matches(":focus-visible")) return;
+    porteurActuel = porteur;
+    const cadre = porteur.getBoundingClientRect();
+    montrer(porteur, cadre.left, cadre.bottom - 12);
+  });
+  document.addEventListener("focusout", cacher);
+  document.addEventListener("keydown", function (evenement) {
+    if (evenement.key === "Escape") cacher();
+  });
 }
 
 
@@ -284,21 +439,29 @@ function initialiserInterface(etat, palierDejaAnnonce) {
   // Textes fixes de la page, lus dans la config.
   document.title = T.titre;
   document.getElementById("titre").textContent = T.titre;
-  document.getElementById("libelle-argent").textContent = T.argent;
-  document.getElementById("libelle-fortune").textContent = T.fortune;
-  document.getElementById("bloc-fortune").title = T.aideFortune;
-  document.getElementById("libelle-pollution").textContent = T.pollution;
-  document.getElementById("titre-communication").textContent = T.communication;
-  document.getElementById("aide-communication").textContent = T.aideCommunication;
-  document.getElementById("titre-boutique").textContent = T.boutique;
-  document.getElementById("aide-boutique").textContent = T.aideBoutique + " " + T.aideVoisinage;
-  document.getElementById("titre-vente").textContent = T.vente;
-  document.getElementById("aide-vente").textContent = T.aideVente;
-  document.getElementById("aide-marge").textContent = T.aideMarge;
-  document.getElementById("titre-info").textContent = T.infoTitre;
+  document.getElementById("icone-pollution").textContent = T.iconePollution;
   document.getElementById("confirmation-oui").textContent = T.oui;
   document.getElementById("confirmation-non").textContent = T.non;
+  document.getElementById("dock").setAttribute("aria-label", T.boutique);
+  document.getElementById("vente").setAttribute("aria-label", T.vente);
+  document.getElementById("details").setAttribute("aria-label", T.infoTitre);
 
+  // Les textes d'aide de la barre du haut passent dans les infobulles.
+  definirInfobulle(document.getElementById("bloc-argent"), function () {
+    return "<strong>" + T.argent + "</strong>";
+  });
+  definirInfobulle(document.getElementById("bloc-fortune"), function () {
+    return "<p><strong>" + T.fortune + " : " + formaterArgent(etatJeu.fortune) + "</strong></p><p>" +
+      document.getElementById("prochain-palier").textContent + "</p><p class=\"aide\">" + T.aideFortune + "</p>";
+  });
+  definirInfobulle(document.getElementById("bloc-pollution"), infobullePollution);
+  // Atteignables au clavier (touche Tab), pour lire leur infobulle.
+  for (const id of ["bloc-argent", "bloc-fortune", "bloc-pollution"]) {
+    document.getElementById(id).tabIndex = 0;
+  }
+
+  installerInfobulles();
+  installerReglageAnimations(); // effets.js
   construireGrille();   // grille.js
   installerGestes();    // grille.js
   document.getElementById("agrandir").onclick = clicAgrandir; // grille.js
@@ -308,6 +471,14 @@ function initialiserInterface(etat, palierDejaAnnonce) {
   afficherDetails();    // panneaux.js
   afficherAide(T.aideDepart);
   palierAffiche = palierDejaAnnonce;
+
+  // Échap repose l'outil choisi.
+  // Échap lâche aussi un bâtiment en cours de déplacement.
+  document.addEventListener("keydown", function (evenement) {
+    if (evenement.key !== "Escape" || document.querySelector("dialog[open]")) return;
+    annulerGeste();
+    if (outilChoisi !== null) choisirOutil(null);
+  });
 
   mettreAJourAffichage(); // annonce les paliers débloqués pendant l'absence
 }
@@ -331,6 +502,20 @@ function verifierNouveauPalier() {
   construireCommunication();
   construireVente();
 
+  // Les nouveautés du dock apparaissent une à une (pas au démarrage).
+  if (ancien !== null && !mouvementReduit()) {
+    let delai = 0;
+    for (const idBatiment of batimentsDisponibles(etatJeu)) {
+      if (DONNEES.batiments[idBatiment].palier <= ancien) continue;
+      const tuile = document.getElementById("outil-" + idBatiment);
+      tuile.style.animationDelay = delai + "ms";
+      tuile.classList.add("nouveaute");
+      tuile.addEventListener("animationend", function () { tuile.classList.remove("nouveaute"); }, { once: true });
+      delai += 90;
+    }
+    rejouerAnimation(document.getElementById("bloc-fortune"), "palier-gagne");
+  }
+
   const messages = DONNEES.paliers
     .filter(function (p) { return p.id > ancien && p.id <= etatJeu.palier && p.messageDeblocage; })
     .map(function (p) { return p.messageDeblocage; });
@@ -348,6 +533,12 @@ function verifierAnnonces() {
   if (pollution) {
     etatJeu.annonces.pollution = pollution.seuil;
     messages.push(pollution.texte);
+    // Un seuil de pollution franchi : la maquette tremble (effets.js),
+    // et la jauge tressaute.
+    if (palierAffiche !== null) {
+      secouer(0.45);
+      rejouerAnimation(document.getElementById("bloc-pollution"), "tressaute");
+    }
   }
   const fortune = nouvelleAnnonce(DONNEES.messagesFortune, etatJeu.fortune, etatJeu.annonces.fortune);
   if (fortune) {
@@ -371,41 +562,82 @@ function nouvelleAnnonce(liste, valeur, dejaAnnonce) {
 }
 
 // Fortune et objectif du prochain palier, dans la barre du haut.
+// La barre se remplit entre le palier actuel et le suivant.
 function mettreAJourFortune() {
-  document.getElementById("fortune").textContent = formaterArgent(etatJeu.fortune);
-
   const suivant = prochainPalier(etatJeu);
-  document.getElementById("prochain-palier").textContent = suivant
+  const actuel = DONNEES.paliers.find(function (p) { return p.id === etatJeu.palier; });
+  const depart = actuel ? actuel.fortuneCible : 0;
+  ecrire("prochain-palier", suivant
     ? remplir(T.prochainPalier, { nom: suivant.nom, montant: suivant.fortuneCible })
-    : T.tousPaliers;
+    : T.tousPaliers);
+  ecrire("palier", nomPalier(etatJeu.palier));
+
+  // Fortune affichée « fortune / objectif ».
+  const texte = suivant
+    ? formaterArgent(etatJeu.fortune) + " / " + formaterArgent(suivant.fortuneCible)
+    : formaterArgent(etatJeu.fortune);
+  ecrire("fortune", texte);
+
+  const part = suivant ? (etatJeu.fortune - depart) / (suivant.fortuneCible - depart) : 1;
+  document.getElementById("barre-palier").style.width = Math.max(0, Math.min(100, part * 100)) + "%";
 }
 
 // Jauge de pollution mondiale, telle que le greenwashing la montre.
 // L'infobulle donne toujours les chiffres réels (« en annexe »).
+// Le ciel, lui, suit la VRAIE pollution : on ne maquille pas le ciel.
 function mettreAJourPollution() {
   const affichee = pollutionAffichee(etatJeu);
   const jauge = document.getElementById("jauge");
   const remplie = document.getElementById("jauge-remplie");
-  const texte = document.getElementById("pollution");
 
   if (affichee.masquee) {
     // « Neutralité carbone 2090 » : plus de jauge, un slogan.
-    jauge.style.display = "none";
-    texte.textContent = T.jaugeMasquee;
+    jauge.hidden = true;
+    ecrire("pollution", T.jaugeMasquee);
   } else {
-    jauge.style.display = "";
+    jauge.hidden = false;
     remplie.style.width = Math.min(100, affichee.valeur / DONNEES.partie.pollutionMax * 100) + "%";
-    texte.textContent = formaterPollution(affichee.valeur);
+    ecrire("pollution", formaterPollution(affichee.valeur));
   }
-  remplie.className = affichee.verte ? "verte" : "";
+  remplie.classList.toggle("verte", affichee.verte);
 
-  let infobulle = T.aidePollution;
+  const reelle = Math.min(1, etatJeu.pollution / DONNEES.partie.pollutionMax);
+  document.getElementById("smog").style.opacity = Math.min(1, reelle * 1.2);
+  // Au-delà de 75 %, la jauge (et l'icône) s'affolent doucement.
+  document.getElementById("bloc-pollution").classList.toggle("alerte", reelle >= 0.75);
+}
+
+// Infobulle de la jauge : à quoi elle sert, et les chiffres réels si
+// le joueur a acheté du greenwashing.
+function infobullePollution() {
+  let html = "<p><strong>" + T.pollution + "</strong></p><p>" + T.aidePollution + "</p>";
   if (Object.keys(etatJeu.greenwashing).length > 0) {
-    infobulle += "\n" + remplir(T.chiffresReels, {
+    html += '<p class="aide">' + remplir(T.chiffresReels, {
       n: Math.floor(etatJeu.pollution / DONNEES.partie.pollutionMax * 1000) / 10
-    });
+    }) + "</p>";
   }
-  document.getElementById("bloc-pollution").title = infobulle;
+  return html;
+}
+
+// Argent : le compteur défile, et la différence s'envole à côté
+// (« +12 $ » en vert pour les ventes, « −120 $ » en rouge pour les achats).
+let dernierArgent = null;
+let derniereFortune = null;
+
+function mettreAJourArgent() {
+  const argent = etatJeu.argent;
+  animerNombre(document.getElementById("argent"), argent, formaterArgent); // effets.js
+
+  if (dernierArgent !== null) {
+    const gains = document.getElementById("gains");
+    const ventes = etatJeu.fortune - derniereFortune;   // gagné en vendant
+    const autre = argent - dernierArgent - ventes;       // dépensé (< 0) ou remboursé (> 0)
+    if (ventes >= 0.01) texteVolant(gains, "+" + formaterArgent(Math.round(ventes * 100) / 100), "gain");
+    if (autre <= -0.01) texteVolant(gains, "−" + formaterArgent(Math.round(-autre * 100) / 100), "perte");
+    if (autre >= 0.01) texteVolant(gains, "+" + formaterArgent(Math.round(autre * 100) / 100), "gain");
+  }
+  dernierArgent = argent;
+  derniereFortune = etatJeu.fortune;
 }
 
 
@@ -417,10 +649,9 @@ function mettreAJourAffichage() {
   // Palier débloqué et annonces : un seul affichage, palier d'abord (sinon
   // le second message effacerait le premier).
   const messages = verifierNouveauPalier().concat(verifierAnnonces());
-  if (messages.length > 0) afficherAide(messages.join(" "));
+  if (messages.length > 0) montrerMessage(messages.join(" "), "communique");
 
-  document.getElementById("argent").textContent = formaterArgent(etatJeu.argent);
-  document.getElementById("palier").textContent = nomPalier(etatJeu.palier);
+  mettreAJourArgent();
   mettreAJourFortune();
   mettreAJourPollution();
 

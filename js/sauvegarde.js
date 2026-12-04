@@ -178,7 +178,7 @@ function reparerCase(caseSauvee) {
 
   // Bâtiment de support : il n'a ni recette ni fabrication.
   if (batiment.recettes.length === 0) {
-    return { batiment: caseSauvee.batiment, recette: null, progression: 0, enCours: false, enAttente: false };
+    return { batiment: caseSauvee.batiment, recette: null, progression: 0, enCours: false, enAttente: false, fabrications: 0 };
   }
 
   // Recette disparue ou interdite pour ce bâtiment : on prend la première.
@@ -208,7 +208,9 @@ function reparerCase(caseSauvee) {
     recette: recette,
     progression: progression,
     enCours: enCours,
-    enAttente: caseSauvee.enAttente === true
+    enAttente: caseSauvee.enAttente === true,
+    // Nombre de fabrications terminées (pour les animations seulement).
+    fabrications: (estUnNombre(caseSauvee.fabrications) && caseSauvee.fabrications >= 0) ? caseSauvee.fabrications : 0
   };
 }
 

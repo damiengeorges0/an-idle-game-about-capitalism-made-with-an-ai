@@ -172,7 +172,7 @@ document.addEventListener("visibilitychange", function () {
 window.addEventListener("storage", function (evenement) {
   if (evenement.key === DONNEES.partie.cleSauvegarde) {
     autreOngletActif = true;
-    afficherAide(T.autreOnglet);
+    afficherAide(T.autreOnglet, true); // reste affiché
   }
 });
 
@@ -182,7 +182,7 @@ function enregistrer() {
 
   if (!sauvegarderPartie(etat) && !sauvegardeBloquee) {
     sauvegardeBloquee = true;
-    afficherAide(T.sauvegardeImpossible);
+    afficherAide(T.sauvegardeImpossible, true); // reste affiché
   }
 }
 

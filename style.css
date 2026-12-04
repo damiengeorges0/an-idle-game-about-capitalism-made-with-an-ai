@@ -1,602 +1,1148 @@
 /* =====================================================================
-   style.css : l'habillage. Interface volontairement simple : formes et
-   couleurs (pas de dessins en v1).
+   style.css : l'habillage.
+   ---------------------------------------------------------------------
+   Idée : une maquette d'usine posée sous un ciel qui jaunit. Le ciel
+   suit la VRAIE pollution ; tout le reste reste calme et discret pour
+   laisser la maquette au centre.
+
    Règles suivies :
-   - textes d'au moins 12 px, la plupart à 14-15 px ;
-   - contraste suffisant (texte gris foncé, jamais gris clair sur blanc) ;
-   - une couleur n'est jamais le SEUL signal : trop cher = gris + bordure
-     en pointillés, en attente = bordure en pointillés + infobulle ;
+   - très peu de texte à l'écran : icônes, nombres, et des infobulles ;
+   - contraste suffisant, et une couleur n'est jamais le SEUL signal
+     (trop cher = grisé + bordure en pointillés) ;
    - le focus clavier est bien visible ;
-   - les animations s'arrêtent si le joueur a demandé moins de mouvement
-     dans son système (prefers-reduced-motion).
+   - les animations s'arrêtent si le joueur a demandé moins de
+     mouvement dans son système, ou via le bouton ✨ (tout en bas).
+
+   Sommaire : 1. palette  2. page et barre du haut  3. dock
+              4. maquette 3D  5. animations de la maquette
+              6. menu Vente  7. Détails  8. bandeau, infobulle, fenêtres
+              9. petits écrans et mouvement réduit
    ===================================================================== */
 
-/* --- Palette (modifiable ici, d'un seul coup) --- */
+/* --- 1. Palette (modifiable ici, d'un seul coup) --- */
 :root {
-  --fond: #eceff1;
-  --carte: #ffffff;
-  --bordure: #c9d0d4;
-  --texte: #1d2327;
-  --texte-doux: #4a5459;    /* aides et détails : contraste > 4.5:1 sur blanc */
-  --barre-haut: #263238;
-  --accent: #2a6fdb;        /* focus, liens, zone de construction */
-  --bonus: #11661f;
-  --malus: #a01818;
-  --selection: #ffe08a;
-  --pollution: #7a4a1e;
-  --greenwashing: #2e9e3f;
+  --ciel: #bcd6dc;        /* ciel propre */
+  --smog: #6e5a3c;        /* ciel pollué */
+  --dalle: #d9dcd6;       /* le sol de la maquette */
+  --encre: #1f2a2e;       /* textes et sélection */
+  --encre-douce: #4d5a5f; /* aides : contraste > 4.5:1 sur les panneaux clairs */
+  --billet: #2f8f5b;      /* l'argent, les bonus */
+  --alarme: #c2412d;      /* erreurs, pollution, marges négatives */
+  --verre: rgba(255, 255, 255, 0.74); /* fond des panneaux */
+  --focus: #1d6fd8;
+
+  --chiffres: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --texte: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+
+  /* Les deux rotations de la vue isométrique (caméra fixe), et leur
+     inverse : un élément « billboard » (icône, fumée, étiquette) annule
+     la rotation pour rester face à nous. */
+  --iso: rotateX(60deg) rotateZ(45deg);
+  --face-camera: rotateZ(-45deg) rotateX(-60deg);
 }
 
+/* --- 2. Page et barre du haut --- */
 body {
-  font-family: "Segoe UI", Arial, sans-serif;
-  font-size: 15px;
   margin: 0;
-  background: var(--fond);
-  color: var(--texte);
+  font-family: var(--texte);
+  font-size: 14px;
+  color: var(--encre);
+  min-height: 100vh;
 }
+
+button, input, select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button { cursor: pointer; }
+button:disabled { cursor: default; }
 
 /* Focus clavier : un cadre bleu bien visible sur tout ce qui se clique. */
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 3px solid var(--accent);
+:focus-visible {
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
-button {
-  font-family: inherit;
-}
-
-/* --- Barre du haut --- */
-#barre-haut {
-  display: flex;
-  gap: 28px;
-  align-items: center;
-  flex-wrap: wrap;
-  padding: 10px 16px;
-  background: var(--barre-haut);
-  color: white;
-}
-
-#barre-haut h1 {
-  margin: 0;
-  font-size: 19px;
-}
-
-#prochain-palier {
-  font-size: 14px;
-  color: #cfd8dc;
-}
-
-#bloc-fortune,
-#bloc-pollution {
-  cursor: help; /* une infobulle explique ce qu'est la fortune / la pollution */
-}
-
-/* Jauge de pollution mondiale */
-#jauge {
-  display: inline-block;
-  width: 160px;
-  height: 14px;
-  border: 1px solid #b0bec5;
-  border-radius: 7px;
-  background: #eceff1;
-  vertical-align: middle;
-  overflow: hidden;
-}
-
-#jauge-remplie {
-  display: block;
-  height: 100%;
-  /* Rayures qui défilent : de la fumée qui avance. */
-  background: repeating-linear-gradient(-45deg,
-    var(--pollution) 0 8px, #5c3613 8px 16px);
-  background-size: 23px 23px;
-  animation: fumee 1.5s linear infinite;
-}
-
-#jauge-remplie.verte {
-  /* après le logo vert : même fumée, mais en vert */
-  background: repeating-linear-gradient(-45deg,
-    var(--greenwashing) 0 8px, #237a30 8px 16px);
-  background-size: 23px 23px;
-}
-
-@keyframes fumee {
-  from { background-position: 0 0; }
-  to { background-position: 23px 0; }
-}
-
-/* --- Barre de message --- */
-#message {
-  min-height: 1.3em;
-  margin: 0;
-  padding: 8px 16px;
-  font-style: italic;
-  background: #fffbe6;
-  border-bottom: 1px solid #eadfa6;
-}
-
-#message:empty {
-  background: none;
-  border-bottom-color: transparent;
-}
-
-#message.erreur {
-  color: var(--malus);
-  font-style: normal;
-  font-weight: bold;
-}
-
-/* --- Les trois colonnes --- */
-#jeu {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  flex-wrap: wrap; /* sur un petit écran, les colonnes passent dessous */
-  padding: 16px;
-}
-
-#panneau-boutique,
-#panneau-centre,
-#panneau-droite {
-  background: var(--carte);
-  border: 1px solid var(--bordure);
-  border-radius: 6px;
-  padding: 12px;
-}
-
-h2 {
-  font-size: 17px;
-  margin: 0 0 6px 0;
-}
-
-.aide {
-  font-size: 13px;
-  color: var(--texte-doux);
-  margin: 0 0 8px 0;
-}
-
-/* --- Boutique et Communication --- */
-#panneau-boutique {
-  width: 290px;
-  flex-shrink: 0;
-}
-
-#titre-communication {
-  margin-top: 18px;
-}
-
-#boutique button,
-#communication button {
-  display: block;
-  width: 100%;
-  margin-bottom: 5px;
-  padding: 7px 8px;
-  text-align: left;
-  cursor: pointer;
-  border: 2px solid var(--bordure);
-  border-radius: 5px;
-  background: white;
-  color: var(--texte);
-  font-size: 14px;
-}
-
-#boutique button:hover,
-#communication button:hover {
-  border-color: #78909c;
-}
-
-#boutique .titre-palier {
-  font-size: 14px;
-  margin: 12px 0 5px 0;
-  color: var(--texte-doux);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-#boutique button.selectionne {
-  border-color: var(--texte);
-  background: var(--selection);
-}
-
-/* Trop cher : texte grisé ET bordure en pointillés (pas seulement une couleur) */
-#boutique button.trop-cher,
-#communication button.trop-cher {
-  border-style: dashed;
-}
-
-#boutique button.trop-cher .nom-batiment,
-#communication button.trop-cher .nom-batiment {
-  color: #6b7378;
-}
-
-/* Greenwashing déjà acquis */
-#communication button.achete {
-  cursor: default;
-  background: #eef7ef;
-  border-color: #8fc79a;
-}
-
-/* Les lignes écrites sous le nom (recettes, effets, description) */
-#boutique .recette-boutique,
-#communication .recette-boutique {
-  display: block;
-  font-size: 12.5px;
-  color: var(--texte-doux);
-  margin-top: 2px;
-  padding-left: 20px;
-}
-
-/* La phrase « communication d'entreprise » */
-.description {
-  font-style: italic;
-}
-
-.pastille {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-right: 6px;
-  border: 1px solid #333;
-  border-radius: 2px;
-  vertical-align: middle;
-}
-
-/* --- Centre : grille et menu Vente --- */
-#panneau-centre {
-  flex-shrink: 0;
-}
-
-/* Les textes et le tableau ne s'étirent pas sur toute la largeur d'une
-   grande grille : ils passent à la ligne. */
-#panneau-centre > p,
-#panneau-centre > h2 {
-  max-width: 600px;
-}
-
-#grille {
-  display: grid;
-  gap: 3px;
-  margin-bottom: 10px;
-  /* Pas de sélection de texte ni de défilement pendant un glisser */
-  user-select: none;
-  touch-action: none;
-  /* le nombre de colonnes est réglé par grille.js */
-}
-
-.case {
-  /* taille réglée par grille.js selon la taille de la grille */
-  width: var(--taille-case, 70px);
-  height: var(--taille-case, 70px);
-  background: #dfe4e7;
-  border: 2px solid #c3cbd0;
-  border-radius: 4px;
-  box-sizing: border-box;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  font-size: 13px;
-  font-weight: bold;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  line-height: 1.15;
-  color: white;
-  text-shadow: 0 0 3px #000, 0 0 2px #000;
-}
-
-/* Grande grille, petites cases : on allège le contenu. */
-#grille.petites-cases .case {
-  font-size: 12px;
-}
-
-#grille.petites-cases .produit-case {
-  display: none;
-}
-
-/* Bâtiment de couleur claire : texte sombre (grille.js choisit). */
-.case.texte-sombre {
-  color: #111;
-  text-shadow: 0 0 3px #fff, 0 0 2px #fff;
-}
-
-/* Le produit fabriqué, écrit en petit sous le sigle */
-.case .produit-case {
-  font-size: 11px;
-  font-weight: normal;
-}
-
-/* Vitesse d'un bâtiment (si elle n'est pas de 100 %) */
-.case .vitesse-case {
-  font-size: 11px;
-  padding: 0 3px;
-  margin-top: 1px;
-  border-radius: 3px;
-  text-shadow: none;
-}
-
-/* Aperçu de la vitesse sur une case vide, quand un bâtiment est choisi */
-.case .apercu-vitesse {
-  font-size: 14px;
-  text-shadow: none;
-  color: #5f6b70; /* 100 % : discret, pour que bonus et malus ressortent */
-}
-
-.rapide {
-  background: #d4f5d4;
-  color: var(--bonus) !important;
-}
-
-.lent {
-  background: #f8d4d4;
-  color: var(--malus) !important;
-}
-
-.case .apercu-vitesse.rapide,
-.case .apercu-vitesse.lent {
-  padding: 2px 4px;
-  border-radius: 3px;
-}
-
-.case:hover {
-  border-color: #37474f;
-}
-
-.case.selectionnee {
-  border: 3px solid #000;
-  box-shadow: 0 0 0 2px var(--selection);
-}
-
-/* Il manque des matières : bordure rouge en pointillés */
-.case.en-attente {
-  border: 3px dashed var(--malus);
-}
-
-/* Le bâtiment travaille : un petit voyant qui clignote dans le coin. */
-.case.actif::after {
-  content: "";
+.sr-only {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
-  animation: voyant 1s ease-in-out infinite alternate;
-}
-
-@keyframes voyant {
-  from { opacity: 0.25; }
-  to { opacity: 1; }
-}
-
-/* Zone en cours de sélection (construire / démolir) */
-.case.zone-construire {
-  outline: 3px solid var(--accent);
-  outline-offset: -3px;
-}
-
-.case.zone-demolir {
-  outline: 3px solid var(--malus);
-  outline-offset: -3px;
-}
-
-/* Déplacement : case de départ et case visée */
-.case.deplace {
-  opacity: 0.5;
-}
-
-.case.cible {
-  outline: 3px dashed #000;
-  outline-offset: -3px;
-}
-
-/* Petite barre de progression en bas de la case */
-.case .barre {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 5px;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
-}
-
-/* Bouton « Agrandir la grille » */
-#agrandir {
-  display: block;
-  margin: 0 0 16px 0;
-  padding: 6px 12px;
-  font-size: 14px;
-  cursor: pointer;
-  border: 2px solid var(--bordure);
-  border-radius: 5px;
-  background: white;
-  color: var(--texte);
-}
-
-#agrandir.trop-cher {
-  color: #6b7378;
-  border-style: dashed;
-}
-
-/* --- Menu Vente --- */
-#vente {
-  border-collapse: collapse;
-  background: white;
-  font-size: 14px;
-}
-
-#vente th,
-#vente td {
-  border: 1px solid #d5dbde;
-  padding: 4px 8px;
-  text-align: left;
-}
-
-#vente th {
-  background: #f3f5f6;
-}
-
-#vente tbody tr:nth-child(even) {
-  background: #f8f9fa;
-}
-
-#vente td.nombre {
-  text-align: right;
-}
-
-/* Prix entouré des boutons − et + */
-#vente td.cellule-prix {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
+/* Le ciel : un dégradé propre, et par-dessus le smog dont l'opacité
+   suit la pollution (interface.js). */
+#ciel, #smog {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+#ciel {
+  background: linear-gradient(to bottom, #9fc4cf 0%, var(--ciel) 35%, #e3ebe7 75%, #eef0ea 100%);
+}
+#smog {
+  opacity: 0;
+  transition: opacity 3s ease;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(60, 45, 25, 0.55), transparent 70%),
+    linear-gradient(to bottom, #6b5a3e 0%, #a08a5c 40%, #c9b98f 80%, #d8cdb0 100%);
+}
+
+#hud {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+}
+
+#titre {
+  margin: 0 8px 0 0;
+  max-width: 190px;
+  font: 600 13px/1.2 var(--chiffres);
+  color: var(--encre-douce);
+}
+
+.compteur {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--verre);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 1px 2px rgba(31, 42, 46, 0.08);
+  cursor: help;
+}
+
+#argent {
+  min-width: 120px;
+  font: 600 24px/1 var(--chiffres);
+  font-variant-numeric: tabular-nums;
+  color: var(--billet);
+}
+
+/* Les « +12 $ » : ils montent de sous le compteur et s'y fondent,
+   comme l'argent qui rentre. */
+#gains {
+  position: absolute;
+  left: 18px;
+  top: 100%;
+  pointer-events: none;
+}
+.texte-volant {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font: 600 14px/1 var(--chiffres);
+  animation: envol 1.4s ease-out forwards;
+}
+.texte-volant.gain { color: var(--billet); }
+.texte-volant.perte { color: var(--alarme); left: 70px; }
+@keyframes envol {
+  0%   { transform: translateY(14px) scale(0.8); opacity: 0; }
+  20%  { transform: translateY(6px) scale(1.1); opacity: 1; }
+  100% { transform: translateY(-10px) scale(1); opacity: 0; }
+}
+
+#palier {
+  font: 600 13px/1 var(--chiffres);
+  white-space: nowrap;
+}
+#fortune {
+  font: 500 13px/1 var(--chiffres);
+  font-variant-numeric: tabular-nums;
+  color: var(--encre-douce);
+  white-space: nowrap;
+}
+
+/* Petite barre de progression (palier, fabrication en cours). */
+.barre-fine {
+  display: inline-block;
+  width: 120px;
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(31, 42, 46, 0.12);
+  overflow: hidden;
+}
+.barre-fine > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 4px;
+  background: var(--billet);
+  transition: width 0.6s ease-out;
+}
+
+/* Palier débloqué : la pastille s'illumine. */
+#bloc-fortune.palier-gagne { animation: palier-gagne 1.6s ease-out; }
+@keyframes palier-gagne {
+  0%   { box-shadow: 0 0 0 0 rgba(47, 143, 91, 0.7); transform: scale(1); }
+  20%  { transform: scale(1.08); }
+  100% { box-shadow: 0 0 0 22px rgba(47, 143, 91, 0); transform: scale(1); }
+}
+
+/* Jauge de pollution mondiale : la plus grande pièce de la barre. */
+#bloc-pollution {
+  flex: 1;
+  min-width: 220px;
+}
+#icone-pollution { font-size: 18px; }
+#jauge {
+  flex: 1;
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(31, 42, 46, 0.12);
+  overflow: hidden;
+}
+#jauge[hidden] { display: none; }
+#jauge-remplie {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 7px;
+  /* Des bandes de fumée qui défilent dans la jauge. */
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.18) 0 8px, transparent 8px 16px),
+    linear-gradient(to right, #b8a35c, #8a5a2b 60%, var(--alarme));
+  background-size: 32px 100%, 100% 100%;
+  animation: fumee-jauge 1.2s linear infinite;
+  transition: width 1s ease-out;
+}
+#jauge-remplie.verte {
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.25) 0 8px, transparent 8px 16px),
+    linear-gradient(to right, #8fd07a, #3f9e4a);
+  background-size: 32px 100%, 100% 100%;
+}
+@keyframes fumee-jauge {
+  from { background-position: 0 0, 0 0; }
+  to   { background-position: 32px 0, 0 0; }
+}
+#pollution {
+  min-width: 56px;
+  text-align: right;
+  font: 600 16px/1 var(--chiffres);
+  font-variant-numeric: tabular-nums;
+}
+/* Au-delà de 75 % de pollution réelle : l'icône tousse. */
+#bloc-pollution.alerte #icone-pollution { animation: tousse 1.8s ease-in-out infinite; }
+@keyframes tousse {
+  0%, 70%, 100% { transform: none; }
+  78% { transform: rotate(-12deg) scale(1.15); }
+  86% { transform: rotate(8deg); }
+}
+#icone-pollution { display: inline-block; }
+/* Seuil franchi : la jauge tressaute. Greenwashing : un coup de peinture. */
+#bloc-pollution.tressaute { animation: tressaute 0.5s ease-out; }
+@keyframes tressaute {
+  0%, 100% { transform: none; }
+  25% { transform: translateY(-3px) rotate(-0.6deg); }
+  60% { transform: translateY(2px) rotate(0.4deg); }
+}
+#bloc-pollution.repeinte { animation: repeinte 1.2s ease-out; }
+@keyframes repeinte {
+  0%   { box-shadow: inset 0 0 0 0 rgba(63, 158, 74, 0); }
+  30%  { box-shadow: inset 400px 0 0 0 rgba(63, 158, 74, 0.35); }
+  100% { box-shadow: inset 400px 0 0 0 rgba(63, 158, 74, 0); }
+}
+
+/* Les trois colonnes. */
+#jeu {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) 300px;
+  gap: 18px;
+  align-items: start;
+  padding: 4px 18px 90px;
+}
+
+
+/* --- 3. Dock (bâtiments et Communication) --- */
+#dock {
+  position: sticky;
+  top: 70px;
+  max-height: calc(100vh - 86px);
+  overflow-y: auto;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--verre);
+  backdrop-filter: blur(8px);
+}
+
+.separateur {
+  margin: 10px 4px 6px;
+  font: 600 12px/1 var(--chiffres);
+  color: var(--encre-douce);
+}
+.separateur:first-child { margin-top: 2px; }
+
+.tuiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.tuiles.outils { margin-top: 10px; }
+
+.tuile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 2px 6px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+  transition: transform 0.15s ease-out, background 0.15s, box-shadow 0.15s;
+}
+.tuile:hover:not(:disabled) {
+  background: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(31, 42, 46, 0.12);
+}
+.tuile:active:not(:disabled) { transform: translateY(0) scale(0.96); }
+.tuile .prix {
+  font: 500 12px/1.1 var(--chiffres);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tuile.selectionne {
+  background: var(--encre);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(31, 42, 46, 0.3);
+}
+.tuile.trop-cher {
+  border-style: dashed;
+  border-color: rgba(31, 42, 46, 0.3);
+  background: rgba(255, 255, 255, 0.3);
+}
+.tuile.trop-cher .miniature { opacity: 0.45; }
+.tuile.trop-cher .prix { color: #a3311f; }
+.tuile.selectionne.trop-cher { background: var(--encre); color: #fff; border-color: #ffb4a6; }
+.tuile.selectionne.trop-cher .miniature { opacity: 0.7; }
+.tuile.selectionne.trop-cher .prix { color: #ffb4a6; }
+.icone-outil {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  font-size: 24px;
+}
+.tuile.outil .prix { font-size: 11px; }
+.tuile.achat.achete {
+  background: rgba(63, 158, 74, 0.15);
+  color: #1f6b31;
+}
+.tuile:disabled:not(.achete) { opacity: 0.4; }
+
+/* Nouveautés d'un palier : elles arrivent une à une. */
+.tuile.nouveaute { animation: nouveaute 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+@keyframes nouveaute {
+  from { transform: scale(0.3) translateY(12px); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+/* Miniature : une mini-scène 3D d'une case. */
+.miniature {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 46px;
+}
+.mini-scene {
+  --taille-case: 28px;
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: var(--taille-case);
+  height: var(--taille-case);
+  border-radius: 3px;
+  background: rgba(31, 42, 46, 0.1);
+  transform: translate(-50%, -50%) var(--iso);
+  transform-style: preserve-3d;
+}
+.mini-scene .bat { transition: translate 0.2s ease-out; }
+.tuile:hover .mini-scene .bat { translate: 0 0 3px; }
+
+
+/* --- 4. La maquette en 3D --- */
+#centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* La scène réserve la place de la maquette vue en biais : une grille
+   carrée inclinée prend environ 0,74 fois sa largeur en hauteur. */
+#scene {
+  --taille-case: 64px;
+  --cases: 6;
+  position: relative;
+  width: 100%;
+  height: calc(var(--cases) * var(--taille-case) * 0.74 + var(--taille-case) * 1.6);
+}
+
+#grille {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--taille-case) * 0.35);
+  display: grid;
+  transform: translate(-50%, -50%) var(--iso);
+  transform-style: preserve-3d;
+  /* Au doigt ou au stylet, glisser sur la grille ne fait pas défiler la page. */
+  touch-action: none;
+  user-select: none;
+  background: var(--dalle);
+  border-radius: 4px;
+  /* Bord de la dalle et son ombre portée au sol. */
+  box-shadow: 0 0 0 5px #c4c8c0, 26px 26px 40px rgba(40, 30, 20, 0.22);
+}
+/* L'épaisseur de la dalle : deux côtés qui descendent sous la grille. */
+#grille::before, #grille::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+#grille::before { /* côté sud */
+  left: -5px;
+  top: calc(100% + 5px);
+  width: calc(100% + 10px);
+  height: 12px;
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  background: #9a9e96;
+}
+#grille::after { /* côté est */
+  left: calc(100% + 5px);
+  top: -5px;
+  width: 12px;
+  height: calc(100% + 10px);
+  transform-origin: left;
+  transform: rotateY(90deg);
+  background: #b6bab2;
+}
+
+/* Une case = un carré du sol. */
+.case {
+  position: relative;
+  width: var(--taille-case);
+  height: var(--taille-case);
+  transform-style: preserve-3d;
+  box-shadow: inset 0 0 0 0.5px rgba(31, 42, 46, 0.14);
+  transition: background-color 0.15s;
+}
+.case:hover { background-color: rgba(255, 255, 255, 0.55); }
+.outil-construire .case:hover { background-color: rgba(47, 143, 91, 0.25); }
+.outil-demolir .case:hover { background-color: rgba(194, 65, 45, 0.25); }
+.case.zone-construire { background-color: rgba(47, 143, 91, 0.3); }
+.case.zone-demolir { background-color: rgba(194, 65, 45, 0.35); }
+.case.cible { background-color: rgba(29, 111, 216, 0.25); }
+.outil-construire #grille, .outil-demolir #grille { cursor: crosshair; }
+
+/* Case sélectionnée : un anneau qui respire au sol. */
+.case.selectionnee::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 3px solid var(--encre);
+  border-radius: 5px;
+  transform: translateZ(1px);
+  animation: anneau 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes anneau {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Un bâtiment : un toit et deux murs (ceux qu'on voit). Sa couleur (--c)
+   et sa hauteur (--h, en part d'une case) viennent de data.js. --t est
+   la teinte réellement affichée (grisée quand il attend). */
+.bat {
+  --t: var(--c);
+  --hp: calc(var(--h) * var(--taille-case)); /* hauteur en pixels */
+  position: absolute;
+  left: 14%;
+  top: 14%;
+  width: 72%;
+  height: 72%;
+  transform-style: preserve-3d;
+}
+.face { position: absolute; }
+.toit {
+  inset: 0;
+  transform: translateZ(var(--hp));
+  background: var(--t);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+.mur { overflow: hidden; }
+.mur-s { /* mur sud : debout sur le bord avant */
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: var(--hp);
+  transform-origin: top;
+  transform: rotateX(90deg);
+  background-color: color-mix(in srgb, var(--t) 78%, #10151a);
+}
+.mur-e { /* mur est : debout sur le bord droit */
+  left: 100%;
+  top: 0;
+  width: var(--hp);
+  height: 100%;
+  transform-origin: left;
+  transform: rotateY(-90deg);
+  background-color: color-mix(in srgb, var(--t) 60%, #10151a);
+}
+
+/* Des fenêtres sur les ateliers ; elles s'allument quand ils tournent. */
+.type-atelier > .mur-s {
+  background-image: repeating-linear-gradient(90deg, rgba(20, 24, 28, 0.35) 0 3px, transparent 3px 7px);
+  background-size: 100% 26%;
+  background-position: 0 38%;
+  background-repeat: no-repeat;
+}
+.type-atelier > .mur-e {
+  background-image: repeating-linear-gradient(0deg, rgba(20, 24, 28, 0.35) 0 3px, transparent 3px 7px);
+  background-size: 26% 100%;
+  background-position: 38% 0;
+  background-repeat: no-repeat;
+}
+.actif .type-atelier > .mur-s {
+  background-image: repeating-linear-gradient(90deg, rgba(255, 226, 140, 0.85) 0 3px, transparent 3px 7px);
+}
+.actif .type-atelier > .mur-e {
+  background-image: repeating-linear-gradient(0deg, rgba(255, 226, 140, 0.7) 0 3px, transparent 3px 7px);
+}
+/* Extracteurs : un puits sombre dans le toit. */
+.type-extracteur > .toit {
+  background:
+    radial-gradient(circle, rgba(0, 0, 0, 0.5) 0 26%, rgba(0, 0, 0, 0.15) 28% 34%, transparent 36%),
+    var(--t);
+}
+/* Supports : un toit en tôle ondulée. */
+.type-support > .toit {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.2) 0 3px, transparent 3px 6px),
+    var(--t);
+}
+
+/* Barre de progression : une bande claire qui avance sous le toit. */
+.progres {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 14%;
+  background: rgba(255, 255, 255, 0.75);
+  transition: width 1s linear;
+}
+.progres.sans-transition { transition: none; }
+
+/* Cheminée : une petite boîte sur le toit, à l'arrière. */
+.cheminee {
+  --hp: calc(var(--taille-case) * 0.3);
+  --t: #77716b;
+  position: absolute;
+  left: 58%;
+  top: 10%;
+  width: 22%;
+  height: 22%;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--h) * var(--taille-case)));
+}
+.cheminee > .toit { background: #3b3836; }
+
+/* L'icône sur le toit, toujours tournée vers nous. */
+.enseigne {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: calc(var(--taille-case) * 0.42);
+  line-height: 1;
+  transform: translate3d(-50%, -50%, calc(var(--hp) + 2px)) var(--face-camera) translateY(-55%);
+  text-shadow: 0 2px 1px rgba(0, 0, 0, 0.35); /* (moins coûteux qu'un filter) */
+  pointer-events: none;
+}
+
+/* Bâtiment en attente de matières : grisé, fenêtres éteintes, icône pâle,
+   et un cercle en pointillés au sol (le signal ne passe pas que par la couleur). */
+.en-attente .bat { --t: color-mix(in srgb, var(--c) 40%, #8d9499); }
+.en-attente .enseigne { opacity: 0.55; }
+.case.en-attente::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px dashed rgba(194, 65, 45, 0.75);
+  border-radius: 50%;
+  transform: translateZ(1px);
+  animation: anneau 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Étiquette au-dessus d'une case : vitesse prévue (case vide) ou vitesse
+   anormale (bâtiment). --hcase : hauteur du bâtiment de la case. */
+.etiquette {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  font: 600 11px/1.2 var(--chiffres);
+  white-space: nowrap;
+  transform: translate3d(-50%, -50%, calc(var(--hcase, 0) * var(--taille-case) + var(--taille-case) * 0.55)) var(--face-camera) translateY(-50%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+.etiquette.apercu-vitesse {
+  transform: translate3d(-50%, -50%, 3px) var(--face-camera) translateY(-40%);
+  background: rgba(255, 255, 255, 0.78);
+}
+.etiquette.vitesse-case { padding: 1px 4px; font-size: 9px; }
+.petites-cases .etiquette { font-size: 9px; padding: 1px 4px; }
+.rapide { color: var(--billet); }
+.lent { color: var(--alarme); }
+
+/* Aperçu en transparence du bâtiment à poser. */
+.bat.fantome { pointer-events: none; animation: flotte 1.2s ease-in-out infinite alternate; }
+.fantome .face { opacity: 0.5; }
+.fantome .enseigne { opacity: 0.7; }
+@keyframes flotte {
+  from { translate: 0 0 2px; }
+  to   { translate: 0 0 7px; }
+}
+
+/* Bâtiment qu'on déplace : il se soulève et pâlit. */
+.deplace .bat:not(.fantome) { translate: 0 0 12px; }
+.deplace .bat:not(.fantome) .face { opacity: 0.4; }
+/* Bâtiments de la zone à démolir : teintés de rouge. */
+.zone-demolir .bat { --t: color-mix(in srgb, var(--c) 45%, var(--alarme)); }
+
+
+/* --- 5. Animations de la maquette --- */
+
+/* La fumée : deux bouffées qui montent en boucle, seulement quand le
+   bâtiment tourne. Plus sombre pour les bâtiments qui polluent. */
+.fumee {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--taille-case) * 0.22);
+  height: calc(var(--taille-case) * 0.22);
+  border-radius: 50%;
+  background: rgba(236, 236, 232, 0.85);
+  transform: translate3d(-50%, -50%, var(--hp)) var(--face-camera);
+  opacity: 0;
+  pointer-events: none;
+}
+.sale .fumee { background: rgba(72, 64, 58, 0.75); }
+.actif .fumee, .tuile.selectionne .fumee, .tuile:hover .fumee, .entete-details .fumee {
+  animation: fumer 2.4s linear infinite;
+}
+.fumee:nth-of-type(2) { animation-delay: 1.2s; }
+@keyframes fumer {
+  0%   { translate: 0 0 0; scale: 0.4; opacity: 0; }
+  15%  { opacity: 0.9; }
+  100% { translate: 5px -5px calc(var(--taille-case) * 0.9); scale: 1.9; opacity: 0; }
+}
+
+/* Extracteur qui tourne : son icône se balance doucement. */
+.actif .type-extracteur .enseigne { animation: balance 1.6s ease-in-out infinite alternate; }
+@keyframes balance {
+  from { translate: 0 0 0; }
+  to   { translate: 0 0 3px; }
+}
+
+/* Un objet fabriqué sort du toit et s'envole. */
+.objet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: calc(var(--taille-case) * 0.4);
+  line-height: 1;
+  transform: translate3d(-50%, -50%, calc(var(--h) * var(--taille-case) + 6px)) var(--face-camera);
+  animation: sortir 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  pointer-events: none;
+}
+@keyframes sortir {
+  0%   { translate: 0 0 0; scale: 0.3; opacity: 0; }
+  20%  { scale: 1.2; opacity: 1; }
+  100% { translate: 0 0 calc(var(--taille-case) * 1.1); scale: 0.9; opacity: 0; }
+}
+
+/* Construction : le bâtiment pousse du sol, dépasse un peu, se pose. */
+.bat.pousse { animation: pousse 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes pousse {
+  from { scale: 0.7 0.7 0.02; }
+  to   { scale: 1 1 1; }
+}
+
+/* Déplacement : le bâtiment tombe du ciel et rebondit. */
+.bat.atterrit { animation: atterrit 0.5s ease-in; }
+@keyframes atterrit {
+  0%   { translate: 0 0 calc(var(--taille-case) * 1.2); }
+  65%  { translate: 0 0 0; scale: 1 1 1; }
+  80%  { scale: 1.06 1.06 0.85; }
+  100% { scale: 1 1 1; }
+}
+
+/* Démolition : le bâtiment s'écrase dans un nuage de poussière. */
+.bat.effondre {
+  pointer-events: none;
+  animation: effondre 0.5s ease-in forwards;
+}
+.bat.effondre .face { animation: fondre 0.5s ease-in forwards; }
+@keyframes effondre {
+  0%   { scale: 1 1 1; }
+  20%  { scale: 1.05 1.05 1.08; }
+  100% { scale: 1.1 1.1 0.02; }
+}
+@keyframes fondre {
+  to { opacity: 0; }
+}
+
+/* Nuage de poussière au sol (construction, démolition). */
+.poussiere {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 110%;
+  height: 110%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(190, 178, 155, 0.85) 0 30%, rgba(190, 178, 155, 0) 70%);
+  transform: translate3d(-50%, -50%, 1px);
+  animation: poussiere 0.6s ease-out forwards;
+  pointer-events: none;
+}
+.poussiere.grosse { width: 150%; height: 150%; animation-duration: 0.8s; }
+@keyframes poussiere {
+  from { scale: 0.3; opacity: 1; }
+  to   { scale: 1.3; opacity: 0; }
+}
+
+/* Cases gagnées par un agrandissement : elles montent du sol. */
+.case.nouvelle { animation: nouvelle-case 0.5s ease-out both; }
+/* (Pas d'opacité ici : sur un élément en 3D, elle aplatirait ses bâtiments.) */
+@keyframes nouvelle-case {
+  from { translate: 0 0 -40px; }
+  to   { translate: 0 0 0; }
+}
+
+/* Bouton « Agrandir », sous la maquette. */
+#agrandir {
+  padding: 7px 16px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: var(--verre);
+  backdrop-filter: blur(8px);
+  font-weight: 600;
+  transition: transform 0.15s, background 0.15s;
+}
+#agrandir:hover { background: #fff; transform: translateY(-1px); }
+#agrandir .prix { font-family: var(--chiffres); color: var(--billet); margin-left: 6px; }
+#agrandir.trop-cher { border-style: dashed; border-color: rgba(31, 42, 46, 0.3); color: var(--encre-douce); }
+#agrandir.trop-cher .prix { color: var(--alarme); }
+
+
+/* --- 6. Menu Vente --- */
+#vente {
+  width: 100%;
+  max-width: 740px;
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--verre);
+  backdrop-filter: blur(8px);
+}
+
+.ligne-vente {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.5fr) 58px 46px 132px minmax(110px, 1fr) 84px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  transition: background 0.2s, opacity 0.2s;
+}
+.ligne-vente:not(.entete):hover { background: rgba(255, 255, 255, 0.7); }
+.ligne-vente.entete {
+  padding-bottom: 6px;
+  font: 500 12px/1 var(--chiffres);
+  color: var(--encre-douce);
+}
+.ligne-vente.entete span:nth-child(n+2) { text-align: center; }
+.avec-aide { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+.ligne-vente.eteinte { color: var(--encre-douce); }
+.ligne-vente.eteinte .icone-produit { opacity: 0.6; }
+.ligne-vente.choisi { background: rgba(31, 42, 46, 0.08); }
+.ligne-vente.type-fini .nom-produit { font-weight: 600; }
+.ligne-vente.nouvelle-version { animation: nouvelle-version 1.2s ease-out; }
+@keyframes nouvelle-version {
+  0%   { background: rgba(255, 214, 102, 0.9); }
+  100% { background: transparent; }
+}
+
+.lien-produit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  border: none;
+  background: none;
+  text-align: left;
+  border-radius: 6px;
+}
+.lien-produit:hover .nom-produit { text-decoration: underline; }
+.icone-produit { font-size: 18px; width: 24px; text-align: center; }
+
+.nombre {
+  font-family: var(--chiffres);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.negatif { color: var(--alarme); }
+.positif { color: var(--billet); }
+
+/* Interrupteur « Vendre » : une case à cocher habillée en glissière. */
+.interrupteur {
+  position: relative;
+  justify-self: center;
+  display: inline-block;
+  width: 34px;
+  height: 20px;
+  cursor: pointer;
+}
+.interrupteur input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.glissiere {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(31, 42, 46, 0.25);
+  transition: background 0.2s;
+}
+.glissiere::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.interrupteur input:checked + .glissiere { background: var(--billet); }
+.interrupteur input:checked + .glissiere::after { transform: translateX(14px); }
+.interrupteur input:focus-visible + .glissiere { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.reglage-prix {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
 .bouton-prix {
   width: 24px;
-  height: 22px;
-  padding: 0;
-  margin: 0 4px;
-  cursor: pointer;
-  border: 1px solid #90a4ae;
-  border-radius: 4px;
-  background: white;
-  font-size: 15px;
+  height: 24px;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  background: rgba(31, 42, 46, 0.08);
+  font-weight: 700;
   line-height: 1;
+  transition: background 0.15s, transform 0.1s;
 }
+.bouton-prix:hover { background: rgba(31, 42, 46, 0.18); }
+.bouton-prix:active { transform: scale(0.88); }
+.monte { animation: monte 0.35s ease-out; }
+.descend { animation: descend 0.35s ease-out; }
+@keyframes monte { 0% { transform: translateY(4px); color: var(--billet); } 100% { transform: none; } }
+@keyframes descend { 0% { transform: translateY(-4px); color: var(--alarme); } 100% { transform: none; } }
 
-#vente td.negatif {
-  color: var(--malus);
-  font-weight: bold; /* en plus du rouge et du signe moins */
+.demande {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-
-/* Le nom du produit est un lien cliquable */
-.lien-produit {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--accent);
-  text-decoration: underline;
-  cursor: pointer;
-  font-size: 14px;
-  text-align: left;
+.barre-demande {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(31, 42, 46, 0.1);
+  overflow: hidden;
 }
+.barre-demande > span {
+  display: block;
+  height: 100%;
+  background: #6f8f9c;
+  transition: width 0.4s ease-out;
+}
+.demande .nombre { min-width: 48px; text-align: right; font-size: 12px; }
 
-/* --- Panneau de droite --- */
-#panneau-droite {
-  flex: 1;           /* prend la place qui reste… */
-  min-width: 280px;  /* …sans devenir trop étroit */
-  max-width: 420px;
-  /* Le panneau suit le défilement : il reste visible quand on clique
-     sur un produit en bas du menu Vente. */
+#bonus-demande {
+  margin: 6px 8px 2px;
+  font-size: 12px;
+  color: var(--billet);
+}
+#bonus-demande:empty { display: none; }
+
+
+/* --- 7. Panneau Détails --- */
+#details {
   position: sticky;
-  top: 10px;
-  max-height: calc(100vh - 20px);
+  top: 70px;
+  max-height: calc(100vh - 86px);
   overflow-y: auto;
-  box-sizing: border-box;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--verre);
+  backdrop-filter: blur(8px);
 }
-
-#info {
-  font-size: 14px;
+#info.apparait { animation: apparait 0.25s ease-out; }
+@keyframes apparait {
+  from { opacity: 0; transform: translateX(8px); }
+  to   { opacity: 1; transform: none; }
 }
-
-#info p {
-  margin: 5px 0;
+#info p { margin: 6px 0; line-height: 1.4; }
+.vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 6px;
+  text-align: center;
+  color: var(--encre-douce);
 }
+.grosse-icone { font-size: 34px; line-height: 1; }
 
-/* L'arbre de fabrication : chaque niveau est décalé vers la droite */
-#info ul.arbre {
-  margin: 4px 0;
-  padding-left: 18px;
+.entete-details {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
 }
-
-#info ul.arbre li {
-  margin: 3px 0;
+.entete-details h2 {
+  margin: 0;
+  font: 600 18px/1.15 var(--chiffres);
 }
+#info .entete-details .type { margin: 2px 0 0; font-size: 12px; color: var(--encre-douce); }
+.entete-details .miniature { width: 76px; height: 66px; flex: none; }
+.entete-details .mini-scene { --taille-case: 40px; }
 
-/* Effets sur les voisins (boutique et panneau Détails) */
-.effet-bonus {
-  color: var(--bonus) !important;
+.description { font-style: italic; color: var(--encre-douce); }
+.aide { font-size: 12.5px; color: var(--encre-douce); }
+.effet-bonus { color: var(--billet); }
+.effet-pollution { color: var(--alarme); }
+
+/* Recettes en icônes : « 2 🪨 → 1 🔲 2 s ». */
+.recette { white-space: nowrap; }
+.recette .qte { font-family: var(--chiffres); font-weight: 600; }
+.recette .ic { font-size: 1.15em; }
+.recette .fleche { color: var(--encre-douce); }
+.recette .duree { font: 500 0.85em var(--chiffres); color: var(--encre-douce); margin-left: 4px; }
+.recette-icones { font-size: 16px; }
+
+/* Choix de la recette : des boutons, celui choisi est foncé. */
+.choix-recette {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
 }
-
-.effet-pollution {
-  color: var(--malus) !important;
-}
-
-.detail-recette {
-  color: var(--texte-doux);
-}
-
-/* Bouton « Sortir une nouvelle version » */
-.bouton-version {
+.choix-recette button {
   padding: 6px 10px;
-  margin: 4px 0;
-  font-size: 14px;
-  cursor: pointer;
-  border: 2px solid #90a4ae;
-  border-radius: 5px;
-  background: white;
-}
-
-/* Pas assez d'argent pour la sortir */
-.bouton-version.trop-cher {
-  color: #6b7378;
-  border-style: dashed;
-}
-
-/* --- Fenêtres (confirmation, bilan, fin) --- */
-#confirmation,
-#bilan,
-#fin {
-  border: none;
-  border-radius: 8px;
-  padding: 20px;
-  max-width: 440px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-}
-
-#confirmation::backdrop,
-#bilan::backdrop {
-  background: rgba(20, 30, 35, 0.45);
-}
-
-/* La fin : la planète a viré au brun. */
-#fin::backdrop {
-  background: rgba(70, 40, 10, 0.75);
-}
-
-#fin h2 {
-  font-size: 22px;
-  color: var(--pollution);
-}
-
-#confirmation button,
-#bilan button,
-#fin button {
-  margin-right: 8px;
-  padding: 8px 16px;
+  border: 1.5px solid rgba(31, 42, 46, 0.15);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  text-align: left;
   font-size: 15px;
+}
+.choix-recette button:hover { background: #fff; }
+.choix-recette button.choisie {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
+}
+.choix-recette button.choisie .fleche,
+.choix-recette button.choisie .duree { color: #cfd8dc; }
+
+#info-progression { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 4px; font-size: 12px; color: var(--encre-douce); }
+#info-progression .barre-fine { width: 100%; height: 9px; }
+#info-progression .barre-fine > span { transition: width 1s linear; }
+#info-progression .barre-fine > span.sans-transition { transition: none; }
+#info-progression.en-attente { color: var(--alarme); }
+#info-progression.en-attente .barre-fine { outline: 1.5px dashed var(--alarme); outline-offset: 1px; }
+
+.bouton-version {
+  width: 100%;
+  margin: 6px 0;
+  padding: 9px 12px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: var(--encre);
+  color: #fff;
+  font-weight: 600;
+  transition: transform 0.15s;
+}
+.bouton-version:hover { transform: translateY(-1px); }
+.bouton-version.trop-cher {
+  background: rgba(31, 42, 46, 0.15);
+  color: var(--encre-douce);
+  border-style: dashed;
+  border-color: rgba(31, 42, 46, 0.35);
+}
+
+/* Arbre de fabrication. */
+.arbre { list-style: none; margin: 8px 0; padding-left: 0; }
+.arbre .arbre { margin: 2px 0 2px 8px; padding-left: 10px; border-left: 2px solid rgba(31, 42, 46, 0.12); }
+.arbre li { margin: 4px 0; line-height: 1.45; }
+.noeud-produit { white-space: nowrap; }
+.detail-recette { display: block; font-size: 13px; }
+
+
+/* --- 8. Bandeau de message, infobulle, fenêtres --- */
+#message {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 30;
+  max-width: min(640px, calc(100vw - 32px));
+  margin: 0;
+  padding: 11px 18px;
+  border-radius: 14px;
+  background: var(--encre);
+  color: #fff;
+  line-height: 1.4;
+  box-shadow: 0 10px 30px rgba(31, 42, 46, 0.3);
+  transform: translate(-50%, 160%);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.25s;
+  pointer-events: none;
+}
+#message.visible { transform: translate(-50%, 0); opacity: 1; }
+#message.erreur { background: var(--alarme); }
+/* Les annonces de l'entreprise : un communiqué de presse. */
+#message.communique {
+  background: #fbf8ef;
+  color: var(--encre);
+  border-left: 5px solid var(--smog);
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 15px;
+}
+
+#infobulle {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  max-width: 290px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(31, 42, 46, 0.96);
+  color: #eef2f1;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.12s, transform 0.12s;
+  pointer-events: none;
+}
+#infobulle.visible { opacity: 1; transform: none; }
+#infobulle p { margin: 3px 0; }
+#infobulle .ib-titre { display: flex; justify-content: space-between; gap: 12px; }
+#infobulle .ib-prix { font-family: var(--chiffres); color: #9fe0b4; white-space: nowrap; }
+#infobulle .ib-description { font-style: italic; color: #b9c6c9; }
+#infobulle .ib-recette { font-size: 15px; }
+#infobulle .effet-bonus, #infobulle .rapide { color: #9fe0b4; }
+#infobulle .effet-pollution, #infobulle .lent { color: #ffab9a; }
+#infobulle .aide, #infobulle .fleche, #infobulle .duree { color: #b9c6c9; }
+
+dialog {
+  max-width: 440px;
+  padding: 20px 22px 16px;
+  border: none;
+  border-radius: 18px;
+  color: var(--encre);
+  box-shadow: 0 24px 60px rgba(31, 42, 46, 0.35);
+}
+dialog[open] { animation: fenetre 0.25s cubic-bezier(0.34, 1.4, 0.64, 1); }
+@keyframes fenetre {
+  from { transform: scale(0.92); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+dialog::backdrop { background: rgba(31, 42, 46, 0.35); backdrop-filter: blur(2px); }
+dialog h2 { margin: 0 0 8px; font: 600 22px/1.2 var(--chiffres); }
+dialog p { line-height: 1.45; }
+.boutons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+dialog button {
+  padding: 8px 16px;
+  border: 1.5px solid rgba(31, 42, 46, 0.2);
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 600;
+}
+dialog button:hover { background: #f1f3f2; }
+dialog button.principal { background: var(--encre); border-color: var(--encre); color: #fff; }
+dialog button.principal:hover { background: #33444a; }
+
+/* Écran de fin : un ciel brun, une planète finie. */
+#fin { max-width: 500px; text-align: center; }
+#fin::backdrop { background: rgba(70, 48, 25, 0.82); }
+#fin-titre { font-size: 30px; color: #6b3d1e; }
+#fin-stats { list-style: none; padding: 0; font: 500 16px/1.7 var(--chiffres); }
+#fin-record { font-weight: 600; }
+#fin-message { color: var(--encre-douce); }
+#fin .boutons { justify-content: center; }
+
+
+/* --- 9. Petits écrans et mouvement réduit --- */
+@media (max-width: 1150px) {
+  #jeu { grid-template-columns: 1fr; }
+  #dock, #details { position: static; max-height: none; }
+  #dock { display: flex; gap: 12px; overflow-x: auto; }
+  #dock .tuiles { grid-template-columns: repeat(6, 64px); }
+  #hud { flex-wrap: wrap; }
+  #titre { display: none; }
+}
+
+/* Moins d'animations (réglage du système, ou bouton ✨ de la barre du
+   haut, voir effets.js) : on coupe tout ce qui bouge tout seul (fumée,
+   envols, secousses, rebonds). Les infos restent. */
+.sans-animation *, .sans-animation *::before, .sans-animation *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Bouton des animations : barré quand elles sont coupées. */
+#bouton-animations {
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  font-size: 17px;
   cursor: pointer;
-  border: 2px solid #90a4ae;
-  border-radius: 5px;
-  background: white;
 }
-
-/* Le bouton principal de chaque fenêtre */
-#confirmation-oui,
-#bilan-ok,
-#fin-nouvelle {
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-  color: white;
-}
-
-/* --- Moins de mouvement si le joueur l'a demandé --- */
-@media (prefers-reduced-motion: reduce) {
-  #jauge-remplie,
-  .case.actif::after {
-    animation: none;
-  }
-}
+#bouton-animations.barre { opacity: 0.55; text-decoration: line-through; }

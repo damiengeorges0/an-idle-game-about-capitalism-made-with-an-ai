@@ -314,6 +314,9 @@ function avancerFabrication(etat, caseGrille, avance) {
     ajouterPollution(etat, Number(DONNEES.batiments[caseGrille.batiment].pollutionMondiale) || 0);
     caseGrille.progression = 0;
     caseGrille.enCours = false;
+    // Compteur des fabrications terminées : l'interface s'en sert pour
+    // faire « sortir » un objet du bâtiment (il ne change pas les règles).
+    caseGrille.fabrications = (caseGrille.fabrications || 0) + 1;
     if (avance <= 0) return;
   }
 }
@@ -484,7 +487,8 @@ function construireBatiments(etat, cases, idBatiment) {
       recette: batiment.recettes[0] || null, // première recette (null pour un support)
       progression: 0,
       enCours: false,
-      enAttente: false
+      enAttente: false,
+      fabrications: 0
     };
   }
   etat.argent -= cout;

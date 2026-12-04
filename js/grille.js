@@ -1,14 +1,21 @@
 // =====================================================================
-// grille.js : la grille et tout ce qu'on y fait à la souris.
+// grille.js : la grille (une maquette en 3D) et tout ce qu'on y fait à
+// la souris.
 // ---------------------------------------------------------------------
+// La 3D : la grille est une simple grille de div (une par case), que le
+// CSS incline (vue « isométrique », caméra fixe). Dans une case, un
+// bâtiment est un petit volume : un toit et deux murs (les deux côtés
+// qu'on voit), parfois une cheminée. Voir style.css, partie « 3D ».
+//
 // Un seul geste, « appuyer – glisser – relâcher », sert à tout :
-// - avec un bâtiment choisi dans la boutique : on couvre une zone, puis
+// - avec un bâtiment choisi dans le dock : on couvre une zone, puis
 //   une confirmation propose de construire sur toutes les cases vides ;
 // - avec « Démolir » : pareil, pour démolir tous les bâtiments de la zone ;
 // - sans outil, en partant d'un bâtiment : on le déplace vers la case où
 //   on relâche (échange si elle est occupée). Un simple clic (sans
 //   bouger) affiche ses détails.
 // Avec un outil, un clic simple est juste une zone d'une seule case.
+// Un clic droit ou Échap reposent l'outil.
 // =====================================================================
 
 // Le geste en cours, ou null. Exemple :
@@ -21,6 +28,25 @@ let geste = null;
 // Moment où la fenêtre de confirmation a été fermée (voir debutGeste).
 let confirmationFermeeA = 0;
 
+// La case sous la souris (pour l'aperçu du bâtiment à poser), ou null.
+let caseSurvolee = null;
+
+// Ce que chaque case affichait au dernier dessin, pour savoir ce qui a
+// changé (et l'animer) : { "2-3": { batiment: "fonderie", fabrications: 12 } }.
+let dejaDessine = {};
+
+// Au prochain dessin, ne rien animer (premier affichage, agrandissement :
+// les bâtiments déjà là ne doivent pas « pousser » à nouveau).
+let dessinSansAnimation = true;
+
+// Cases où un bâtiment vient d'arriver par déplacement : il « atterrit »
+// au lieu d'être construit.
+let atterrissages = [];
+
+// Au plus tant d'objets qui sortent des bâtiments à chaque dessin (sur une
+// grande usine, ça resterait lisible et fluide).
+const MAX_OBJETS_PAR_DESSIN = 24;
+
 
 // ---------------------------------------------------------------------
 // Création de la grille (au démarrage, puis à chaque agrandissement)
@@ -28,21 +54,14 @@ let confirmationFermeeA = 0;
 
 function construireGrille() {
   const zoneGrille = document.getElementById("grille");
+  const ancienneTaille = zoneGrille.children.length > 0 ? Math.round(Math.sqrt(zoneGrille.children.length)) : 0;
   zoneGrille.innerHTML = "";
 
   const hauteur = etatJeu.grille.length;
   const largeur = etatJeu.grille[0].length;
-  // Autant de colonnes que la grille est large ; chaque colonne prend la
-  // largeur d'une case, fixée dans style.css (.case).
-  zoneGrille.style.gridTemplateColumns = "repeat(" + largeur + ", max-content)";
+  zoneGrille.style.gridTemplateColumns = "repeat(" + largeur + ", var(--taille-case))";
 
-  // Plus la grille est grande, plus les cases sont petites : la grille
-  // garde à peu près la même largeur et ne pousse pas le panneau Détails
-  // hors de l'écran. (70 px jusqu'à 8 × 8, 51 px en 12 × 12.)
-  const taille = Math.min(70, Math.floor(620 / largeur));
-  zoneGrille.style.setProperty("--taille-case", taille + "px");
-  // Cases petites : on cache le nom du produit (il reste dans l'infobulle).
-  zoneGrille.className = taille < 62 ? "petites-cases" : "";
+  ajusterTailleCases();
 
   for (let y = 0; y < hauteur; y++) {
     for (let x = 0; x < largeur; x++) {
@@ -51,9 +70,37 @@ function construireGrille() {
       div.id = "case-" + x + "-" + y;
       div.dataset.x = x; // on range les coordonnées dans la div
       div.dataset.y = y;
+      // Cases gagnées par un agrandissement : elles apparaissent en douceur.
+      if (ancienneTaille > 0 && (x >= ancienneTaille || y >= ancienneTaille)) {
+        div.style.animationDelay = ((x + y) * 25) + "ms";
+        div.classList.add("nouvelle");
+        // On retire la classe à la fin (et au plus tard après 2 s).
+        const retirer = function () { div.classList.remove("nouvelle"); };
+        div.addEventListener("animationend", retirer, { once: true });
+        setTimeout(retirer, 2000);
+      }
+      definirInfobulle(div, function () { return infobulleCase(x, y); });
       zoneGrille.appendChild(div);
     }
   }
+
+  // Tout est neuf : on oublie l'ancien dessin, sans animer ce qui existe.
+  dejaDessine = {};
+  dessinSansAnimation = true;
+}
+
+// Taille d'une case : la maquette, vue en biais, est environ 1,4 fois
+// plus large que la grille. On la fait tenir dans la colonne du centre :
+// plus la grille est grande (ou la fenêtre petite), plus les cases sont
+// petites. Appelée aussi quand la fenêtre change de taille.
+function ajusterTailleCases() {
+  const scene = document.getElementById("scene");
+  const largeur = etatJeu.grille[0].length;
+  const place = Math.min(scene.clientWidth || 700, 900);
+  const taille = Math.max(30, Math.min(86, Math.floor(place * 0.94 / (largeur * 1.414))));
+  scene.style.setProperty("--taille-case", taille + "px");
+  scene.style.setProperty("--cases", largeur);
+  document.getElementById("grille").className = taille < 48 ? "petites-cases" : "";
 }
 
 // Les écouteurs du geste, installés UNE seule fois (au démarrage) : si
@@ -68,6 +115,24 @@ function installerGestes() {
   zoneGrille.addEventListener("pointerdown", debutGeste);
   document.addEventListener("pointermove", pendantGeste);
   document.addEventListener("pointerup", finGeste);
+
+  // Survol : aperçu « fantôme » du bâtiment à poser.
+  zoneGrille.addEventListener("pointermove", survolGrille);
+  zoneGrille.addEventListener("pointerleave", function () {
+    if (caseSurvolee) {
+      caseSurvolee = null;
+      mettreAJourGrille();
+    }
+  });
+
+  // Clic droit sur la grille : on repose l'outil (sans menu du navigateur).
+  zoneGrille.addEventListener("contextmenu", function (evenement) {
+    evenement.preventDefault();
+    if (outilChoisi !== null) choisirOutil(null); // panneaux.js
+  });
+
+  // La fenêtre change de taille : la maquette suit.
+  window.addEventListener("resize", ajusterTailleCases);
 
   // Parfois le navigateur ne signale jamais le relâchement (menu du clic
   // droit, Alt+Tab bouton enfoncé…). Dans ces cas-là, on annule le geste
@@ -103,6 +168,18 @@ function casesDuRectangle(coinA, coinB) {
     }
   }
   return cases;
+}
+
+// La souris passe sur la grille (sans geste) : on retient la case pour
+// y montrer le bâtiment choisi en transparence.
+function survolGrille(evenement) {
+  if (geste || outilChoisi === null) return;
+  const c = caseSousPointeur(evenement);
+  const change = !c || !caseSurvolee || c.x !== caseSurvolee.x || c.y !== caseSurvolee.y;
+  if (change) {
+    caseSurvolee = c;
+    mettreAJourGrille();
+  }
 }
 
 
@@ -203,7 +280,9 @@ function proposerDemolition(cases) {
     montant: montantRemboursement(etatJeu, cases)
   });
   demanderConfirmation(texte, function () {
-    afficherResultat(demolirBatiments(etatJeu, cases));
+    const resultat = demolirBatiments(etatJeu, cases);
+    afficherResultat(resultat);
+    if (resultat.ok) secouer(Math.min(0.6, 0.25 + nombre * 0.05)); // effets.js
     afficherDetails(); // le bâtiment affiché a peut-être disparu
   });
 }
@@ -217,7 +296,10 @@ function terminerDeplacement(depart, arrivee) {
     return;
   }
 
-  afficherResultat(deplacerBatiment(etatJeu, depart.x, depart.y, arrivee.x, arrivee.y));
+  const resultat = deplacerBatiment(etatJeu, depart.x, depart.y, arrivee.x, arrivee.y);
+  afficherResultat(resultat);
+  // Les bâtiments déplacés (deux en cas d'échange) atterrissent.
+  if (resultat.ok) atterrissages = [arrivee, depart];
 
   // La sélection suit le bâtiment déplacé.
   selection = { genre: "case", x: arrivee.x, y: arrivee.y };
@@ -227,8 +309,62 @@ function terminerDeplacement(depart, arrivee) {
 
 
 // ---------------------------------------------------------------------
+// Un bâtiment en 3D (sert aussi aux vignettes du dock)
+// ---------------------------------------------------------------------
+
+// Icône affichée sur le toit : celle du bâtiment, sinon celle de ce
+// qu'il fabrique (recette donnée, ou sa première recette).
+function iconeBatiment(idBatiment, idRecette) {
+  const batiment = DONNEES.batiments[idBatiment];
+  if (batiment.icone) return batiment.icone;
+  const recette = DONNEES.recettes[idRecette || batiment.recettes[0]];
+  if (!recette) return "";
+  const premier = Object.keys(recette.sorties)[0];
+  return DONNEES.produits[premier] ? DONNEES.produits[premier].icone || "" : "";
+}
+
+// Hauteur d'un bâtiment (en part de la taille d'une case).
+function hauteurBatiment(batiment) {
+  if (batiment.hauteur) return batiment.hauteur;
+  const forme = DONNEES.formes[batiment.type];
+  return forme ? forme.hauteur : 0.4;
+}
+
+// Crée le volume d'un bâtiment :
+// <div class="bat">  toit, mur sud, mur est, (cheminée), enseigne  </div>
+// La couleur et la hauteur passent par des variables CSS (--c, --h).
+function creerVolume(idBatiment) {
+  const batiment = DONNEES.batiments[idBatiment];
+  const forme = DONNEES.formes[batiment.type] || {};
+
+  const bat = document.createElement("div");
+  bat.className = "bat type-" + batiment.type;
+  bat.style.setProperty("--c", batiment.couleur);
+  bat.style.setProperty("--h", hauteurBatiment(batiment));
+
+  let html =
+    '<div class="face toit"></div>' +
+    '<div class="face mur mur-s"><div class="progres"></div></div>' +
+    '<div class="face mur mur-e"></div>';
+  if (forme.cheminee) {
+    // Les bâtiments qui polluent leurs voisins crachent une fumée plus sombre.
+    html += '<div class="cheminee' + (batiment.pollutionLocale ? " sale" : "") + '">' +
+      '<div class="face toit"></div><div class="face mur mur-s"></div><div class="face mur mur-e"></div>' +
+      '<span class="fumee"></span><span class="fumee"></span>' +
+      "</div>";
+  }
+  html += '<span class="enseigne">' + iconeBatiment(idBatiment) + "</span>";
+  bat.innerHTML = html;
+  return bat;
+}
+
+
+// ---------------------------------------------------------------------
 // Dessin de la grille (à chaque tick et pendant un geste)
 // ---------------------------------------------------------------------
+// Les volumes ne sont créés qu'à l'arrivée d'un bâtiment : à chaque tick
+// on change seulement leurs classes et variables. Sinon, la fumée et les
+// animations repartiraient de zéro toutes les secondes.
 
 function mettreAJourGrille() {
   // La grille a changé de taille (agrandissement) : on recrée les cases.
@@ -243,122 +379,224 @@ function mettreAJourGrille() {
   let zone = [];
   if (geste && geste.mode === "zone") {
     zone = casesDuRectangle(geste.depart, geste.arrivee);
+  } else if (!geste && caseSurvolee && outilChoisi !== null) {
+    zone = [caseSurvolee]; // simple survol : une seule case
   }
 
+  const budget = { objets: dessinSansAnimation ? 0 : MAX_OBJETS_PAR_DESSIN };
   for (let y = 0; y < etatJeu.grille.length; y++) {
     for (let x = 0; x < etatJeu.grille[y].length; x++) {
-      dessinerCase(x, y, zone);
+      dessinerCase(x, y, zone, budget);
     }
   }
+  dessinSansAnimation = false;
+  atterrissages = [];
 }
 
-function dessinerCase(x, y, zone) {
+function dessinerCase(x, y, zone, budget) {
   const div = document.getElementById("case-" + x + "-" + y);
   const caseGrille = etatJeu.grille[y][x];
+  const cle = x + "-" + y;
+  const idBatiment = caseGrille ? caseGrille.batiment : null;
+  let avant = dejaDessine[cle] || { batiment: null, fabrications: 0 };
+  // Un bâtiment arrive par déplacement : on recrée toujours son volume
+  // (même s'il remplace un bâtiment du même type, lors d'un échange).
+  const arrive = atterrissages.some(function (c) { return c.x === x && c.y === y; });
+  if (arrive && idBatiment) avant = { batiment: null, fabrications: 0 };
 
-  // --- Classes CSS : sélection, zone, déplacement ---
-  let classes = "case";
-  if (selection && selection.genre === "case" && selection.x === x && selection.y === y) {
-    classes += " selectionnee";
-  }
+  // --- Classes de la case (le sol) : sélection, zone, déplacement ---
   const dansZone = zone.some(function (c) { return c.x === x && c.y === y; });
-  if (dansZone) {
-    classes += (outilChoisi === "demolir") ? " zone-demolir" : " zone-construire";
-  }
-  if (geste && geste.mode === "deplacer") {
-    if (geste.depart.x === x && geste.depart.y === y) classes += " deplace";
-    else if (geste.arrivee.x === x && geste.arrivee.y === y) classes += " cible";
+  div.classList.toggle("selectionnee",
+    !!(selection && selection.genre === "case" && selection.x === x && selection.y === y));
+  div.classList.toggle("zone-construire", dansZone && outilChoisi !== "demolir");
+  div.classList.toggle("zone-demolir", dansZone && outilChoisi === "demolir");
+  const deplacement = geste && geste.mode === "deplacer";
+  div.classList.toggle("deplace", !!(deplacement && geste.depart.x === x && geste.depart.y === y));
+  div.classList.toggle("cible", !!(deplacement && geste.arrivee.x === x && geste.arrivee.y === y &&
+    (geste.arrivee.x !== geste.depart.x || geste.arrivee.y !== geste.depart.y)));
+
+  // --- Le bâtiment a changé : on retire l'ancien volume, on crée le nouveau ---
+  if (avant.batiment !== idBatiment) {
+    const ancien = div.querySelector(".bat:not(.fantome)");
+    if (ancien) {
+      if (!dessinSansAnimation && !arrive && !idBatiment) {
+        effondrer(div, ancien); // démolition
+      } else {
+        ancien.remove();
+      }
+    }
+    // Hauteur du bâtiment de la case : l'étiquette de vitesse se pose au-dessus.
+    div.style.setProperty("--hcase", idBatiment ? hauteurBatiment(DONNEES.batiments[idBatiment]) : 0);
+    // Nom lu par les lecteurs d'écran (la case ne montre qu'une icône).
+    if (idBatiment) div.setAttribute("aria-label", DONNEES.batiments[idBatiment].nom);
+    else div.removeAttribute("aria-label");
+    if (idBatiment) {
+      const volume = creerVolume(idBatiment);
+      div.appendChild(volume);
+      if (!dessinSansAnimation && !mouvementReduit()) {
+        volume.classList.add(arrive ? "atterrit" : "pousse");
+        if (!arrive) elementEphemere(div, "poussiere");
+      }
+    }
   }
 
   // --- Contenu ---
   if (caseGrille === null) {
-    dessinerCaseVide(div, x, y);
+    dessinerCaseVide(div, x, y, dansZone);
   } else {
-    classes += dessinerBatiment(div, x, y, caseGrille);
+    retirerFantome(div);
+    dessinerBatiment(div, x, y, caseGrille, avant, budget);
   }
-  div.className = classes;
+
+  dejaDessine[cle] = {
+    batiment: idBatiment,
+    fabrications: caseGrille ? caseGrille.fabrications || 0 : 0
+  };
+}
+
+// Démolition : une copie de l'ancien volume s'enfonce dans un nuage de
+// poussière, puis disparaît.
+function effondrer(div, volume) {
+  if (mouvementReduit()) {
+    volume.remove();
+    return;
+  }
+  volume.classList.add("effondre");
+  volume.addEventListener("animationend", function () { volume.remove(); });
+  setTimeout(function () { volume.remove(); }, 1000);
+  elementEphemere(div, "poussiere grosse");
+}
+
+// Aperçu en transparence du bâtiment qu'on s'apprête à poser.
+function montrerFantome(div, idBatiment) {
+  let fantome = div.querySelector(".fantome");
+  if (fantome && fantome.dataset.batiment !== idBatiment) {
+    fantome.remove();
+    fantome = null;
+  }
+  if (!fantome) {
+    fantome = creerVolume(idBatiment);
+    fantome.classList.add("fantome");
+    fantome.dataset.batiment = idBatiment;
+    div.appendChild(fantome);
+  }
+  return fantome;
+}
+
+function retirerFantome(div) {
+  const fantome = div.querySelector(".fantome");
+  if (fantome) fantome.remove();
+}
+
+// Petite étiquette posée au-dessus d'une case (vitesse prévue, etc.).
+// Une seule par case ; texte vide = pas d'étiquette.
+function etiquette(div, texte, classe) {
+  let element = div.querySelector(".etiquette");
+  if (!texte) {
+    if (element) element.remove();
+    return;
+  }
+  if (!element) {
+    element = document.createElement("span");
+    div.appendChild(element);
+  }
+  element.className = "etiquette " + classe;
+  element.textContent = texte;
 }
 
 // Case vide. Si le joueur a choisi un bâtiment qui produit, on affiche
 // la vitesse qu'il aurait ici : ça aide à bien le placer.
-function dessinerCaseVide(div, x, y) {
-  div.style.background = "";
-  div.title = "";
-  div.innerHTML = "";
+function dessinerCaseVide(div, x, y, dansZone) {
+  div.classList.remove("actif", "en-attente");
 
-  if (outilChoisi === null || outilChoisi === "demolir") return;
-  if (DONNEES.batiments[outilChoisi].recettes.length === 0) return; // support
+  // Aperçu : le bâtiment choisi sous la souris (ou dans la zone), ou le
+  // bâtiment déplacé au-dessus de sa case d'arrivée.
+  let apercu = null;
+  if (dansZone && outilChoisi !== null && outilChoisi !== "demolir") apercu = outilChoisi;
+  if (div.classList.contains("cible")) apercu = lireCase(etatJeu, geste.depart.x, geste.depart.y).batiment;
+  if (apercu) montrerFantome(div, apercu);
+  else retirerFantome(div);
 
-  const vitesse = detailVitesse(etatJeu, x, y, outilChoisi).vitesse;
-  div.innerHTML = '<span class="apercu-vitesse ' + classeVitesse(vitesse) + '">' +
-    formaterPourcent(vitesse) + "</span>";
-}
-
-// Vrai si la couleur (ex. "#d8c27a") est assez claire pour qu'un texte
-// SOMBRE y soit plus lisible qu'un texte blanc. On calcule la
-// « luminance relative » (la formule des règles d'accessibilité WCAG) :
-// au-dessus de 0,179, le noir contraste mieux que le blanc.
-function couleurClaire(couleur) {
-  function canal(debut) {
-    const c = parseInt(couleur.substr(debut, 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  if (outilChoisi === null || outilChoisi === "demolir" ||
+      DONNEES.batiments[outilChoisi].recettes.length === 0) {
+    etiquette(div, "");
+    return;
   }
-  const luminance = 0.2126 * canal(1) + 0.7152 * canal(3) + 0.0722 * canal(5);
-  return luminance > 0.179;
+  // Vitesse normale (100 %) : rien à signaler, sauf sous la souris.
+  const vitesse = detailVitesse(etatJeu, x, y, outilChoisi).vitesse;
+  const classe = classeVitesse(vitesse);
+  etiquette(div, (classe || dansZone) ? formaterPourcent(vitesse) : "", "apercu-vitesse " + classe);
 }
 
-// Case avec un bâtiment. Renvoie les classes CSS à ajouter à la case.
-function dessinerBatiment(div, x, y, caseGrille) {
-  const batiment = DONNEES.batiments[caseGrille.batiment];
-  div.style.background = batiment.couleur;
-  const texte = couleurClaire(batiment.couleur) ? " texte-sombre" : "";
+// Case avec un bâtiment : état (tourne, en attente), barre de
+// progression, objets qui sortent, vitesse si elle n'est pas normale.
+function dessinerBatiment(div, x, y, caseGrille, avant, budget) {
+  const volume = div.querySelector(".bat:not(.fantome):not(.effondre)");
+  if (!volume) return;
 
-  // Bâtiment de support : pas de recette, pas de vitesse.
+  // Bâtiment de support : il ne produit rien.
   if (!caseGrille.recette) {
-    div.innerHTML = batiment.sigle +
-      '<span class="produit-case">' + DONNEES.nomsTypes[batiment.type] + "</span>";
-    div.title = batiment.nom + "\n" + descriptionSupport(batiment); // panneaux.js
-    return texte;
+    div.classList.remove("actif", "en-attente");
+    etiquette(div, "");
+    return;
   }
 
   const recette = DONNEES.recettes[caseGrille.recette];
+  div.classList.toggle("en-attente", caseGrille.enAttente);
+  div.classList.toggle("actif", !caseGrille.enAttente);
 
-  // Sous le sigle, on écrit ce que le bâtiment fabrique (nom de la
-  // version actuelle, ex. « Panneau connecté »).
-  const produits = [];
-  for (const idProduit in recette.sorties) produits.push(nomProduit(etatJeu, idProduit));
+  // L'icône du toit suit la recette choisie (ex. verre ou bouteille).
+  const enseigne = volume.querySelector(".enseigne");
+  const icone = iconeBatiment(caseGrille.batiment, caseGrille.recette);
+  if (enseigne.textContent !== icone) enseigne.textContent = icone;
 
-  // Vitesse, affichée seulement si elle n'est pas normale (100 %).
-  const vitesse = vitesseBatiment(etatJeu, x, y);
-  let texteVitesse = "";
-  if (classeVitesse(vitesse) !== "") {
-    texteVitesse = '<span class="vitesse-case ' + classeVitesse(vitesse) + '">' +
-      formaterPourcent(vitesse) + "</span>";
-  }
-
-  // Largeur de la barre de progression, en pourcentage.
+  // Barre de progression sur le mur : quand elle repart à zéro, pas de
+  // transition (sinon on la verrait reculer).
   const pourcentage = Math.min(100, (caseGrille.progression / recette.dureeTicks) * 100);
+  const progres = volume.querySelector(".progres");
+  const ancienPourcentage = Number(progres.dataset.p || 0);
+  progres.classList.toggle("sans-transition", pourcentage < ancienPourcentage);
+  progres.dataset.p = pourcentage;
+  progres.style.width = pourcentage + "%";
 
-  div.innerHTML = batiment.sigle +
-    '<span class="produit-case">→ ' + produits.join(", ") + "</span>" +
-    texteVitesse +
-    '<div class="barre" style="width:' + pourcentage + '%"></div>';
-
-  // Infobulle au survol : nom, recette complète et vitesse.
-  div.title = batiment.nom + "\n" + decrireRecette(caseGrille.recette) +
-    "\n" + T.vitesse + " : " + formaterPourcent(vitesse);
-  if (caseGrille.enAttente) {
-    div.title += "\n" + T.enAttente;
-    return texte + " en-attente";
+  // Une ou plusieurs fabrications terminées depuis le dernier dessin :
+  // l'objet fabriqué sort du toit, et le bâtiment « respire ».
+  const nouvelles = (caseGrille.fabrications || 0) - avant.fabrications;
+  if (nouvelles > 0 && avant.batiment === caseGrille.batiment && budget.objets > 0 && !mouvementReduit()) {
+    budget.objets--;
+    const sortie = Object.keys(recette.sorties)[0];
+    const objet = elementEphemere(div, "objet", DONNEES.produits[sortie].icone);
+    objet.style.setProperty("--h", volume.style.getPropertyValue("--h"));
+    // Un léger décalage au hasard : les bâtiments ne battent pas tous en même temps.
+    objet.style.animationDelay = Math.floor(Math.random() * 400) + "ms";
+    // (animate() plutôt qu'une classe CSS : relancer une classe force le
+    // navigateur à recalculer la page, ce qui coûte cher sur 144 cases.)
+    volume.animate(
+      [{ scale: "1 1 1" }, { scale: "1.06 1.06 0.86", offset: 0.35 }, { scale: "1 1 1" }],
+      { duration: 350, easing: "ease-out" }
+    );
   }
-  // Le bâtiment tourne (il ne manque rien) : un petit voyant clignote
-  // (voir style.css).
-  return texte + " actif";
+
+  // Vitesse : une petite flèche si elle n'est pas normale (le chiffre
+  // est dans l'infobulle et dans Détails).
+  const classe = classeVitesse(vitesseBatiment(etatJeu, x, y));
+  const fleche = classe === "rapide" ? T.iconeRapide : (classe === "lent" ? T.iconeLent : "");
+  etiquette(div, fleche, "vitesse-case " + classe);
+}
+
+// Infobulle d'une case (calculée au moment du survol).
+function infobulleCase(x, y) {
+  const caseGrille = lireCase(etatJeu, x, y);
+  if (!caseGrille) {
+    if (outilChoisi && outilChoisi !== "demolir") return infobulleBatiment(outilChoisi, x, y); // panneaux.js
+    return "";
+  }
+  return infobulleBatiment(caseGrille.batiment, x, y, caseGrille);
 }
 
 
 // ---------------------------------------------------------------------
-// Bouton « Agrandir la grille » (sous la grille)
+// Bouton « Agrandir la grille » (sous la maquette)
 // ---------------------------------------------------------------------
 
 function clicAgrandir() {
@@ -371,17 +609,18 @@ function clicAgrandir() {
 }
 
 // Texte du bouton (taille et prix du prochain agrandissement), grisé
-// si c'est trop cher, désactivé quand la taille maximale est atteinte.
+// si c'est trop cher, caché quand la taille maximale est atteinte.
 function mettreAJourAgrandissement() {
   const bouton = document.getElementById("agrandir");
   const suivant = agrandissementSuivant(etatJeu);
   if (!suivant) {
-    bouton.textContent = T.grilleMaximale;
-    bouton.disabled = true;
-    bouton.className = "";
+    bouton.hidden = true;
     return;
   }
-  bouton.textContent = remplir(T.agrandir, { n: suivant.taille, cout: suivant.prix });
-  bouton.disabled = false;
-  bouton.className = etatJeu.argent < suivant.prix ? "trop-cher" : "";
+  const html = '<span aria-hidden="true">' + T.iconeAgrandir + "</span> " +
+    remplir(T.agrandir, { n: suivant.taille }) +
+    ' <span class="prix">' + formaterArgent(suivant.prix) + "</span>";
+  if (bouton.innerHTML !== html) bouton.innerHTML = html;
+  bouton.hidden = false;
+  bouton.classList.toggle("trop-cher", etatJeu.argent < suivant.prix);
 }

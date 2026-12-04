@@ -33,11 +33,13 @@
 //
 // Un bâtiment posé dans la grille ressemble à :
 // { batiment: "fonderie", recette: "plaque_fer", progression: 0.6,
-//   enCours: true, enAttente: false }
+//   enCours: true, enAttente: false, fabrications: 12 }
 // - recette : null pour un bâtiment de support (il ne produit rien) ;
 // - progression : où en est la fabrication (de 0 à la durée de la recette) ;
 // - enCours : les ingrédients de la fabrication en cours ont été pris ;
 // - enAttente : il manquait des ingrédients au dernier tick.
+// - fabrications : nombre de fabrications terminées (sert seulement aux
+//   animations de l'interface).
 // =====================================================================
 
 // Numéro du format de l'état. À augmenter quand la forme de l'état

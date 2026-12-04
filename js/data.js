@@ -32,6 +32,7 @@ const DONNEES = {
     cleSauvegarde: "usine-sauvegarde",  // nom de la sauvegarde dans le navigateur
     cleSauvegardeIllisible: "usine-sauvegarde-illisible", // copie gardée d'une sauvegarde illisible
     cleRecord: "usine-record",          // meilleur score, gardé d'une partie à l'autre
+    cleReglages: "usine-reglages",      // réglages du joueur (animations), gardés d'une partie à l'autre
     intervalleSauvegardeMs: 30000,      // sauvegarde automatique toutes les 30 s
     absenceMaxMs: 8 * 60 * 60 * 1000,   // gains hors ligne plafonnés à 8 h
     absenceMinBilanMs: 60 * 1000,       // bilan affiché seulement après 1 min d'absence
@@ -80,6 +81,8 @@ const DONNEES = {
   // demande : combien d'unités les clients achètent par tick (= par
   //           seconde, avec dureeTickMs à 1000) au prix de base. Ce qui
   //           n'est pas acheté reste en stock.
+  // icone : petit dessin (emoji) qui représente le produit partout dans
+  //         l'interface (toit des bâtiments, menu Vente, recettes).
   // venduParDefaut : la case « Vendre » est-elle cochée au départ ?
   //   Un produit coché est vendu automatiquement à chaque tick.
   // versions (facultatif) : les nouvelles versions que le joueur peut
@@ -88,49 +91,49 @@ const DONNEES = {
   //   ajoute partie.bonusPrixVersion au prix, et l'ancien stock est jeté.
   // L'ORDRE de cette liste est l'ordre d'affichage dans le menu Vente.
   produits: {
-    fer:        { nom: "Fer",           palier: 1, type: "matiere",   prixVente: 1,  demande: 5,   venduParDefaut: false },
-    charbon:    { nom: "Charbon",       palier: 1, type: "matiere",   prixVente: 1,  demande: 5,   venduParDefaut: false },
-    sable:      { nom: "Sable",         palier: 1, type: "matiere",   prixVente: 1,  demande: 5,   venduParDefaut: false },
-    plaque_fer: { nom: "Plaque de fer", palier: 1, type: "composant", prixVente: 4,  demande: 3,   venduParDefaut: false },
-    vis:        { nom: "Vis",           palier: 1, type: "composant", prixVente: 1,  demande: 8,   venduParDefaut: false },
-    acier:      { nom: "Acier",         palier: 1, type: "composant", prixVente: 8,  demande: 2,   venduParDefaut: false },
-    verre:      { nom: "Verre",         palier: 1, type: "composant", prixVente: 5,  demande: 2,   venduParDefaut: false },
-    panneau:    { nom: "Panneau",       palier: 1, type: "fini",      prixVente: 20, demande: 1.5, venduParDefaut: true,
+    fer:        { nom: "Fer", icone: "🪨",           palier: 1, type: "matiere",   prixVente: 1,  demande: 5,   venduParDefaut: false },
+    charbon:    { nom: "Charbon", icone: "⚫",       palier: 1, type: "matiere",   prixVente: 1,  demande: 5,   venduParDefaut: false },
+    sable:      { nom: "Sable", icone: "⏳",         palier: 1, type: "matiere",   prixVente: 1,  demande: 5,   venduParDefaut: false },
+    plaque_fer: { nom: "Plaque de fer", icone: "🔲", palier: 1, type: "composant", prixVente: 4,  demande: 3,   venduParDefaut: false },
+    vis:        { nom: "Vis", icone: "🔩",           palier: 1, type: "composant", prixVente: 1,  demande: 8,   venduParDefaut: false },
+    acier:      { nom: "Acier", icone: "⛓️",         palier: 1, type: "composant", prixVente: 8,  demande: 2,   venduParDefaut: false },
+    verre:      { nom: "Verre", icone: "🧊",         palier: 1, type: "composant", prixVente: 5,  demande: 2,   venduParDefaut: false },
+    panneau:    { nom: "Panneau", icone: "🪧",       palier: 1, type: "fini",      prixVente: 20, demande: 1.5, venduParDefaut: true,
                   versions: [{ nom: "Panneau connecté", prix: 1600 },
                              { nom: "Panneau connecté Pro", prix: 6000 },
                              { nom: "Panneau connecté Pro Max", prix: 20000 }] },
-    bouteille:  { nom: "Bouteille",     palier: 1, type: "fini",      prixVente: 12, demande: 2,   venduParDefaut: true,
+    bouteille:  { nom: "Bouteille", icone: "🧴",     palier: 1, type: "fini",      prixVente: 12, demande: 2,   venduParDefaut: true,
                   versions: [{ nom: "Bouteille intelligente", prix: 1000 },
                              { nom: "Bouteille intelligente 2", prix: 4000 },
                              { nom: "Bouteille d'eau premium (vide)", prix: 16000 }] },
 
-    cuivre:       { nom: "Cuivre",             palier: 2, type: "matiere",   prixVente: 2,  demande: 5,   venduParDefaut: false },
-    petrole:      { nom: "Pétrole",            palier: 2, type: "matiere",   prixVente: 3,  demande: 5,   venduParDefaut: false },
-    silicium:     { nom: "Silicium",           palier: 2, type: "matiere",   prixVente: 3,  demande: 5,   venduParDefaut: false },
-    cable:        { nom: "Câble",              palier: 2, type: "composant", prixVente: 2,  demande: 6,   venduParDefaut: false },
-    plastique:    { nom: "Plastique",          palier: 2, type: "composant", prixVente: 8,  demande: 3,   venduParDefaut: false },
-    puce:         { nom: "Puce",               palier: 2, type: "composant", prixVente: 15, demande: 2,   venduParDefaut: false },
-    lampe:        { nom: "Lampe",              palier: 2, type: "fini",      prixVente: 18, demande: 1.5, venduParDefaut: true,
+    cuivre:       { nom: "Cuivre", icone: "🟠",             palier: 2, type: "matiere",   prixVente: 2,  demande: 5,   venduParDefaut: false },
+    petrole:      { nom: "Pétrole", icone: "🛢️",            palier: 2, type: "matiere",   prixVente: 3,  demande: 5,   venduParDefaut: false },
+    silicium:     { nom: "Silicium", icone: "💠",           palier: 2, type: "matiere",   prixVente: 3,  demande: 5,   venduParDefaut: false },
+    cable:        { nom: "Câble", icone: "🔌",              palier: 2, type: "composant", prixVente: 2,  demande: 6,   venduParDefaut: false },
+    plastique:    { nom: "Plastique", icone: "🧪",          palier: 2, type: "composant", prixVente: 8,  demande: 3,   venduParDefaut: false },
+    puce:         { nom: "Puce", icone: "💾",               palier: 2, type: "composant", prixVente: 15, demande: 2,   venduParDefaut: false },
+    lampe:        { nom: "Lampe", icone: "💡",              palier: 2, type: "fini",      prixVente: 18, demande: 1.5, venduParDefaut: true,
                     versions: [{ nom: "Lampe connectée", prix: 6000 },
                                { nom: "Lampe à abonnement", prix: 20000 },
                                { nom: "Lampe à abonnement Premium", prix: 60000 }] },
-    jouet:        { nom: "Jouet en plastique", palier: 2, type: "fini",      prixVente: 15, demande: 2,   venduParDefaut: true,
+    jouet:        { nom: "Jouet en plastique", icone: "🧸", palier: 2, type: "fini",      prixVente: 15, demande: 2,   venduParDefaut: true,
                     versions: [{ nom: "Jouet éducatif", prix: 5000 },
                                { nom: "Jouet à collectionner", prix: 16000 },
                                { nom: "Jouet à collectionner (édition limitée)", prix: 50000 }] },
-    grille_pain:  { nom: "Grille-pain",        palier: 2, type: "fini",      prixVente: 45, demande: 1,   venduParDefaut: true,
+    grille_pain:  { nom: "Grille-pain", icone: "🍞",        palier: 2, type: "fini",      prixVente: 45, demande: 1,   venduParDefaut: true,
                     versions: [{ nom: "Grille-pain connecté", prix: 12000 },
                                { nom: "Grille-pain avec IA", prix: 40000 },
                                { nom: "Grille-pain avec IA (pain non inclus)", prix: 60000 }] },
 
-    boitier:      { nom: "Boîtier",            palier: 3, type: "composant", prixVente: 30,  demande: 1.5, venduParDefaut: false },
-    ecran:        { nom: "Écran",              palier: 3, type: "composant", prixVente: 40,  demande: 1,   venduParDefaut: false },
-    batterie:     { nom: "Batterie",           palier: 3, type: "composant", prixVente: 25,  demande: 1.5, venduParDefaut: false },
-    ordinateur:   { nom: "Ordinateur",         palier: 3, type: "fini",      prixVente: 250, demande: 0.4, venduParDefaut: true,
+    boitier:      { nom: "Boîtier", icone: "📦",            palier: 3, type: "composant", prixVente: 30,  demande: 1.5, venduParDefaut: false },
+    ecran:        { nom: "Écran", icone: "🖥️",              palier: 3, type: "composant", prixVente: 40,  demande: 1,   venduParDefaut: false },
+    batterie:     { nom: "Batterie", icone: "🔋",           palier: 3, type: "composant", prixVente: 25,  demande: 1.5, venduParDefaut: false },
+    ordinateur:   { nom: "Ordinateur", icone: "💻",         palier: 3, type: "fini",      prixVente: 250, demande: 0.4, venduParDefaut: true,
                     versions: [{ nom: "Ordinateur ultra-fin", prix: 25000 },
                                { nom: "Ordinateur pour grille-pain", prix: 60000 },
                                { nom: "Ordinateur sans aucun port", prix: 120000 }] },
-    smartphone:   { nom: "Smartphone",         palier: 3, type: "fini",      prixVente: 180, demande: 0.5, venduParDefaut: true,
+    smartphone:   { nom: "Smartphone", icone: "📱",         palier: 3, type: "fini",      prixVente: 180, demande: 0.5, venduParDefaut: true,
                     versions: [{ nom: "Smartphone 2", prix: 20000 },
                                { nom: "Smartphone 2S (le même)", prix: 50000 },
                                { nom: "Smartphone Pro Max Ultra", prix: 100000 }] }
@@ -175,7 +178,12 @@ const DONNEES = {
   // palier : id du palier à partir duquel on peut le construire. Ranger
   //          les bâtiments par palier (la boutique affiche un titre à
   //          chaque changement de palier dans cette liste).
-  // sigle : texte court affiché dans la case de la grille.
+  // sigle : texte court (n'est plus affiché depuis la maquette 3D ; gardé
+  //         pour ne pas casser une config existante).
+  // icone (facultatif) : dessin affiché sur le toit. Sans icône, on prend
+  //        celle du premier produit de sa première recette.
+  // hauteur (facultatif) : hauteur en 3D, en part de la taille d'une case
+  //        (sinon celle de son type, voir « formes » plus bas).
   // description : petite phrase « communication d'entreprise » (boutique
   //               et panneau Détails).
   // recettes : recettes possibles ; la première est choisie à la pose.
@@ -218,7 +226,7 @@ const DONNEES = {
                       sigle: "Verr.",  type: "atelier",    palier: 1, prix: 120, couleur: "#7ec8d8", recettes: ["verre", "bouteille"], pollutionMondiale: 0.00128 },
     assemblage:     { nom: "Chaîne d'assemblage", description: "Nos opérateurs assemblent des panneaux avec passion, faute d'alternative.",
                       sigle: "Assem.", type: "atelier",    palier: 1, prix: 200, couleur: "#4a7a3a", recettes: ["panneau"], pollutionMondiale: 0.00096 },
-    entrepot:       { nom: "Entrepôt", description: "Stocker, c'est déjà un peu vendre.",
+    entrepot:       { nom: "Entrepôt", icone: "🏬", description: "Stocker, c'est déjà un peu vendre.",
                       sigle: "Entr.",  type: "support",    palier: 1, prix: 160, couleur: "#a0522d", recettes: [],
                       bonusVoisins: [{ types: ["atelier"], bonus: 0.25 }] },
 
@@ -242,21 +250,21 @@ const DONNEES = {
                          bonusVoisins: [{ batiments: ["usine_ecrans"], bonus: 0.15 }] },
     electromenager:    { nom: "Atelier d'électroménager", description: "L'innovation au service du pain grillé.",
                          sigle: "Élec.", type: "atelier",    palier: 2, prix: 800, couleur: "#c9a227", recettes: ["lampe", "grille_pain"], pollutionMondiale: 0.00192 },
-    bureau_marketing:  { nom: "Bureau marketing", description: "Vous ne saviez pas que vous en aviez besoin. Nous, si.",
-                         sigle: "Mark.",  type: "support",    palier: 2, prix: 1200, couleur: "#d36ba6", recettes: [],
+    bureau_marketing:  { nom: "Bureau marketing", icone: "📣", description: "Vous ne saviez pas que vous en aviez besoin. Nous, si.",
+                         sigle: "Mark.",  type: "support",    palier: 2, hauteur: 0.7, prix: 1200, couleur: "#d36ba6", recettes: [],
                          bonusDemande: 0.15 },
 
     atelier_boitiers:  { nom: "Atelier de boîtiers", description: "Des boîtiers impossibles à ouvrir, pour votre sécurité. Surtout la nôtre.",
 
                          sigle: "Boît.",  type: "atelier",    palier: 3, prix: 1600, couleur: "#5f6b73", recettes: ["boitier"], pollutionMondiale: 0.0016 },
     usine_ecrans:      { nom: "Usine d'écrans", description: "Des écrans toujours plus grands, pour ne plus voir la fenêtre.",
-                         sigle: "Écran",  type: "atelier",    palier: 3, prix: 2400, couleur: "#1f8a8a", recettes: ["ecran"], pollutionMondiale: 0.0032,
+                         sigle: "Écran",  type: "atelier",    palier: 3, hauteur: 0.7, prix: 2400, couleur: "#1f8a8a", recettes: ["ecran"], pollutionMondiale: 0.0032,
                          bonusVoisins: [{ batiments: ["chaine_hightech"], bonus: 0.15 }] },
     usine_batteries:   { nom: "Usine de batteries", description: "Une autonomie record : 18 mois, puis plus rien.",
                          sigle: "Batt.",  type: "atelier",    palier: 3, prix: 2000, couleur: "#6a994e", recettes: ["batterie"], pollutionMondiale: 0.004,
                          pollutionLocale: 0.1 },
     chaine_hightech:   { nom: "Chaîne high-tech", description: "Le progrès, en série, en couleurs et bientôt en version 2.",
-                         sigle: "Hi-tech", type: "atelier",   palier: 3, prix: 3200, couleur: "#7b2cbf", recettes: ["ordinateur", "smartphone"], pollutionMondiale: 0.0048 }
+                         sigle: "Hi-tech", type: "atelier",   palier: 3, hauteur: 0.85, prix: 3200, couleur: "#7b2cbf", recettes: ["ordinateur", "smartphone"], pollutionMondiale: 0.0048 }
   },
 
   // --- Greenwashing ----------------------------------------------------
@@ -271,13 +279,13 @@ const DONNEES = {
   //   pour tous les produits).
   // L'ORDRE de cette liste est l'ordre d'affichage.
   greenwashing: {
-    logo_vert:       { nom: "Logo vert",                   palier: 1, prix: 1000,
+    logo_vert:       { nom: "Logo vert", icone: "🌿",                   palier: 1, prix: 1000,
                        description: "Le même logo, mais en vert.",
                        reductionAffichee: 0.3, jaugeVerte: true, bonusDemande: 0.05 },
-    rapport_rse:     { nom: "Rapport RSE de 200 pages",    palier: 2, prix: 10000,
+    rapport_rse:     { nom: "Rapport RSE de 200 pages", icone: "📘",    palier: 2, prix: 10000,
                        description: "Personne ne le lira. C'est le but.",
                        reductionAffichee: 0.4, bonusDemande: 0.05 },
-    neutralite_2090: { nom: "« Neutralité carbone 2090 »", palier: 3, prix: 60000,
+    neutralite_2090: { nom: "« Neutralité carbone 2090 »", icone: "🌍", palier: 3, prix: 60000,
                        description: "Un engagement ferme, pour dans très longtemps.",
                        masqueJauge: true, bonusDemande: 0.1 }
   },
@@ -309,6 +317,15 @@ const DONNEES = {
     { seuil: 300000,  texte: "Votre fortune dépasse celle de votre arrière-grand-père, fondateur de l'entreprise. Comme lui, vous êtes parti de rien (et de {argentDepart} {monnaie})." }
   ],
 
+  // --- Apparence 3D des bâtiments, par type ----------------------------
+  // hauteur : hauteur du bâtiment, en part de la taille d'une case.
+  // cheminee : une cheminée sur le toit, qui fume quand le bâtiment tourne.
+  formes: {
+    extracteur: { hauteur: 0.25, cheminee: false },
+    atelier:    { hauteur: 0.5,  cheminee: true },
+    support:    { hauteur: 0.4,  cheminee: false }
+  },
+
   // Noms des types au pluriel (pour « Bonus pour tous les ateliers »).
   nomsTypesPluriel: {
     extracteur: "extracteurs",
@@ -338,11 +355,22 @@ const DONNEES = {
     argent: "Argent",
     fortune: "Fortune",
     aideFortune: "Fortune = tout l'argent gagné en vendant depuis le début, même s'il a été dépensé.",
-    prochainPalier: "→ {nom} à {montant} {monnaie} de fortune",
-    tousPaliers: "— tous les paliers sont débloqués",
+    prochainPalier: "Prochain palier ({nom}) à {montant} {monnaie} de fortune",
+    tousPaliers: "Tous les paliers sont débloqués",
     // Voisinage (bonus et pollution)
     vitesse: "Vitesse",
     pourcent: "{n} %",
+    // Bouton des animations (barre du haut). « auto » suit le réglage
+    // « moins d'animations » du système.
+    iconeAnimations: "✨",
+    animationsAuto: "Animations : comme le système ({etat})",
+    animationsOui: "Animations : activées",
+    animationsNon: "Animations : désactivées",
+    animationsSysteme: "le système les réduit",
+    animationsSystemeNon: "activées",
+    aideAnimations: "Clique pour changer.",
+    iconeRapide: "▲",  // sur un bâtiment plus rapide que la normale
+    iconeLent: "▼",    // sur un bâtiment ralenti
     aideVoisinage: "Les voisins d'une case sont les 4 cases qui touchent un de ses côtés. Choisis un bâtiment : chaque case vide affiche la vitesse qu'il y aurait.",
     effetBonus: "+{n} % grâce à : {nom}",
     effetPollution: "−{n} % à cause de la pollution de : {nom}",
@@ -358,6 +386,7 @@ const DONNEES = {
 
     // Pollution mondiale et greenwashing
     pollution: "Pollution mondiale",
+    iconePollution: "🏭",
     aidePollution: "Monte à chaque fabrication. Ne baisse jamais.",
     chiffresReels: "Chiffres réels (en annexe, page 187) : {n} %",
     jaugeMasquee: "Neutralité carbone 2090 : en bonne voie ✓",
@@ -413,12 +442,16 @@ const DONNEES = {
     // Boutique
     boutique: "Construire",
     demolir: "Démolir",
-    annuler: "Annuler",
+    iconeDemolir: "🧨",
+    annuler: "Annuler (Échap)",
+    iconeAnnuler: "✕",
+    aideDemolir: "Rembourse la moitié du prix.",
     aideBoutique: "Clique sur un bâtiment, puis sur une case. Garde le bouton appuyé pour couvrir une zone.",
 
     // Panneau d'information
     infoTitre: "Détails",
-    aucuneSelection: "Clique sur un bâtiment de la grille, ou sur un produit dans le menu Vente, pour voir comment il est fabriqué.",
+    aucuneSelection: "Clique sur un bâtiment ou sur un produit pour voir comment il est fabriqué.",
+    iconeDetails: "🔎",
     recette: "Recette",
     choisirRecette: "Choisir une recette",
     progression: "Progression",
@@ -441,6 +474,9 @@ const DONNEES = {
     parSeconde: "{n} /s",
     prixMoins: "−",
     prixPlus: "+",
+    baisserPrix: "Baisser le prix",
+    monterPrix: "Monter le prix",
+    vendreAuto: "Vendre automatiquement",
     marge: "Marge",
     aideMarge: "Demande = ce que les clients achètent par seconde à ce prix. Marge = prix − valeur des ingrédients (s'ils étaient vendus tels quels) : si elle est négative, mieux vaut vendre les ingrédients.",
     bonusDemandeTotal: "Demande de tous les produits : +{n} % (marketing et image de marque).",
@@ -450,8 +486,9 @@ const DONNEES = {
     prixMax: "Prix maximum atteint.",
 
     // Agrandissement de la grille
-    agrandir: "Agrandir la grille ({n} × {n}) — {cout} {monnaie}",
-    grilleMaximale: "La grille a atteint sa taille maximale.",
+    agrandir: "Agrandir : {n} × {n}",
+    iconeAgrandir: "⤢",
+    grilleMaximale: "Taille maximale atteinte",
     confirmerAgrandissement: "Agrandir la grille à {n} × {n} pour {cout} {monnaie} ?",
     grilleAgrandie: "La grille fait maintenant {n} × {n} cases.",
 

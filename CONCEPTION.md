@@ -105,7 +105,7 @@ Règle d'or : rien de la colonne « Plus tard » n'entre dans le code avant que 
 | Pollution, greenwashing, marketing, obsolescence | Employés, grèves, lobbying, procès |
 | Une fin, un score, rejouer | Prestige avec contraintes, succès |
 | Sauvegarde locale + gains hors ligne | Classement en ligne |
-| Interface simple, formes et couleurs | Graphismes travaillés, sons, musique |
+| Maquette 3D en CSS, icônes, animations | Sons, musique |
 
 La v1 est « finie » quand une personne qui ne connaît pas le jeu peut faire une partie complète jusqu'à l'écran de fin.
 
@@ -113,7 +113,9 @@ La v1 est « finie » quand une personne qui ne connaît pas le jeu peut faire u
 
 Jeu navigateur en HTML/CSS/JavaScript, sans framework lourd, pour aller vite et pouvoir l'emballer plus tard (Electron ou Tauri) si tu vises Steam.
 
-- **Rendu** : grille en HTML/CSS (une div par case), pas besoin de canvas en v1.
+- **Rendu** : grille en HTML/CSS (une div par case), pas de canvas. Le CSS l'incline en vue isométrique (caméra fixe) ; chaque bâtiment est un petit volume (toit, deux murs, cheminée), sans bibliothèque 3D.
+- **Interface** : le moins de texte possible. Le dock montre des vignettes (bâtiment en 3D + prix), le menu Vente des lignes compactes avec icônes ; recettes, effets et descriptions sont dans les infobulles au survol, et en entier dans le panneau Détails au clic. Les messages passent dans un bandeau en bas de l'écran.
+- **Animations** : construction, démolition, déplacement, objets qui sortent des bâtiments, fumée, compteur d'argent, jauge de pollution ; le ciel jaunit avec la vraie pollution (le greenwashing ne maquille que la jauge). Un bouton règle les animations (comme le système, activées, désactivées).
 - **Données** : recettes, bâtiments et paliers dans un fichier de config, pour ajouter du contenu sans toucher au moteur.
 - **Boucle** : un tick par seconde ; sauvegarde dans le localStorage toutes les 30 secondes.
 - **Publication** : itch.io, lien sous les vidéos. Le fichier `jeu-pour-itch-io.zip` (index.html, style.css, js/) s'envoie comme projet HTML jouable dans le navigateur.
@@ -128,5 +130,6 @@ Jeu navigateur en HTML/CSS/JavaScript, sans framework lourd, pour aller vite et 
 6. Jauge de pollution, greenwashing, marketing, obsolescence.
 7. Écran de fin et score.
 8. Équilibrage, textes ironiques, habillage, agrandissement de la grille. Puis sortie sur itch.io.
+9. Refonte visuelle : maquette 3D isométrique, interface épurée (icônes et infobulles), animations.
 
-État : les étapes 1 à 8 sont faites ; il reste la mise en ligne sur itch.io.
+État : les étapes 1 à 9 sont faites ; il reste la mise en ligne de la refonte (GitHub Pages) et sur itch.io.
