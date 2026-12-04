@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>An idle game about capitalism made with an AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Barre du haut : argent, fortune, palier et pollution -->
+  <header id="barre-haut">
+    <h1 id="titre"></h1>
+    <div><span id="libelle-argent"></span> : <strong id="argent"></strong></div>
+    <div id="bloc-fortune"><span id="libelle-fortune"></span> : <strong id="fortune"></strong></div>
+    <div><strong id="palier"></strong> <span id="prochain-palier"></span></div>
+    <!-- Jauge de pollution mondiale (l'infobulle donne les chiffres réels) -->
+    <div id="bloc-pollution">
+      <span id="libelle-pollution"></span> :
+      <span id="jauge"><span id="jauge-remplie"></span></span>
+      <strong id="pollution"></strong>
+    </div>
+  </header>
+
+  <!-- Message d'information (erreurs, confirmations) -->
+  <p id="message"></p>
+
+  <main id="jeu">
+    <!-- Colonne de gauche : la boutique de bâtiments -->
+    <section id="panneau-boutique">
+      <h2 id="titre-boutique"></h2>
+      <p class="aide" id="aide-boutique"></p>
+      <div id="boutique"></div>
+
+      <!-- Greenwashing -->
+      <h2 id="titre-communication"></h2>
+      <p class="aide" id="aide-communication"></p>
+      <div id="communication"></div>
+    </section>
+
+    <!-- Centre : la grille, puis le menu Vente -->
+    <section id="panneau-centre">
+      <div id="grille"></div>
+      <button id="agrandir"></button>
+
+      <h2 id="titre-vente"></h2>
+      <p class="aide" id="aide-vente"></p>
+      <table id="vente">
+        <thead><tr id="entete-vente"></tr></thead>
+        <tbody id="lignes-vente"></tbody>
+      </table>
+      <p class="aide" id="bonus-demande"></p>
+      <p class="aide" id="aide-marge"></p>
+    </section>
+
+    <!-- Colonne de droite : détails du bâtiment ou du produit choisi -->
+    <section id="panneau-droite">
+      <h2 id="titre-info"></h2>
+      <div id="info"></div>
+    </section>
+  </main>
+
+  <!-- Fenêtre de confirmation (construire / démolir) -->
+  <dialog id="confirmation">
+    <p id="confirmation-texte"></p>
+    <button id="confirmation-oui"></button>
+    <button id="confirmation-non"></button>
+  </dialog>
+
+  <!-- Bilan affiché au retour après une absence -->
+  <dialog id="bilan">
+    <h2 id="bilan-titre"></h2>
+    <p id="bilan-texte"></p>
+    <button id="bilan-ok"></button>
+  </dialog>
+
+  <!-- Écran de fin (pollution à 100 %) : on ne peut pas le fermer -->
+  <dialog id="fin">
+    <h2 id="fin-titre"></h2>
+    <p id="fin-texte"></p>
+    <ul id="fin-stats"></ul>
+    <p id="fin-record"></p>
+    <p id="fin-annexe" class="aide"></p>
+    <p id="fin-message"><em></em></p>
+    <button id="fin-nouvelle"></button>
+  </dialog>
+
+  <!-- Les scripts, dans cet ordre : chacun utilise ceux d'avant. -->
+  <script src="js/data.js"></script>
+  <script src="js/etat.js"></script>
+  <script src="js/moteur.js"></script>
+  <script src="js/sauvegarde.js"></script>
+  <script src="js/interface.js"></script>
+  <script src="js/grille.js"></script>
+  <script src="js/panneaux.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,475 @@
+// =====================================================================
+// data.js : TOUTE la configuration du jeu.
+// ---------------------------------------------------------------------
+// Le moteur ne contient aucune donnée : pour ajouter un produit, une
+// recette ou un bâtiment, il suffit de compléter ce fichier.
+//
+// Règles à respecter :
+// - Chaque clé (ex. "plaque_fer") est un identifiant unique, utilisé
+//   partout ailleurs pour désigner l'élément.
+// - Les valeurs (prix, quantités, durées) ont été équilibrées à l'étape 8
+//   pour une partie d'environ 45 minutes : les modifier change la durée
+//   d'une partie.
+// - Une durée est comptée en ticks (1 tick = partie.dureeTickMs).
+// =====================================================================
+
+const DONNEES = {
+
+  // --- Réglages généraux de la partie --------------------------------
+  partie: {
+    argentDepart: 400,            // argent au lancement d'une partie
+    dureeTickMs: 1000,            // durée d'un tick, en millisecondes
+    grilleDepart: 6,              // la grille fait grilleDepart × grilleDepart cases
+    grilleMax: 12,                // taille maximale de la grille
+    // Prix de chaque agrandissement de la grille (+1 ligne et +1 colonne) :
+    // le 1er passe de grilleDepart à grilleDepart + 1, et ainsi de suite.
+    // Il faut autant de prix que d'agrandissements (grilleMax − grilleDepart).
+    prixAgrandissement: [2000, 8000, 20000, 45000, 80000, 130000],
+    remboursementSuppression: 0.5, // part du prix rendue quand on démolit (0.5 = 50 %)
+    vitesseMin: 0.2,              // vitesse minimale d'un bâtiment, malgré la pollution (0.2 = 20 %)
+
+    // Sauvegarde et gains hors ligne
+    cleSauvegarde: "usine-sauvegarde",  // nom de la sauvegarde dans le navigateur
+    cleSauvegardeIllisible: "usine-sauvegarde-illisible", // copie gardée d'une sauvegarde illisible
+    cleRecord: "usine-record",          // meilleur score, gardé d'une partie à l'autre
+    intervalleSauvegardeMs: 30000,      // sauvegarde automatique toutes les 30 s
+    absenceMaxMs: 8 * 60 * 60 * 1000,   // gains hors ligne plafonnés à 8 h
+    absenceMinBilanMs: 60 * 1000,       // bilan affiché seulement après 1 min d'absence
+
+    // Prix et demande
+    // Le joueur règle le prix de chaque produit : un « facteur » appliqué
+    // au prix de base (1 = prix de base, 1.5 = 50 % plus cher).
+    facteurPrixMin: 0.5,  // prix le plus bas possible (0.5 = moitié prix). Doit rester > 0.
+    facteurPrixMax: 3,    // prix le plus haut possible (3 = trois fois plus cher)
+    pasPrix: 0.1,         // un clic sur − ou + change le prix de 10 %
+    // Plus le prix monte, moins les clients achètent :
+    //   demande = demande de base ÷ facteur^elasticite
+    // Avec 2 : prix × 2 → demande ÷ 4.
+    elasticite: 2,
+
+    // Obsolescence : chaque nouvelle version d'un produit le rend plus
+    // cher (0.25 = +25 % du prix de base par version).
+    bonusPrixVersion: 0.25,
+
+    // Pollution mondiale (jauge de 0 à pollutionMax, elle ne baisse jamais).
+    // Quand elle atteint pollutionMax, la partie est terminée.
+    pollutionMax: 100,
+    pollutionParUniteJetee: 0.01  // pollution de chaque produit jeté (ancienne version)
+  },
+
+  // --- Paliers ---------------------------------------------------------
+  // Le premier palier de la liste est ouvert au début de la partie.
+  // Les suivants s'ouvrent quand la FORTUNE (tout l'argent gagné en
+  // vendant depuis le début, même s'il a été dépensé) atteint fortuneCible.
+  // RÈGLES : les paliers sont rangés par fortuneCible croissante, et
+  // leurs id sont des nombres croissants dans l'ordre de la liste (pour
+  // insérer un palier, renuméroter ceux d'après). Le champ « palier » des
+  // produits et des bâtiments désigne cet id.
+  // messageDeblocage : texte affiché quand le palier s'ouvre.
+  paliers: [
+    { id: 1, nom: "Palier 1", fortuneCible: 0,     messageDeblocage: "" },
+    { id: 2, nom: "Palier 2", fortuneCible: 15000,  messageDeblocage: "Palier 2 : expansion internationale ! Cuivre, pétrole, silicium, et un bureau marketing pour créer des besoins. Nouveaux bâtiments disponibles." },
+    { id: 3, nom: "Palier 3", fortuneCible: 120000, messageDeblocage: "Palier 3 : l'électronique ! Des produits conçus pour durer exactement jusqu'à la version suivante. Nouveaux bâtiments disponibles." }
+  ],
+
+  // --- Produits --------------------------------------------------------
+  // palier : id du palier à partir duquel le produit apparaît.
+  // type : "matiere", "composant" ou "fini".
+  // prixVente : prix de base d'une unité (le joueur peut le changer
+  //             dans le menu Vente, voir partie.facteurPrixMin/Max).
+  // demande : combien d'unités les clients achètent par tick (= par
+  //           seconde, avec dureeTickMs à 1000) au prix de base. Ce qui
+  //           n'est pas acheté reste en stock.
+  // venduParDefaut : la case « Vendre » est-elle cochée au départ ?
+  //   Un produit coché est vendu automatiquement à chaque tick.
+  // versions (facultatif) : les nouvelles versions que le joueur peut
+  //   sortir (obsolescence), dans l'ordre. nom : nouveau nom du produit ;
+  //   prix : ce que coûte la sortie de cette version. Chaque version
+  //   ajoute partie.bonusPrixVersion au prix, et l'ancien stock est jeté.
+  // L'ORDRE de cette liste est l'ordre d'affichage dans le menu Vente.
+  produits: {
+    fer:        { nom: "Fer",           palier: 1, type: "matiere",   prixVente: 1,  demande: 5,   venduParDefaut: false },
+    charbon:    { nom: "Charbon",       palier: 1, type: "matiere",   prixVente: 1,  demande: 5,   venduParDefaut: false },
+    sable:      { nom: "Sable",         palier: 1, type: "matiere",   prixVente: 1,  demande: 5,   venduParDefaut: false },
+    plaque_fer: { nom: "Plaque de fer", palier: 1, type: "composant", prixVente: 4,  demande: 3,   venduParDefaut: false },
+    vis:        { nom: "Vis",           palier: 1, type: "composant", prixVente: 1,  demande: 8,   venduParDefaut: false },
+    acier:      { nom: "Acier",         palier: 1, type: "composant", prixVente: 8,  demande: 2,   venduParDefaut: false },
+    verre:      { nom: "Verre",         palier: 1, type: "composant", prixVente: 5,  demande: 2,   venduParDefaut: false },
+    panneau:    { nom: "Panneau",       palier: 1, type: "fini",      prixVente: 20, demande: 1.5, venduParDefaut: true,
+                  versions: [{ nom: "Panneau connecté", prix: 1600 },
+                             { nom: "Panneau connecté Pro", prix: 6000 },
+                             { nom: "Panneau connecté Pro Max", prix: 20000 }] },
+    bouteille:  { nom: "Bouteille",     palier: 1, type: "fini",      prixVente: 12, demande: 2,   venduParDefaut: true,
+                  versions: [{ nom: "Bouteille intelligente", prix: 1000 },
+                             { nom: "Bouteille intelligente 2", prix: 4000 },
+                             { nom: "Bouteille d'eau premium (vide)", prix: 16000 }] },
+
+    cuivre:       { nom: "Cuivre",             palier: 2, type: "matiere",   prixVente: 2,  demande: 5,   venduParDefaut: false },
+    petrole:      { nom: "Pétrole",            palier: 2, type: "matiere",   prixVente: 3,  demande: 5,   venduParDefaut: false },
+    silicium:     { nom: "Silicium",           palier: 2, type: "matiere",   prixVente: 3,  demande: 5,   venduParDefaut: false },
+    cable:        { nom: "Câble",              palier: 2, type: "composant", prixVente: 2,  demande: 6,   venduParDefaut: false },
+    plastique:    { nom: "Plastique",          palier: 2, type: "composant", prixVente: 8,  demande: 3,   venduParDefaut: false },
+    puce:         { nom: "Puce",               palier: 2, type: "composant", prixVente: 15, demande: 2,   venduParDefaut: false },
+    lampe:        { nom: "Lampe",              palier: 2, type: "fini",      prixVente: 18, demande: 1.5, venduParDefaut: true,
+                    versions: [{ nom: "Lampe connectée", prix: 6000 },
+                               { nom: "Lampe à abonnement", prix: 20000 },
+                               { nom: "Lampe à abonnement Premium", prix: 60000 }] },
+    jouet:        { nom: "Jouet en plastique", palier: 2, type: "fini",      prixVente: 15, demande: 2,   venduParDefaut: true,
+                    versions: [{ nom: "Jouet éducatif", prix: 5000 },
+                               { nom: "Jouet à collectionner", prix: 16000 },
+                               { nom: "Jouet à collectionner (édition limitée)", prix: 50000 }] },
+    grille_pain:  { nom: "Grille-pain",        palier: 2, type: "fini",      prixVente: 45, demande: 1,   venduParDefaut: true,
+                    versions: [{ nom: "Grille-pain connecté", prix: 12000 },
+                               { nom: "Grille-pain avec IA", prix: 40000 },
+                               { nom: "Grille-pain avec IA (pain non inclus)", prix: 60000 }] },
+
+    boitier:      { nom: "Boîtier",            palier: 3, type: "composant", prixVente: 30,  demande: 1.5, venduParDefaut: false },
+    ecran:        { nom: "Écran",              palier: 3, type: "composant", prixVente: 40,  demande: 1,   venduParDefaut: false },
+    batterie:     { nom: "Batterie",           palier: 3, type: "composant", prixVente: 25,  demande: 1.5, venduParDefaut: false },
+    ordinateur:   { nom: "Ordinateur",         palier: 3, type: "fini",      prixVente: 250, demande: 0.4, venduParDefaut: true,
+                    versions: [{ nom: "Ordinateur ultra-fin", prix: 25000 },
+                               { nom: "Ordinateur pour grille-pain", prix: 60000 },
+                               { nom: "Ordinateur sans aucun port", prix: 120000 }] },
+    smartphone:   { nom: "Smartphone",         palier: 3, type: "fini",      prixVente: 180, demande: 0.5, venduParDefaut: true,
+                    versions: [{ nom: "Smartphone 2", prix: 20000 },
+                               { nom: "Smartphone 2S (le même)", prix: 50000 },
+                               { nom: "Smartphone Pro Max Ultra", prix: 100000 }] }
+  },
+
+  // --- Recettes --------------------------------------------------------
+  // entrees : ce qui est retiré du stock au DÉBUT de la fabrication.
+  // sorties : ce qui est ajouté au stock à la FIN de la fabrication.
+  // dureeTicks : nombre de ticks pour fabriquer une fois.
+  // Un extracteur est simplement une recette sans entrée.
+  recettes: {
+    extraire_fer:     { nom: "Extraire du fer",     entrees: {},                        sorties: { fer: 1 },        dureeTicks: 1 },
+    extraire_charbon: { nom: "Extraire du charbon", entrees: {},                        sorties: { charbon: 1 },    dureeTicks: 1 },
+    extraire_sable:   { nom: "Extraire du sable",   entrees: {},                        sorties: { sable: 1 },      dureeTicks: 1 },
+    plaque_fer:       { nom: "Plaque de fer",       entrees: { fer: 2 },                sorties: { plaque_fer: 1 }, dureeTicks: 2 },
+    acier:            { nom: "Acier",               entrees: { fer: 2, charbon: 1 },    sorties: { acier: 1 },      dureeTicks: 3 },
+    vis:              { nom: "Vis",                 entrees: { fer: 1 },                sorties: { vis: 2 },        dureeTicks: 1 },
+    verre:            { nom: "Verre",               entrees: { sable: 2, charbon: 1 },  sorties: { verre: 1 },      dureeTicks: 3 },
+    bouteille:        { nom: "Bouteille",           entrees: { verre: 1 },              sorties: { bouteille: 1 },  dureeTicks: 2 },
+    panneau:          { nom: "Panneau",             entrees: { plaque_fer: 1, vis: 4 }, sorties: { panneau: 1 },    dureeTicks: 4 },
+
+    extraire_cuivre:   { nom: "Extraire du cuivre",   entrees: {},                                     sorties: { cuivre: 1 },      dureeTicks: 1 },
+    extraire_petrole:  { nom: "Pomper du pétrole",    entrees: {},                                     sorties: { petrole: 1 },     dureeTicks: 1 },
+    extraire_silicium: { nom: "Extraire du silicium", entrees: {},                                     sorties: { silicium: 1 },    dureeTicks: 1 },
+    cable:             { nom: "Câble",                entrees: { cuivre: 1 },                          sorties: { cable: 2 },       dureeTicks: 2 },
+    plastique:         { nom: "Plastique",            entrees: { petrole: 2 },                         sorties: { plastique: 1 },   dureeTicks: 2 },
+    jouet:             { nom: "Jouet en plastique",   entrees: { plastique: 1 },                       sorties: { jouet: 1 },       dureeTicks: 2 },
+    puce:              { nom: "Puce",                 entrees: { silicium: 2, cuivre: 1 },             sorties: { puce: 1 },        dureeTicks: 4 },
+    lampe:             { nom: "Lampe",                entrees: { verre: 1, cable: 2 },                 sorties: { lampe: 1 },       dureeTicks: 3 },
+    grille_pain:       { nom: "Grille-pain",          entrees: { acier: 1, cable: 2, plastique: 1 },   sorties: { grille_pain: 1 }, dureeTicks: 5 },
+
+    boitier:           { nom: "Boîtier",              entrees: { plastique: 2, vis: 4 },               sorties: { boitier: 1 },     dureeTicks: 3 },
+    ecran:             { nom: "Écran",                entrees: { verre: 1, puce: 1 },                  sorties: { ecran: 1 },       dureeTicks: 4 },
+    batterie:          { nom: "Batterie",             entrees: { cuivre: 2, plastique: 1 },            sorties: { batterie: 1 },    dureeTicks: 3 },
+    ordinateur:        { nom: "Ordinateur",           entrees: { boitier: 1, ecran: 1, puce: 2, cable: 4 }, sorties: { ordinateur: 1 }, dureeTicks: 6 },
+    smartphone:        { nom: "Smartphone",           entrees: { ecran: 1, batterie: 1, puce: 1 },     sorties: { smartphone: 1 },  dureeTicks: 5 }
+  },
+
+  // --- Bâtiments -------------------------------------------------------
+  // type : "extracteur", "atelier" ou "support" (affiché au joueur).
+  //        Un support ne produit rien : il améliore ses voisins.
+  // palier : id du palier à partir duquel on peut le construire. Ranger
+  //          les bâtiments par palier (la boutique affiche un titre à
+  //          chaque changement de palier dans cette liste).
+  // sigle : texte court affiché dans la case de la grille.
+  // description : petite phrase « communication d'entreprise » (boutique
+  //               et panneau Détails).
+  // recettes : recettes possibles ; la première est choisie à la pose.
+  //            S'il y en a plusieurs, le joueur peut en changer.
+  //            Liste vide [] pour un support.
+  //
+  // Effets sur les VOISINS (les 4 cases qui touchent un côté) :
+  // bonusVoisins (facultatif) : liste de bonus de vitesse donnés aux
+  //   voisins. Chaque bonus vise des bâtiments précis ("batiments") et/ou
+  //   tous les bâtiments d'un type ("types").
+  //   Ex. : { batiments: ["fonderie"], bonus: 0.2 } → les fonderies
+  //   voisines vont 20 % plus vite.
+  // pollutionLocale (facultatif) : vitesse retirée à chaque voisin
+  //   (0.1 = −10 %). Le bâtiment ne se pollue pas lui-même.
+  // Les effets s'additionnent ; la vitesse ne descend jamais sous
+  // partie.vitesseMin.
+  //
+  // pollutionMondiale (facultatif) : ce que chaque fabrication terminée
+  //   ajoute à la jauge de pollution mondiale (en points de jauge, sur
+  //   partie.pollutionMax).
+  // bonusDemande (facultatif, pour un support) : chaque exemplaire posé
+  //   sur la grille augmente la demande de TOUS les produits
+  //   (0.15 = +15 %), où qu'il soit placé.
+  batiments: {
+    mine_fer:       { nom: "Mine de fer", description: "Nous rendons à la terre ce qu'elle nous a donné : des trous.",
+                      sigle: "Fer",    type: "extracteur", palier: 1, prix: 40, couleur: "#8a8a8a", recettes: ["extraire_fer"], pollutionMondiale: 0.00016,
+                      bonusVoisins: [{ batiments: ["fonderie", "visserie"], bonus: 0.2 }] },
+    mine_charbon:   { nom: "Mine de charbon", description: "L'énergie d'hier, pour les profits de demain.",
+                      sigle: "Charb.", type: "extracteur", palier: 1, prix: 40, couleur: "#555555", recettes: ["extraire_charbon"], pollutionMondiale: 0.00064,
+                      bonusVoisins: [{ batiments: ["fonderie", "verrerie"], bonus: 0.2 }], pollutionLocale: 0.1 },
+    carriere_sable: { nom: "Carrière de sable", description: "Une ressource infinie, comme nos ambitions. (Elle ne l'est pas.)",
+                      sigle: "Sable",  type: "extracteur", palier: 1, prix: 40, couleur: "#d8c27a", recettes: ["extraire_sable"], pollutionMondiale: 0.00016,
+                      bonusVoisins: [{ batiments: ["verrerie"], bonus: 0.2 }] },
+    fonderie:       { nom: "Fonderie", description: "Chaleur humaine garantie dans un rayon de 3 km.",
+                      sigle: "Fond.",  type: "atelier",    palier: 1, prix: 120, couleur: "#b5562b", recettes: ["plaque_fer", "acier"], pollutionMondiale: 0.0024,
+                      pollutionLocale: 0.1 },
+    visserie:       { nom: "Atelier de visserie", description: "Chaque vis est unique. Sauf toutes les autres.",
+                      sigle: "Vis",    type: "atelier",    palier: 1, prix: 100, couleur: "#6b7b8c", recettes: ["vis"], pollutionMondiale: 0.00016 },
+    verrerie:       { nom: "Verrerie", description: "La transparence est une valeur de l'entreprise. Surtout pour le verre.",
+                      sigle: "Verr.",  type: "atelier",    palier: 1, prix: 120, couleur: "#7ec8d8", recettes: ["verre", "bouteille"], pollutionMondiale: 0.00128 },
+    assemblage:     { nom: "Chaîne d'assemblage", description: "Nos opérateurs assemblent des panneaux avec passion, faute d'alternative.",
+                      sigle: "Assem.", type: "atelier",    palier: 1, prix: 200, couleur: "#4a7a3a", recettes: ["panneau"], pollutionMondiale: 0.00096 },
+    entrepot:       { nom: "Entrepôt", description: "Stocker, c'est déjà un peu vendre.",
+                      sigle: "Entr.",  type: "support",    palier: 1, prix: 160, couleur: "#a0522d", recettes: [],
+                      bonusVoisins: [{ types: ["atelier"], bonus: 0.25 }] },
+
+    mine_cuivre:       { nom: "Mine de cuivre", description: "Le cuivre conduit l'électricité. Et notre croissance.",
+
+                         sigle: "Cuivre", type: "extracteur", palier: 2, prix: 240,  couleur: "#b87333", recettes: ["extraire_cuivre"], pollutionMondiale: 0.00024,
+                         bonusVoisins: [{ batiments: ["trefilerie", "usine_puces"], bonus: 0.2 }] },
+    puits_petrole:     { nom: "Puits de pétrole", description: "Une énergie fossile, pour des bénéfices qui, eux, ne le seront jamais.",
+                         sigle: "Pétr.",  type: "extracteur", palier: 2, prix: 240,  couleur: "#2b2b2b", recettes: ["extraire_petrole"], pollutionMondiale: 0.00096,
+                         bonusVoisins: [{ batiments: ["plasturgie"], bonus: 0.2 }], pollutionLocale: 0.15 },
+    carriere_silicium: { nom: "Carrière de silicium", description: "Du sable, mais avec un diplôme d'ingénieur.",
+                         sigle: "Silic.", type: "extracteur", palier: 2, prix: 240,  couleur: "#9aa5b1", recettes: ["extraire_silicium"], pollutionMondiale: 0.00024,
+                         bonusVoisins: [{ batiments: ["usine_puces"], bonus: 0.2 }] },
+    trefilerie:        { nom: "Tréfilerie", description: "Nous tirons sur les fils. Et sur les prix.",
+                         sigle: "Tréf.",  type: "atelier",    palier: 2, prix: 480, couleur: "#d9822b", recettes: ["cable"], pollutionMondiale: 0.00064 },
+    plasturgie:        { nom: "Usine de plastique", description: "Le plastique dure 500 ans. Nos garanties, 6 mois.",
+                         sigle: "Plast.", type: "atelier",    palier: 2, prix: 600, couleur: "#e04f9f", recettes: ["plastique", "jouet"], pollutionMondiale: 0.00192,
+                         pollutionLocale: 0.15 },
+    usine_puces:       { nom: "Usine de puces", description: "Plus petites chaque année. Comme nos impôts.",
+                         sigle: "Puces",  type: "atelier",    palier: 2, prix: 800, couleur: "#3a6ea5", recettes: ["puce"], pollutionMondiale: 0.00256,
+                         bonusVoisins: [{ batiments: ["usine_ecrans"], bonus: 0.15 }] },
+    electromenager:    { nom: "Atelier d'électroménager", description: "L'innovation au service du pain grillé.",
+                         sigle: "Élec.", type: "atelier",    palier: 2, prix: 800, couleur: "#c9a227", recettes: ["lampe", "grille_pain"], pollutionMondiale: 0.00192 },
+    bureau_marketing:  { nom: "Bureau marketing", description: "Vous ne saviez pas que vous en aviez besoin. Nous, si.",
+                         sigle: "Mark.",  type: "support",    palier: 2, prix: 1200, couleur: "#d36ba6", recettes: [],
+                         bonusDemande: 0.15 },
+
+    atelier_boitiers:  { nom: "Atelier de boîtiers", description: "Des boîtiers impossibles à ouvrir, pour votre sécurité. Surtout la nôtre.",
+
+                         sigle: "Boît.",  type: "atelier",    palier: 3, prix: 1600, couleur: "#5f6b73", recettes: ["boitier"], pollutionMondiale: 0.0016 },
+    usine_ecrans:      { nom: "Usine d'écrans", description: "Des écrans toujours plus grands, pour ne plus voir la fenêtre.",
+                         sigle: "Écran",  type: "atelier",    palier: 3, prix: 2400, couleur: "#1f8a8a", recettes: ["ecran"], pollutionMondiale: 0.0032,
+                         bonusVoisins: [{ batiments: ["chaine_hightech"], bonus: 0.15 }] },
+    usine_batteries:   { nom: "Usine de batteries", description: "Une autonomie record : 18 mois, puis plus rien.",
+                         sigle: "Batt.",  type: "atelier",    palier: 3, prix: 2000, couleur: "#6a994e", recettes: ["batterie"], pollutionMondiale: 0.004,
+                         pollutionLocale: 0.1 },
+    chaine_hightech:   { nom: "Chaîne high-tech", description: "Le progrès, en série, en couleurs et bientôt en version 2.",
+                         sigle: "Hi-tech", type: "atelier",   palier: 3, prix: 3200, couleur: "#7b2cbf", recettes: ["ordinateur", "smartphone"], pollutionMondiale: 0.0048 }
+  },
+
+  // --- Greenwashing ----------------------------------------------------
+  // Des achats (une seule fois chacun) qui embellissent l'AFFICHAGE de la
+  // jauge de pollution, sans rien changer à la vraie pollution.
+  // palier : id du palier à partir duquel on peut l'acheter.
+  // reductionAffichee : la jauge affichée baisse de cette part
+  //   (0.3 = elle montre 30 % de moins que la réalité). Les achats se cumulent.
+  // jaugeVerte : la barre de la jauge devient verte.
+  // masqueJauge : la jauge est remplacée par un slogan (textes.jaugeMasquee).
+  // bonusDemande : les clients aiment le vert (0.05 = +5 % de demande
+  //   pour tous les produits).
+  // L'ORDRE de cette liste est l'ordre d'affichage.
+  greenwashing: {
+    logo_vert:       { nom: "Logo vert",                   palier: 1, prix: 1000,
+                       description: "Le même logo, mais en vert.",
+                       reductionAffichee: 0.3, jaugeVerte: true, bonusDemande: 0.05 },
+    rapport_rse:     { nom: "Rapport RSE de 200 pages",    palier: 2, prix: 10000,
+                       description: "Personne ne le lira. C'est le but.",
+                       reductionAffichee: 0.4, bonusDemande: 0.05 },
+    neutralite_2090: { nom: "« Neutralité carbone 2090 »", palier: 3, prix: 60000,
+                       description: "Un engagement ferme, pour dans très longtemps.",
+                       masqueJauge: true, bonusDemande: 0.1 }
+  },
+
+  // --- Annonces --------------------------------------------------------
+  // Messages affichés une seule fois, quand la pollution mondiale (en
+  // points de jauge) ou la fortune atteint un seuil. Ranger par seuil
+  // croissant. Ils annoncent les VRAIS seuils, même si le greenwashing
+  // maquille la jauge. Ils vouvoient le joueur exprès : c'est l'entreprise
+  // qui parle (l'interface, elle, tutoie). {argentDepart} est remplacé
+  // par l'argent de départ.
+  messagesPollution: [
+    { seuil: 5,  texte: "Communiqué : nos cheminées produisent désormais des nuages. Un service gratuit offert aux riverains." },
+    { seuil: 10, texte: "Record de croissance ! La rivière a changé de couleur." },
+    { seuil: 20, texte: "Les oiseaux migrent plus tôt cette année. Nos analystes y voient un signe de dynamisme." },
+    { seuil: 30, texte: "Pénurie d'eau potable dans la région : excellente nouvelle pour notre gamme de bouteilles." },
+    { seuil: 40, texte: "Le soleil est voilé en permanence. Nos salariés économisent la crème solaire." },
+    { seuil: 50, texte: "La moitié des espèces a disparu. L'autre moitié est en cours d'optimisation." },
+    { seuil: 60, texte: "Les assureurs ne couvrent plus la région. Nous non plus, d'ailleurs." },
+    { seuil: 70, texte: "Les saisons ont fusionné. Notre calendrier marketing en est grandement simplifié." },
+    { seuil: 80, texte: "Évacuation des villes côtières. Le marché de la valise est en plein essor (nous n'en vendons pas)." },
+    { seuil: 90, texte: "Les derniers scientifiques ont démissionné. Le conseil d'administration salue la fin des polémiques." },
+    { seuil: 95, texte: "Il reste de l'air respirable pour quelques jours. Profitez-en, c'est en promotion." }
+  ],
+  messagesFortune: [
+    { seuil: 5000,    texte: "Votre usine fait la une du journal local. Le journal local a été racheté. Par vous." },
+    { seuil: 50000,   texte: "Votre fortune dépasse le PIB du village voisin. Le village voisin n'existe plus." },
+    { seuil: 200000,  texte: "Vous entrez au classement des patrons les plus admirés. Admirés par qui, la question reste ouverte." },
+    { seuil: 300000,  texte: "Votre fortune dépasse celle de votre arrière-grand-père, fondateur de l'entreprise. Comme lui, vous êtes parti de rien (et de {argentDepart} {monnaie})." }
+  ],
+
+  // Noms des types au pluriel (pour « Bonus pour tous les ateliers »).
+  nomsTypesPluriel: {
+    extracteur: "extracteurs",
+    atelier: "ateliers",
+    support: "supports"
+  },
+
+  // Noms affichés des types de bâtiment et de produit.
+  nomsTypes: {
+    extracteur: "Extracteur",
+    atelier: "Atelier",
+    support: "Support",
+    matiere: "Matière première",
+    composant: "Composant",
+    fini: "Produit fini"
+  },
+
+  // --- Textes affichés -------------------------------------------------
+  // Tous les textes de l'interface sont ici, pour pouvoir les réécrire
+  // (ton ironique) sans toucher au code.
+  // Les mots entre accolades, comme {n} ou {montant}, sont remplacés
+  // par des valeurs au moment de l'affichage. {monnaie} est remplacé
+  // par le texte « monnaie » ci-dessous.
+  textes: {
+    titre: "An idle game about capitalism made with an AI",
+    monnaie: "$",
+    argent: "Argent",
+    fortune: "Fortune",
+    aideFortune: "Fortune = tout l'argent gagné en vendant depuis le début, même s'il a été dépensé.",
+    prochainPalier: "→ {nom} à {montant} {monnaie} de fortune",
+    tousPaliers: "— tous les paliers sont débloqués",
+    // Voisinage (bonus et pollution)
+    vitesse: "Vitesse",
+    pourcent: "{n} %",
+    aideVoisinage: "Les voisins d'une case sont les 4 cases qui touchent un de ses côtés. Choisis un bâtiment : chaque case vide affiche la vitesse qu'il y aurait.",
+    effetBonus: "+{n} % grâce à : {nom}",
+    effetPollution: "−{n} % à cause de la pollution de : {nom}",
+    aucunEffet: "Aucun voisin ne l'influence.",
+    boutiqueBonus: "Bonus +{n} % pour : {cibles} (voisins)",
+    boutiquePollution: "Pollue : −{n} % à chaque voisin",
+    tousLes: "tous les {type}",
+    descriptionSupport: "Ne produit rien : améliore ses voisins.",
+    descriptionMarketing: "Ne produit rien : augmente la demande de tous les produits.",
+    boutiqueDemande: "Demande +{n} % pour tous les produits (où qu'il soit)",
+    effetDemande: "Demande +{n} % pour tous les produits",
+    boutiquePollutionMondiale: "Pollution mondiale : +{n} % par fabrication",
+
+    // Pollution mondiale et greenwashing
+    pollution: "Pollution mondiale",
+    aidePollution: "Monte à chaque fabrication. Ne baisse jamais.",
+    chiffresReels: "Chiffres réels (en annexe, page 187) : {n} %",
+    jaugeMasquee: "Neutralité carbone 2090 : en bonne voie ✓",
+    communication: "Communication",
+    aideCommunication: "Pour une image plus verte. La pollution, elle, ne change pas.",
+    greenwashingAchete: "Acquis ✓",
+    effetAffichage: "Jauge affichée : −{n} %",
+    effetJaugeVerte: "Jauge repeinte en vert",
+    effetMasque: "Remplace la jauge par un slogan",
+    greenwashingFait: "« {nom} » : l'opinion publique est rassurée.",
+    dejaAchete: "Déjà acquis.",
+    pasEncoreDisponible: "Pas encore disponible.",
+
+    // Fin de partie
+    finTitre: "Planète inhabitable",
+    finTexte: "La pollution mondiale a atteint 100 %. Tu es l'homme le plus riche d'une planète inhabitable.",
+    finAbsence: "C'est arrivé pendant ton absence : ton usine a fini le travail sans toi.",
+    finFortune: "Fortune finale (ton score) : {montant} {monnaie}",
+    finTemps: "Durée de la partie : {duree}",
+    finVendus: "Produits vendus : {n}",
+    finRecord: "Meilleur score : {montant} {monnaie}",
+    finNouveauRecord: "Nouveau record ! (ancien : {montant} {monnaie})",
+    finPremierRecord: "Premier record enregistré.",
+    finAnnexe: "Les chiffres réels étaient en annexe, page 187.",
+    finMessage: "Félicitations, vos actionnaires sont ravis. Il n'en reste aucun.",
+    nouvellePlanete: "Nouvelle planète",
+    partieTerminee: "La partie est terminée.",
+
+    // Obsolescence
+    version: "Version actuelle",
+    versionOriginale: "originale",
+    sortirVersion: "Sortir « {nom} » — {cout} {monnaie}",
+    aideVersion: "Chaque version : prix +{n} % du prix de base, sans faire fuir les clients. Le stock de l'ancienne version devient invendable et part à la benne (ce qui pollue).",
+    confirmerVersion: "Sortir « {nom} » pour {cout} {monnaie} ? Tout le stock de l'ancienne version (actuellement {n}) partira à la benne.",
+    confirmerAchat: "Acheter « {nom} » pour {cout} {monnaie} ?",
+    toutesVersions: "Toutes les versions sont sorties. Pour l'instant.",
+    versionSortie: "« {nom} » est sorti ! {n} ancien(s) exemplaire(s) part(ent) à la benne.",
+    aucuneVersion: "Ce produit n'a pas de nouvelle version.",
+    secondes: "s",
+    minutes: "min",
+    heures: "h",
+
+    // Sauvegarde et retour après une absence
+    bilanTitre: "Pendant ton absence",
+    bilanTexte: "Ton usine a tourné toute seule pendant {duree}. Gain : {montant} {monnaie}.",
+    bilanPollution: "Pollution mondiale : +{n} %.",
+    bilanPlafond: "(Les gains hors ligne sont limités à {duree}.)",
+    bilanOk: "Continuer",
+    sauvegardeIllisible: "Sauvegarde illisible : une nouvelle partie commence. (Une copie de l'ancienne a été gardée.)",
+    sauvegardeImpossible: "Impossible de sauvegarder dans ce navigateur (mode privé ?).",
+    autreOnglet: "Le jeu est ouvert dans un autre onglet : cet onglet ne sauvegarde plus. Ferme-le.",
+
+    // Boutique
+    boutique: "Construire",
+    demolir: "Démolir",
+    annuler: "Annuler",
+    aideBoutique: "Clique sur un bâtiment, puis sur une case. Garde le bouton appuyé pour couvrir une zone.",
+
+    // Panneau d'information
+    infoTitre: "Détails",
+    aucuneSelection: "Clique sur un bâtiment de la grille, ou sur un produit dans le menu Vente, pour voir comment il est fabriqué.",
+    recette: "Recette",
+    choisirRecette: "Choisir une recette",
+    progression: "Progression",
+    enAttente: "En attente de matières",
+    fabricationDe: "Comment fabriquer : {nom}",
+    fabriquePar: "fabriqué par",
+    extraitPar: "extrait par",
+    aucuneRecette: "aucun bâtiment ne le fabrique",
+    utiliseDans: "Sert à fabriquer",
+    utiliseNulle: "Ne sert à rien d'autre qu'à être vendu.",
+
+    // Menu Vente
+    vente: "Vente",
+    aideVente: "Les produits cochés sont vendus automatiquement, dans la limite de la demande. Plus le prix est haut, moins les clients achètent. Clique sur un nom pour sa fabrication et ses nouvelles versions.",
+    produit: "Produit",
+    quantite: "Stock",
+    vendre: "Vendre",
+    prix: "Prix",
+    demande: "Demande",
+    parSeconde: "{n} /s",
+    prixMoins: "−",
+    prixPlus: "+",
+    marge: "Marge",
+    aideMarge: "Demande = ce que les clients achètent par seconde à ce prix. Marge = prix − valeur des ingrédients (s'ils étaient vendus tels quels) : si elle est négative, mieux vaut vendre les ingrédients.",
+    bonusDemandeTotal: "Demande de tous les produits : +{n} % (marketing et image de marque).",
+    detailPrix: "{n} % du prix de base",
+    detailMarge: "Ingrédients : {cout} {monnaie}",
+    prixMin: "Prix minimum atteint.",
+    prixMax: "Prix maximum atteint.",
+
+    // Agrandissement de la grille
+    agrandir: "Agrandir la grille ({n} × {n}) — {cout} {monnaie}",
+    grilleMaximale: "La grille a atteint sa taille maximale.",
+    confirmerAgrandissement: "Agrandir la grille à {n} × {n} pour {cout} {monnaie} ?",
+    grilleAgrandie: "La grille fait maintenant {n} × {n} cases.",
+
+    // Grille et confirmations
+    aideDepart: "Choisis un bâtiment à gauche, puis clique sur une case vide. Glisse un bâtiment posé pour le déplacer.",
+    modeConstruction: "Construire : {nom}. Clique sur une case, ou garde appuyé et glisse pour une zone.",
+    modeDemolition: "Démolir : clique sur un bâtiment, ou garde appuyé et glisse pour une zone.",
+    confirmerConstruction: "Construire {n} × {nom} pour {cout} {monnaie} ?",
+    confirmerDemolition: "Démolir {n} bâtiment(s) ? Remboursement : {montant} {monnaie}. Les fabrications en cours seront perdues.",
+    oui: "Valider",
+    non: "Annuler",
+    batimentsConstruits: "{n} bâtiment(s) construit(s).",
+    batimentsDemolis: "{n} bâtiment(s) démoli(s). Remboursé : {montant} {monnaie}.",
+    batimentDeplace: "Bâtiment déplacé.",
+    recetteChangee: "Recette changée. (Les ingrédients de la fabrication en cours sont perdus.)",
+    recetteInvalide: "Ce bâtiment ne sait pas faire cette recette.",
+    pasAssezArgent: "Pas assez d'argent : il faut {cout} {monnaie}.",
+    aucuneCaseVide: "Aucune case vide dans cette zone.",
+    aucunBatiment: "Aucun bâtiment dans cette zone."
+  }
+};

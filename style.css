@@ -1,0 +1,602 @@
+/* =====================================================================
+   style.css : l'habillage. Interface volontairement simple : formes et
+   couleurs (pas de dessins en v1).
+   Règles suivies :
+   - textes d'au moins 12 px, la plupart à 14-15 px ;
+   - contraste suffisant (texte gris foncé, jamais gris clair sur blanc) ;
+   - une couleur n'est jamais le SEUL signal : trop cher = gris + bordure
+     en pointillés, en attente = bordure en pointillés + infobulle ;
+   - le focus clavier est bien visible ;
+   - les animations s'arrêtent si le joueur a demandé moins de mouvement
+     dans son système (prefers-reduced-motion).
+   ===================================================================== */
+
+/* --- Palette (modifiable ici, d'un seul coup) --- */
+:root {
+  --fond: #eceff1;
+  --carte: #ffffff;
+  --bordure: #c9d0d4;
+  --texte: #1d2327;
+  --texte-doux: #4a5459;    /* aides et détails : contraste > 4.5:1 sur blanc */
+  --barre-haut: #263238;
+  --accent: #2a6fdb;        /* focus, liens, zone de construction */
+  --bonus: #11661f;
+  --malus: #a01818;
+  --selection: #ffe08a;
+  --pollution: #7a4a1e;
+  --greenwashing: #2e9e3f;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 15px;
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+}
+
+/* Focus clavier : un cadre bleu bien visible sur tout ce qui se clique. */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* --- Barre du haut --- */
+#barre-haut {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--barre-haut);
+  color: white;
+}
+
+#barre-haut h1 {
+  margin: 0;
+  font-size: 19px;
+}
+
+#prochain-palier {
+  font-size: 14px;
+  color: #cfd8dc;
+}
+
+#bloc-fortune,
+#bloc-pollution {
+  cursor: help; /* une infobulle explique ce qu'est la fortune / la pollution */
+}
+
+/* Jauge de pollution mondiale */
+#jauge {
+  display: inline-block;
+  width: 160px;
+  height: 14px;
+  border: 1px solid #b0bec5;
+  border-radius: 7px;
+  background: #eceff1;
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+#jauge-remplie {
+  display: block;
+  height: 100%;
+  /* Rayures qui défilent : de la fumée qui avance. */
+  background: repeating-linear-gradient(-45deg,
+    var(--pollution) 0 8px, #5c3613 8px 16px);
+  background-size: 23px 23px;
+  animation: fumee 1.5s linear infinite;
+}
+
+#jauge-remplie.verte {
+  /* après le logo vert : même fumée, mais en vert */
+  background: repeating-linear-gradient(-45deg,
+    var(--greenwashing) 0 8px, #237a30 8px 16px);
+  background-size: 23px 23px;
+}
+
+@keyframes fumee {
+  from { background-position: 0 0; }
+  to { background-position: 23px 0; }
+}
+
+/* --- Barre de message --- */
+#message {
+  min-height: 1.3em;
+  margin: 0;
+  padding: 8px 16px;
+  font-style: italic;
+  background: #fffbe6;
+  border-bottom: 1px solid #eadfa6;
+}
+
+#message:empty {
+  background: none;
+  border-bottom-color: transparent;
+}
+
+#message.erreur {
+  color: var(--malus);
+  font-style: normal;
+  font-weight: bold;
+}
+
+/* --- Les trois colonnes --- */
+#jeu {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap; /* sur un petit écran, les colonnes passent dessous */
+  padding: 16px;
+}
+
+#panneau-boutique,
+#panneau-centre,
+#panneau-droite {
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+h2 {
+  font-size: 17px;
+  margin: 0 0 6px 0;
+}
+
+.aide {
+  font-size: 13px;
+  color: var(--texte-doux);
+  margin: 0 0 8px 0;
+}
+
+/* --- Boutique et Communication --- */
+#panneau-boutique {
+  width: 290px;
+  flex-shrink: 0;
+}
+
+#titre-communication {
+  margin-top: 18px;
+}
+
+#boutique button,
+#communication button {
+  display: block;
+  width: 100%;
+  margin-bottom: 5px;
+  padding: 7px 8px;
+  text-align: left;
+  cursor: pointer;
+  border: 2px solid var(--bordure);
+  border-radius: 5px;
+  background: white;
+  color: var(--texte);
+  font-size: 14px;
+}
+
+#boutique button:hover,
+#communication button:hover {
+  border-color: #78909c;
+}
+
+#boutique .titre-palier {
+  font-size: 14px;
+  margin: 12px 0 5px 0;
+  color: var(--texte-doux);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+#boutique button.selectionne {
+  border-color: var(--texte);
+  background: var(--selection);
+}
+
+/* Trop cher : texte grisé ET bordure en pointillés (pas seulement une couleur) */
+#boutique button.trop-cher,
+#communication button.trop-cher {
+  border-style: dashed;
+}
+
+#boutique button.trop-cher .nom-batiment,
+#communication button.trop-cher .nom-batiment {
+  color: #6b7378;
+}
+
+/* Greenwashing déjà acquis */
+#communication button.achete {
+  cursor: default;
+  background: #eef7ef;
+  border-color: #8fc79a;
+}
+
+/* Les lignes écrites sous le nom (recettes, effets, description) */
+#boutique .recette-boutique,
+#communication .recette-boutique {
+  display: block;
+  font-size: 12.5px;
+  color: var(--texte-doux);
+  margin-top: 2px;
+  padding-left: 20px;
+}
+
+/* La phrase « communication d'entreprise » */
+.description {
+  font-style: italic;
+}
+
+.pastille {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border: 1px solid #333;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+/* --- Centre : grille et menu Vente --- */
+#panneau-centre {
+  flex-shrink: 0;
+}
+
+/* Les textes et le tableau ne s'étirent pas sur toute la largeur d'une
+   grande grille : ils passent à la ligne. */
+#panneau-centre > p,
+#panneau-centre > h2 {
+  max-width: 600px;
+}
+
+#grille {
+  display: grid;
+  gap: 3px;
+  margin-bottom: 10px;
+  /* Pas de sélection de texte ni de défilement pendant un glisser */
+  user-select: none;
+  touch-action: none;
+  /* le nombre de colonnes est réglé par grille.js */
+}
+
+.case {
+  /* taille réglée par grille.js selon la taille de la grille */
+  width: var(--taille-case, 70px);
+  height: var(--taille-case, 70px);
+  background: #dfe4e7;
+  border: 2px solid #c3cbd0;
+  border-radius: 4px;
+  box-sizing: border-box;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: bold;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.15;
+  color: white;
+  text-shadow: 0 0 3px #000, 0 0 2px #000;
+}
+
+/* Grande grille, petites cases : on allège le contenu. */
+#grille.petites-cases .case {
+  font-size: 12px;
+}
+
+#grille.petites-cases .produit-case {
+  display: none;
+}
+
+/* Bâtiment de couleur claire : texte sombre (grille.js choisit). */
+.case.texte-sombre {
+  color: #111;
+  text-shadow: 0 0 3px #fff, 0 0 2px #fff;
+}
+
+/* Le produit fabriqué, écrit en petit sous le sigle */
+.case .produit-case {
+  font-size: 11px;
+  font-weight: normal;
+}
+
+/* Vitesse d'un bâtiment (si elle n'est pas de 100 %) */
+.case .vitesse-case {
+  font-size: 11px;
+  padding: 0 3px;
+  margin-top: 1px;
+  border-radius: 3px;
+  text-shadow: none;
+}
+
+/* Aperçu de la vitesse sur une case vide, quand un bâtiment est choisi */
+.case .apercu-vitesse {
+  font-size: 14px;
+  text-shadow: none;
+  color: #5f6b70; /* 100 % : discret, pour que bonus et malus ressortent */
+}
+
+.rapide {
+  background: #d4f5d4;
+  color: var(--bonus) !important;
+}
+
+.lent {
+  background: #f8d4d4;
+  color: var(--malus) !important;
+}
+
+.case .apercu-vitesse.rapide,
+.case .apercu-vitesse.lent {
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+.case:hover {
+  border-color: #37474f;
+}
+
+.case.selectionnee {
+  border: 3px solid #000;
+  box-shadow: 0 0 0 2px var(--selection);
+}
+
+/* Il manque des matières : bordure rouge en pointillés */
+.case.en-attente {
+  border: 3px dashed var(--malus);
+}
+
+/* Le bâtiment travaille : un petit voyant qui clignote dans le coin. */
+.case.actif::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  animation: voyant 1s ease-in-out infinite alternate;
+}
+
+@keyframes voyant {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+
+/* Zone en cours de sélection (construire / démolir) */
+.case.zone-construire {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.case.zone-demolir {
+  outline: 3px solid var(--malus);
+  outline-offset: -3px;
+}
+
+/* Déplacement : case de départ et case visée */
+.case.deplace {
+  opacity: 0.5;
+}
+
+.case.cible {
+  outline: 3px dashed #000;
+  outline-offset: -3px;
+}
+
+/* Petite barre de progression en bas de la case */
+.case .barre {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Bouton « Agrandir la grille » */
+#agrandir {
+  display: block;
+  margin: 0 0 16px 0;
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  border: 2px solid var(--bordure);
+  border-radius: 5px;
+  background: white;
+  color: var(--texte);
+}
+
+#agrandir.trop-cher {
+  color: #6b7378;
+  border-style: dashed;
+}
+
+/* --- Menu Vente --- */
+#vente {
+  border-collapse: collapse;
+  background: white;
+  font-size: 14px;
+}
+
+#vente th,
+#vente td {
+  border: 1px solid #d5dbde;
+  padding: 4px 8px;
+  text-align: left;
+}
+
+#vente th {
+  background: #f3f5f6;
+}
+
+#vente tbody tr:nth-child(even) {
+  background: #f8f9fa;
+}
+
+#vente td.nombre {
+  text-align: right;
+}
+
+/* Prix entouré des boutons − et + */
+#vente td.cellule-prix {
+  white-space: nowrap;
+}
+
+.bouton-prix {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  margin: 0 4px;
+  cursor: pointer;
+  border: 1px solid #90a4ae;
+  border-radius: 4px;
+  background: white;
+  font-size: 15px;
+  line-height: 1;
+}
+
+#vente td.negatif {
+  color: var(--malus);
+  font-weight: bold; /* en plus du rouge et du signe moins */
+}
+
+/* Le nom du produit est un lien cliquable */
+.lien-produit {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 14px;
+  text-align: left;
+}
+
+/* --- Panneau de droite --- */
+#panneau-droite {
+  flex: 1;           /* prend la place qui reste… */
+  min-width: 280px;  /* …sans devenir trop étroit */
+  max-width: 420px;
+  /* Le panneau suit le défilement : il reste visible quand on clique
+     sur un produit en bas du menu Vente. */
+  position: sticky;
+  top: 10px;
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+#info {
+  font-size: 14px;
+}
+
+#info p {
+  margin: 5px 0;
+}
+
+/* L'arbre de fabrication : chaque niveau est décalé vers la droite */
+#info ul.arbre {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+#info ul.arbre li {
+  margin: 3px 0;
+}
+
+/* Effets sur les voisins (boutique et panneau Détails) */
+.effet-bonus {
+  color: var(--bonus) !important;
+}
+
+.effet-pollution {
+  color: var(--malus) !important;
+}
+
+.detail-recette {
+  color: var(--texte-doux);
+}
+
+/* Bouton « Sortir une nouvelle version » */
+.bouton-version {
+  padding: 6px 10px;
+  margin: 4px 0;
+  font-size: 14px;
+  cursor: pointer;
+  border: 2px solid #90a4ae;
+  border-radius: 5px;
+  background: white;
+}
+
+/* Pas assez d'argent pour la sortir */
+.bouton-version.trop-cher {
+  color: #6b7378;
+  border-style: dashed;
+}
+
+/* --- Fenêtres (confirmation, bilan, fin) --- */
+#confirmation,
+#bilan,
+#fin {
+  border: none;
+  border-radius: 8px;
+  padding: 20px;
+  max-width: 440px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+#confirmation::backdrop,
+#bilan::backdrop {
+  background: rgba(20, 30, 35, 0.45);
+}
+
+/* La fin : la planète a viré au brun. */
+#fin::backdrop {
+  background: rgba(70, 40, 10, 0.75);
+}
+
+#fin h2 {
+  font-size: 22px;
+  color: var(--pollution);
+}
+
+#confirmation button,
+#bilan button,
+#fin button {
+  margin-right: 8px;
+  padding: 8px 16px;
+  font-size: 15px;
+  cursor: pointer;
+  border: 2px solid #90a4ae;
+  border-radius: 5px;
+  background: white;
+}
+
+/* Le bouton principal de chaque fenêtre */
+#confirmation-oui,
+#bilan-ok,
+#fin-nouvelle {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: white;
+}
+
+/* --- Moins de mouvement si le joueur l'a demandé --- */
+@media (prefers-reduced-motion: reduce) {
+  #jauge-remplie,
+  .case.actif::after {
+    animation: none;
+  }
+}
