@@ -15,13 +15,32 @@
 // ou "non". Gardé dans le navigateur, d'une partie à l'autre.
 let reglageAnimations = lireReglageAnimations();
 
-function lireReglageAnimations() {
+// Tous les réglages du joueur, rangés ensemble dans le navigateur :
+// { animations: "auto", conseiller: "oui" }. Un objet vide si rien n'est
+// enregistré, ou si le stockage est bloqué ou illisible.
+function lireReglages() {
   try {
-    const reglages = JSON.parse(localStorage.getItem(DONNEES.partie.cleReglages)) || {};
-    return ["auto", "oui", "non"].indexOf(reglages.animations) !== -1 ? reglages.animations : "auto";
+    const reglages = JSON.parse(localStorage.getItem(DONNEES.partie.cleReglages));
+    return reglages !== null && typeof reglages === "object" ? reglages : {};
   } catch (erreur) {
-    return "auto"; // stockage bloqué ou illisible : réglage par défaut
+    return {};
   }
+}
+
+// Change UN réglage en gardant les autres.
+function ecrireReglage(cle, valeur) {
+  const reglages = lireReglages();
+  reglages[cle] = valeur;
+  try {
+    localStorage.setItem(DONNEES.partie.cleReglages, JSON.stringify(reglages));
+  } catch (erreur) {
+    // Stockage bloqué : le réglage vaut seulement jusqu'à la fermeture de la page.
+  }
+}
+
+function lireReglageAnimations() {
+  const reglages = lireReglages();
+  return ["auto", "oui", "non"].indexOf(reglages.animations) !== -1 ? reglages.animations : "auto";
 }
 
 // Vrai si le système demande moins d'animations.
@@ -56,11 +75,7 @@ function appliquerReglageAnimations() {
 function changerReglageAnimations() {
   const suivant = { auto: "oui", oui: "non", non: "auto" };
   reglageAnimations = suivant[reglageAnimations];
-  try {
-    localStorage.setItem(DONNEES.partie.cleReglages, JSON.stringify({ animations: reglageAnimations }));
-  } catch (erreur) {
-    // Stockage bloqué : le réglage vaut seulement jusqu'à la fermeture de la page.
-  }
+  ecrireReglage("animations", reglageAnimations);
   appliquerReglageAnimations();
 }
 

@@ -32,7 +32,7 @@ const DONNEES = {
     cleSauvegarde: "usine-sauvegarde",  // nom de la sauvegarde dans le navigateur
     cleSauvegardeIllisible: "usine-sauvegarde-illisible", // copie gardée d'une sauvegarde illisible
     cleRecord: "usine-record",          // meilleur score, gardé d'une partie à l'autre
-    cleReglages: "usine-reglages",      // réglages du joueur (animations), gardés d'une partie à l'autre
+    cleReglages: "usine-reglages",      // réglages du joueur (animations, Benji), gardés d'une partie à l'autre
     intervalleSauvegardeMs: 30000,      // sauvegarde automatique toutes les 30 s
     absenceMaxMs: 8 * 60 * 60 * 1000,   // gains hors ligne plafonnés à 8 h
     absenceMinBilanMs: 60 * 1000,       // bilan affiché seulement après 1 min d'absence
@@ -338,6 +338,83 @@ const DONNEES = {
                "Cette page n'existe pas."] }
   ],
 
+  // --- Benji, le conseiller ----------------------------------------------
+  // Un billet de 100 $ qui apparaît en bas à droite et vante, dans une
+  // bulle, les vertus du marché (voir conseiller.js). Il tutoie le joueur.
+  // Quand une liste contient plusieurs textes, il en choisit un au hasard.
+  // Les mots entre accolades sont remplacés au moment où il parle.
+  conseiller: {
+    nom: "Benji",
+    // Les délais, en secondes.
+    premiereMaxime: 90,        // avant sa première maxime spontanée
+    entreMaximesMin: 120,      // puis une maxime toutes les 2 à 3 minutes
+    entreMaximesMax: 180,
+    entreConseils: 45,         // au moins ce délai entre deux conseils
+    memeConseil: 300,          // avant de redonner le MÊME conseil
+    silenceMin: 20,            // pas de conseil ni de maxime moins de 20 s après sa dernière phrase
+    // Durée d'affichage de la bulle : base + un peu par lettre, plafonnée.
+    bulleBaseMs: 5000,
+    bulleParLettreMs: 55,
+    bulleMaxMs: 15000,
+
+    // Réactions aux événements (une fois chacune, au moment où ça arrive).
+    bienvenue: ["Bienvenue chez Trickle Down Industries ! Je suis Benji, ton conseiller. Glisse un bâtiment sur la grille : la richesse ne se crée pas toute seule. Enfin, si, mais il faut l'aider."],
+    retour: ["Te revoilà ! Pendant ton absence, l'argent a continué de travailler. Lui, au moins.",
+             "Rebonjour ! Tes usines n'ont pas pris de pause. Elles n'en ont pas le droit."],
+    premierBatiment: ["Ton premier bâtiment ! Je suis ému. On dirait un petit marché qui s'ouvre."],
+    demolition: ["Restructuration ! Les marchés adorent.",
+                 "Démolir, c'est créer de la place pour la croissance. Schumpeter appelait ça la destruction créatrice. Moi j'appelle ça mardi."],
+    palier: ["{nom} ! La croissance ne s'arrête jamais. Sauf à la fin.",
+             "{nom} débloqué ! Ce n'est pas de la chance, c'est du mérite. Surtout du capital de départ."],
+    // Un texte par achat de Communication (même id que dans « greenwashing »).
+    greenwashing: {
+      logo_vert:       "Superbe, ce logo vert ! Rien n'a changé, mais tout le monde se sent mieux. C'est ça, la magie du marketing.",
+      rapport_rse:     "200 pages ! Personne ne les lira, mais tout le monde dira qu'il les a lues. Tu peux le feuilleter, il est à côté de la maquette.",
+      neutralite_2090: "2090 ! D'ici là, on aura tous des voitures volantes. Le problème se réglera tout seul, c'est le marché qui le dit."
+    },
+    // Quand la VRAIE pollution franchit un seuil (en % de la jauge).
+    pollution: [
+      { seuil: 25, texte: "Un peu de fumée ? C'est l'odeur de la prospérité." },
+      { seuil: 50, texte: "La moitié de la jauge ! Rassure-toi : la planète a une résilience remarquable. Elle s'adaptera. Nous, on a déjà des actions dans la climatisation." },
+      { seuil: 75, texte: "Les écolos s'agitent. Ignore-les : s'ils avaient raison, ils seraient riches." },
+      { seuil: 90, texte: "Tout va très bien. Si quelque chose n'allait pas, le prix l'indiquerait." }
+    ],
+    // Quand on clique sur lui alors qu'il dort, puis s'il est renvoyé.
+    reveil: ["Je suis de retour ! La croissance n'attend pas.", "Tu m'as manqué. Enfin, mes commissions m'ont manqué."],
+    auRevoir: "D'accord, je me tais. Le marché, lui, ne dort jamais. Clique sur moi pour me réveiller.",
+
+    // Conseils de jeu, donnés quand leur situation se présente (le code
+    // qui reconnaît chaque situation est dans conseiller.js, au même nom).
+    // {produit} = le nom du produit concerné.
+    conseils: {
+      batimentEnAttente: ["Un bâtiment en attente, c'est un actif qui dort. Il lui manque des ingrédients : construis à côté ce qu'il lui faut. La main invisible ne le fera pas pour toi.",
+                          "Une de tes usines ne produit rien. Chez nous, on appelle ça un fonctionnaire. Donne-lui ses ingrédients."],
+      monterPrix: ["« {produit} » s'arrache dès que ça sort de l'usine. Monte le prix ! Si les clients achètent tout, c'est que c'est trop bon marché."],
+      stockQuiDort: ["Le stock de « {produit} » s'entasse dans l'entrepôt. Baisse un peu le prix, ou crée le besoin avec du marketing. Un stock qui ne se vend pas, c'est du capital immobilisé."],
+      argentQuiDort: ["Tout cet argent qui dort sur ton compte ! Investis : un dollar qui ne travaille pas est un dollar paresseux."],
+      agrandir: ["Plus de place ? Le marché n'a pas de limites, ta parcelle non plus. Agrandis-la !"]
+    },
+
+    // Maximes lancées de temps en temps, et quand on clique sur lui.
+    maximes: [
+      "Le saviez-tu ? Chaque dollar que tu gagnes finit par ruisseler vers les plus pauvres. Les premières gouttes sont attendues pour 2090.",
+      "La pollution, c'est juste une externalité. Et ce qui est externe, par définition, ce n'est pas ton problème.",
+      "Les impôts, c'est du vol. Les routes, en revanche, c'est gratuit.",
+      "Un salarié heureux est un salarié trop payé.",
+      "Ne dis pas « crise », dis « opportunité de marché ».",
+      "La concurrence est saine. C'est pour ça qu'il faut la racheter le plus vite possible.",
+      "Le marché s'autorégule. S'il ne le fait pas, c'est qu'il n'y a pas encore assez de marché.",
+      "Si tu travailles dur, tu peux devenir riche. Si tu es déjà riche, c'est encore plus simple.",
+      "L'État doit rester en dehors de l'économie. Sauf pour les subventions, là on est d'accord.",
+      "Le PIB ne compte pas l'air pur. C'est donc qu'il ne vaut rien.",
+      "Penser à long terme, c'est penser au prochain trimestre.",
+      "Le changement climatique ? Encore un marché à conquérir.",
+      "Moi, je suis un billet de 100 $. Ma seule valeur, c'est que tout le monde y croit. Comme pour le reste.",
+      "Le ruissellement, c'est comme la gravité : ça marche à tous les coups. Sauf vers le bas.",
+      "Une entreprise n'a qu'une responsabilité sociale : faire des profits. C'est un économiste qui l'a dit, alors c'est de la science."
+    ]
+  },
+
   // --- Annonces --------------------------------------------------------
   // Messages affichés une seule fois, quand la pollution mondiale (en
   // points de jauge) ou la fortune atteint un seuil. Ranger par seuil
@@ -441,6 +518,11 @@ const DONNEES = {
     compteARebours: "J−{n}",
     aideCompteARebours: "Neutralité carbone le {date}. Engagement ferme. Encore {n} jours à tenir.",
     compteAReboursFini: "Neutralité carbone : on y est presque.",
+    // Benji, le conseiller (ses répliques sont plus haut, dans « conseiller »).
+    aideConseiller: "Ton conseiller financier. Clique sur lui pour un conseil.",
+    aideConseillerEndormi: "Benji dort. Clique sur lui pour le réveiller.",
+    fermerBulle: "Fermer",
+    faireTaireConseiller: "Faire taire Benji",
     monnaie: "$",
     argent: "Argent",
     fortune: "Fortune",

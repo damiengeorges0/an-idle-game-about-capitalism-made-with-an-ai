@@ -358,6 +358,7 @@ function afficherBilan(bilan) {
   document.getElementById("bilan-ok").onclick = function () { fenetre.close(); };
 
   if (!fenetre.open) fenetre.showModal();
+  annoncerRetour(); // conseiller.js : Benji parlera une fois le bilan fermé
 }
 
 
@@ -468,6 +469,7 @@ function initialiserInterface(etat, palierDejaAnnonce) {
   construireBoutique(); // panneaux.js
   construireCommunication(); // panneaux.js
   construireVitrine();  // vitrine.js
+  construireConseiller(); // conseiller.js
   construireVente();    // panneaux.js
   afficherDetails();    // panneaux.js
   afficherAide(T.aideDepart);
@@ -660,6 +662,7 @@ function mettreAJourAffichage() {
   mettreAJourBoutique();     // panneaux.js
   mettreAJourCommunication(); // panneaux.js
   mettreAJourVitrine();      // vitrine.js
+  mettreAJourConseiller();   // conseiller.js
   mettreAJourVente();        // panneaux.js
   mettreAJourProgression();  // panneaux.js
 }

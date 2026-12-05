@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>An idle game about capitalism made with an AI</title>
-  <!-- « ?v=12 » : numéro de version. À augmenter à chaque mise à jour du jeu,
+  <!-- « ?v=14 » : numéro de version. À augmenter à chaque mise à jour du jeu,
        pour que les navigateurs reprennent les nouveaux fichiers au lieu de
        garder les anciens en mémoire (sinon un vieux style.css avec un
        nouveau JavaScript peut casser l'affichage). -->
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -93,6 +93,55 @@
   <!-- Message (erreurs, confirmations, communiqués) : un bandeau en bas -->
   <p id="message" role="status" aria-live="polite"></p>
 
+  <!-- Benji, le conseiller : un billet de 100 $ qui parle dans une bulle
+       (conseiller.js). -->
+  <div id="conseiller">
+    <div id="bulle" hidden>
+      <p id="bulle-texte"></p>
+      <div class="actions-bulle">
+        <button id="bulle-taire"></button>
+        <button id="bulle-fermer"></button>
+      </div>
+    </div>
+    <button id="benji">
+      <!-- Benji est « articulé » : chaque groupe bouge à part (style.css).
+           flotte = il flotte ; saute = ses sauts ; souffle = il respire. -->
+      <svg viewBox="-12 -10 104 128" aria-hidden="true">
+        <ellipse class="benji-ombre" cx="40" cy="112" rx="20" ry="3.5"/>
+        <g class="benji-flotte">
+          <g class="benji-saut">
+            <g class="benji-souffle">
+              <!-- les bras, derrière le billet -->
+              <g class="bras bras-gauche"><path d="M19 66q-9 3-12 12"/><circle cx="6.5" cy="79.5" r="3.4"/></g>
+              <g class="bras bras-droit"><path d="M61 64q10-1 13-10"/><circle cx="74.5" cy="52" r="3.4"/></g>
+              <!-- le billet, un peu ondulé, et son cadre -->
+              <path class="billet" d="M16 18C30 13 48 23 64 17L64 98C48 104 30 94 16 99Z"/>
+              <path class="cadre" d="M21 24C33 20 47 28 59 23L59 92C47 97 33 89 21 93Z"/>
+              <text class="valeur" x="23" y="34">100</text>
+              <text class="valeur" x="43" y="89">100</text>
+              <!-- le médaillon, qui sert de visage -->
+              <ellipse class="medaillon" cx="40" cy="58" rx="14" ry="18"/>
+              <g class="yeux-ouverts">
+                <ellipse class="oeil" cx="34" cy="53" rx="5.5" ry="6.5"/>
+                <ellipse class="oeil" cx="46" cy="53" rx="5.5" ry="6.5"/>
+                <g class="pupilles">
+                  <circle cx="35" cy="54" r="2.4"/>
+                  <circle cx="47" cy="54" r="2.4"/>
+                </g>
+              </g>
+              <path class="yeux-fermes" d="M29 54q5 4 10 0M41 54q5 4 10 0"/>
+              <path class="sourcils" d="M28 43q6-5 11-1M41 42q5-4 11 1"/>
+              <path class="bouche" d="M34 66q6 6 12 0"/>
+              <ellipse class="bouche-ouverte" cx="40" cy="68.5" rx="4.5" ry="3.8"/>
+            </g>
+          </g>
+        </g>
+        <text class="zzz" x="62" y="12">z</text>
+      </svg>
+    </button>
+    <p id="conseiller-annonce" class="sr-only" aria-live="polite"></p>
+  </div>
+
   <!-- Infobulle partagée (survol ou focus clavier) -->
   <div id="infobulle" role="tooltip"></div>
 
@@ -139,15 +188,16 @@
   </dialog>
 
   <!-- Les scripts, dans cet ordre : chacun utilise ceux d'avant. -->
-  <script src="js/data.js?v=12"></script>
-  <script src="js/etat.js?v=12"></script>
-  <script src="js/moteur.js?v=12"></script>
-  <script src="js/sauvegarde.js?v=12"></script>
-  <script src="js/interface.js?v=12"></script>
-  <script src="js/effets.js?v=12"></script>
-  <script src="js/grille.js?v=12"></script>
-  <script src="js/panneaux.js?v=12"></script>
-  <script src="js/vitrine.js?v=12"></script>
-  <script src="js/main.js?v=12"></script>
+  <script src="js/data.js?v=14"></script>
+  <script src="js/etat.js?v=14"></script>
+  <script src="js/moteur.js?v=14"></script>
+  <script src="js/sauvegarde.js?v=14"></script>
+  <script src="js/interface.js?v=14"></script>
+  <script src="js/effets.js?v=14"></script>
+  <script src="js/grille.js?v=14"></script>
+  <script src="js/panneaux.js?v=14"></script>
+  <script src="js/vitrine.js?v=14"></script>
+  <script src="js/conseiller.js?v=14"></script>
+  <script src="js/main.js?v=14"></script>
 </body>
 </html>

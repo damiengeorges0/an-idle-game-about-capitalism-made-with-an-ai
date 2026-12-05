@@ -1084,6 +1084,233 @@ button:disabled { cursor: default; }
   font-size: 15px;
 }
 
+/* Benji, le conseiller : un billet de 100 $ en bas à droite, et sa
+   bulle au-dessus de lui (conseiller.js). */
+#conseiller {
+  position: fixed;
+  right: 14px;
+  bottom: 10px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none; /* seuls Benji et sa bulle reçoivent les clics */
+}
+#benji, #bulle { pointer-events: auto; }
+/* Benji est animé par couches (principes de Disney) :
+   - ambiance : il flotte (son ombre rétrécit quand il monte), respire,
+     son billet ondule, il cligne des yeux et regarde autour de lui ;
+   - quand il parle : la bouche s'ouvre et se ferme, le bras droit fait
+     des gestes, les sourcils se lèvent ;
+   - à un événement : il saute (il s'écrase pour prendre son élan, bondit,
+     s'écrase en retombant, puis se stabilise).
+   Chaque groupe du dessin a sa propre animation (voir index.html), pour
+   qu'elles ne s'écrasent pas entre elles. */
+#benji {
+  width: 128px;
+  height: 158px;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  cursor: pointer;
+  /* Il arrive par le bas, un peu après le chargement de la page. */
+  animation: entrer-benji 0.7s cubic-bezier(0.34, 1.5, 0.64, 1) 0.8s both;
+}
+@keyframes entrer-benji {
+  from { translate: 0 120%; rotate: -14deg; }
+  to   { translate: 0 0; rotate: 0deg; }
+}
+#benji svg { width: 100%; height: 100%; overflow: visible; }
+#benji .billet { fill: #cfe5c3; stroke: #3f6e3a; stroke-width: 2; stroke-linejoin: round; }
+#benji .cadre { fill: none; stroke: #86b07a; stroke-width: 1.5; }
+#benji .valeur { font: 700 8px var(--chiffres); fill: #3f6e3a; }
+#benji .medaillon { fill: #b9d8aa; stroke: #86b07a; stroke-width: 1.5; }
+#benji .oeil { fill: #fff; stroke: #2b3b2a; stroke-width: 1.2; }
+#benji .pupilles { fill: var(--encre); }
+#benji .sourcils, #benji .bouche, #benji .yeux-fermes, #benji .bras path {
+  fill: none;
+  stroke: #2b3b2a;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+#benji .bras path { stroke: #3f6e3a; stroke-width: 2.6; }
+#benji .bras circle { fill: #cfe5c3; stroke: #3f6e3a; stroke-width: 1.8; }
+#benji .bouche-ouverte { fill: #5b2a2a; stroke: #2b3b2a; stroke-width: 1.2; }
+#benji .yeux-fermes, #benji .zzz, #benji .bouche-ouverte { display: none; }
+#benji .zzz { font: 700 15px var(--chiffres); fill: #3f6e3a; }
+#benji .benji-ombre { fill: rgba(31, 42, 46, 0.22); }
+
+/* Les points de pivot, en unités du dessin : le bas du billet pour le
+   corps, l'épaule pour chaque bras, le centre pour les yeux. */
+#benji .benji-flotte, #benji .benji-saut, #benji .benji-souffle { transform-origin: 40px 100px; }
+#benji .bras-gauche { transform-origin: 19px 66px; }
+#benji .bras-droit { transform-origin: 61px 64px; }
+#benji .benji-ombre { transform-origin: 40px 112px; }
+#benji .yeux-ouverts, #benji .sourcils, #benji .bouche-ouverte { transform-box: fill-box; transform-origin: center; }
+
+/* 1. Ambiance (en boucle, des durées différentes pour ne jamais se
+   synchroniser : ça paraît plus vivant). Courbes douces (sinus). */
+#benji .benji-flotte { animation: flotter-benji 4s ease-in-out infinite; }
+#benji .benji-ombre { animation: ombre-benji 4s ease-in-out infinite; }
+#benji .benji-souffle { animation: respirer 3.2s ease-in-out infinite; }
+#benji .billet { animation: onduler-billet 3.6s ease-in-out infinite alternate; }
+#benji .cadre { animation: onduler-cadre 3.6s ease-in-out infinite alternate; }
+#benji .yeux-ouverts { animation: cligner 6s infinite; }
+#benji .pupilles { animation: regarder 9s ease-in-out infinite; }
+#benji .bras-gauche { animation: balancer-gauche 4.4s ease-in-out infinite; }
+#benji .bras-droit { animation: balancer-droit 5s ease-in-out infinite; }
+@keyframes flotter-benji {
+  0%, 100% { translate: 0 0; rotate: -2deg; }
+  50%      { translate: 0 -7px; rotate: 2deg; }
+}
+@keyframes ombre-benji { /* l'ombre suit : plus petite et plus pâle quand il monte */
+  0%, 100% { scale: 1; opacity: 1; }
+  50%      { scale: 0.8; opacity: 0.6; }
+}
+@keyframes respirer {
+  0%, 100% { scale: 1 1; }
+  50%      { scale: 1.015 0.985; }
+}
+/* Le billet ondule comme du papier (les navigateurs qui ne savent pas
+   animer la forme « d » le laissent simplement immobile). */
+@keyframes onduler-billet {
+  from { d: path("M16 18C30 13 48 23 64 17L64 98C48 104 30 94 16 99Z"); }
+  to   { d: path("M16 18C30 21 48 14 64 17L64 98C48 95 30 103 16 99Z"); }
+}
+@keyframes onduler-cadre {
+  from { d: path("M21 24C33 20 47 28 59 23L59 92C47 97 33 89 21 93Z"); }
+  to   { d: path("M21 24C33 27 47 21 59 23L59 92C47 90 33 96 21 93Z"); }
+}
+@keyframes cligner { /* deux clignements rapprochés, puis une pause */
+  0%, 90%, 94%, 100% { scale: 1 1; }
+  92%, 96%           { scale: 1 0.1; }
+}
+@keyframes regarder { /* au centre, vers la maquette, en l'air, puis au centre */
+  0%, 30%   { translate: 0 0; }
+  36%, 55%  { translate: -2.2px 0.6px; }
+  61%, 74%  { translate: -1.2px -1.8px; }
+  80%, 100% { translate: 0 0; }
+}
+@keyframes balancer-gauche {
+  0%, 100% { rotate: 0deg; }
+  50%      { rotate: 8deg; }
+}
+@keyframes balancer-droit {
+  0%, 100% { rotate: 0deg; }
+  50%      { rotate: -10deg; }
+}
+
+/* 2. Quand il parle. */
+#conseiller.parle .bouche { display: none; }
+#conseiller.parle .bouche-ouverte { display: inline; animation: articuler 0.36s ease-in-out infinite; }
+#conseiller.parle .pupilles { animation: none; translate: -1.4px -1.4px; } /* il regarde sa bulle */
+#conseiller.parle .sourcils { translate: 0 -2.5px; }
+#conseiller.parle .bras-droit { animation: gesticuler 0.55s ease-in-out infinite alternate; }
+#conseiller.parle .bras-gauche { animation: balancer-gauche 1.1s ease-in-out infinite; }
+#benji .sourcils, #benji .pupilles { transition: translate 0.15s ease-out; }
+@keyframes articuler { /* irrégulier, comme de vraies syllabes */
+  0%   { scale: 1 0.25; }
+  35%  { scale: 1 1; }
+  60%  { scale: 1 0.5; }
+  80%  { scale: 1 0.9; }
+  100% { scale: 1 0.25; }
+}
+@keyframes gesticuler {
+  from { rotate: 12deg; }
+  to   { rotate: -38deg; }
+}
+
+/* 3. Le saut (un événement) : élan, bond, retombée, stabilisation. */
+#conseiller.saute .benji-saut { animation: sauter 0.7s both; }
+#conseiller.saute .benji-ombre { animation: ombre-saut 0.7s both; }
+@keyframes sauter {
+  0%   { scale: 1 1; translate: 0 0; animation-timing-function: ease-out; }
+  18%  { scale: 1.1 0.88; translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }   /* il s'écrase */
+  45%  { scale: 0.92 1.1; translate: 0 -18px; animation-timing-function: ease-in; }                  /* il s'étire en l'air */
+  66%  { scale: 1.08 0.92; translate: 0 0; animation-timing-function: ease-out; }                     /* il retombe */
+  84%  { scale: 0.98 1.02; translate: 0 0; }
+  100% { scale: 1 1; translate: 0 0; }
+}
+@keyframes ombre-saut {
+  0%, 18%, 66%, 100% { scale: 1; opacity: 1; }
+  45%                { scale: 0.6; opacity: 0.4; }
+}
+
+/* Survol : il se penche et ouvre grand les yeux. Appui : il s'écrase. */
+#benji .benji-saut { transition: rotate 0.1s ease-out, scale 0.12s ease-out; }
+#benji:hover .benji-saut { rotate: -5deg; }
+/* Sur chaque œil, pas sur .yeux-ouverts : l'animation « cligner » y
+   anime déjà scale et l'emporterait sur le survol. */
+#benji .oeil { transform-box: fill-box; transform-origin: center; transition: scale 0.12s ease-out; }
+#benji:hover .oeil { scale: 1.12; }
+#benji:active .benji-saut { scale: 1.06 0.94; }
+
+/* Endormi : yeux fermés, un peu affaissé, souffle lent, des « z ». */
+#conseiller.endormi .yeux-ouverts { display: none; }
+#conseiller.endormi .yeux-fermes, #conseiller.endormi .zzz { display: inline; }
+#conseiller.endormi .benji-flotte { animation-duration: 7s; }
+#conseiller.endormi .benji-ombre { animation-duration: 7s; }
+#conseiller.endormi .benji-souffle { animation-duration: 5s; rotate: 5deg; translate: 0 3px; }
+#conseiller.endormi .billet, #conseiller.endormi .cadre { opacity: 0.85; }
+#conseiller.endormi .bras-droit { animation: none; rotate: 50deg; }
+#conseiller.endormi .bras-gauche { animation: none; rotate: -15deg; }
+#conseiller.endormi .zzz { animation: ronfler 2.5s ease-out infinite; }
+@keyframes ronfler {
+  from { translate: 0 6px; opacity: 0; }
+  40%  { opacity: 1; }
+  to   { translate: 6px -8px; opacity: 0; }
+}
+
+#bulle {
+  position: relative;
+  max-width: 290px;
+  margin: 0 40px 2px 0;
+  padding: 12px 14px 8px;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--encre);
+  box-shadow: 0 10px 30px rgba(31, 42, 46, 0.25);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+#bulle[hidden] { display: none; }
+/* La bulle sort de Benji (avec un léger rebond) et y rentre plus vite. */
+#bulle { transform-origin: 88% 100%; }
+#bulle.apparait { animation: bulle-apparait 0.32s cubic-bezier(0.34, 1.5, 0.64, 1); }
+#bulle.sort { animation: bulle-sort 0.16s cubic-bezier(0.3, 0, 1, 1) forwards; }
+@keyframes bulle-apparait {
+  from { scale: 0.5; translate: 10px 14px; opacity: 0; }
+  to   { scale: 1; translate: 0 0; opacity: 1; }
+}
+@keyframes bulle-sort {
+  to { scale: 0.6; translate: 8px 10px; opacity: 0; }
+}
+/* La pointe de la bulle, vers Benji. */
+#bulle::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  bottom: -9px;
+  border: 10px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fff;
+}
+#bulle-texte { margin: 0 0 6px; }
+.actions-bulle { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.actions-bulle button {
+  padding: 2px 6px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--encre-douce);
+  font-size: 12.5px;
+  text-decoration: underline;
+}
+.actions-bulle button:hover { background: #f1f3f2; color: var(--encre); }
+#bulle-taire[hidden] { display: none; }
+#bulle-fermer { margin-left: auto; font-size: 18px; line-height: 1; text-decoration: none; }
+
 /* Menu du clic droit sur un bâtiment (recettes, démolir). */
 #menu-batiment {
   position: fixed;
@@ -1261,6 +1488,9 @@ dialog button.principal:hover { background: #33444a; }
   .tuiles:not(.outils) .tuile { touch-action: pan-x; }
   #hud { flex-wrap: wrap; }
   #nom-entreprise { display: none; }
+  /* Benji rapetisse pour moins cacher le jeu. */
+  #benji { width: 96px; height: 118px; }
+  #bulle { max-width: min(290px, calc(100vw - 40px)); margin-right: 14px; }
 }
 
 /* Moins d'animations (réglage du système, ou bouton ✨ de la barre du
