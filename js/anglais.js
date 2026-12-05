@@ -429,7 +429,7 @@ const DONNEES_EN = {
     aideAnimations: "Click to change.",
     sonOui: "Sound: on",
     sonNon: "Sound: off",
-    aideSon: "Sound effects and the factory hum. Click to change.",
+    aideSon: "Sound effects and elevator music. Click to change.",
     aideVoisinage: "A tile's neighbors are the 4 tiles touching one of its sides. Pick a building: each empty tile shows the speed it would have there.",
     effetBonus: "+{n}% thanks to: {nom}",
     effetPollution: "−{n}% because of pollution from: {nom}",

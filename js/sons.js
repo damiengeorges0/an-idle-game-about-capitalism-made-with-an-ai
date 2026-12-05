@@ -1,5 +1,5 @@
 // =====================================================================
-// sons.js : les bruitages et le ronronnement de l'usine.
+// sons.js : les bruitages et la musique d'ascenseur.
 // ---------------------------------------------------------------------
 // Aucun fichier son : tout est fabriqué par le navigateur (Web Audio),
 // avec des oscillateurs (des notes) et du bruit blanc filtré (des chocs,
@@ -9,15 +9,16 @@
 // - jouerSon("construire") joue un bruitage (la liste est dans RECETTES).
 //   Les sons fréquents (la caisse, Benji…) ont un délai minimum entre
 //   deux lectures, pour ne pas fatiguer l'oreille sur 45 minutes.
-// - L'ambiance : un ronronnement d'usine très doux, qui s'épaissit avec
-//   la VRAIE pollution (comme le ciel : le greenwashing ne la maquille pas).
+// - La musique : une petite musique d'ascenseur tranquille, en boucle.
+//   Seul clin d'œil : avec la VRAIE pollution (comme le ciel, le
+//   greenwashing ne la maquille pas), elle se désaccorde un peu.
 // - Le bouton 🔊 de la barre du haut coupe tout. Réglage rangé avec les
 //   autres (« son » : "oui" ou "non"), activé par défaut.
 //
 // Les navigateurs interdisent le son avant le premier geste du joueur :
 // rien ne joue avant son premier clic ou sa première touche.
 //
-// Le circuit : chaque son → bruitages ou ambiance → volume général
+// Le circuit : chaque son → bruitages ou musique → volume général
 // → limiteur (pour que plusieurs sons ensemble ne saturent jamais)
 // → haut-parleurs.
 // =====================================================================
@@ -27,8 +28,8 @@ let reglageSon = lireReglages().son === "non" ? "non" : "oui"; // effets.js
 let contexte = null;   // le moteur audio du navigateur (créé au premier geste)
 let volumeGeneral = null;
 let busBruitages = null;
-let busAmbiance = null;
-let ambiance = null;   // { filtre, volume } du ronronnement
+let busMusique = null;
+let musique = null;    // { mesure, debut } : la prochaine mesure à programmer
 let bruitBlanc = null; // une seconde de bruit, réutilisée par tous les sons
 const derniereLecture = {}; // nom du son → moment de sa dernière lecture (ms)
 let dernierSon = 0;    // moment du dernier bruitage joué, quel qu'il soit
@@ -70,18 +71,24 @@ function demarrerAudio() {
 
   busBruitages = contexte.createGain();
   busBruitages.connect(volumeGeneral);
-  busAmbiance = contexte.createGain();
-  busAmbiance.connect(volumeGeneral);
+  busMusique = contexte.createGain();
+  busMusique.gain.value = 0;
+  // Un filtre qui coupe les aigus : une musique ronde, jamais grésillante.
+  const douceur = contexte.createBiquadFilter();
+  douceur.type = "lowpass";
+  douceur.frequency.value = 4000;
+  busMusique.connect(douceur);
+  douceur.connect(volumeGeneral);
 
   // Une seconde de bruit blanc (des valeurs au hasard entre -1 et 1).
   bruitBlanc = contexte.createBuffer(1, contexte.sampleRate, contexte.sampleRate);
   const donnees = bruitBlanc.getChannelData(0);
   for (let i = 0; i < donnees.length; i++) donnees[i] = Math.random() * 2 - 1;
 
-  demarrerAmbiance();
+  demarrerMusique();
 }
 
-// Relance le moteur audio, puis remet l'ambiance au bon niveau (la
+// Relance le moteur audio, puis remet la musique au bon niveau (la
 // partie a pu finir pendant la pause). resume() peut échouer sans geste
 // du joueur : ce n'est pas grave, le prochain geste réessaiera.
 function reprendreAudio() {
@@ -163,21 +170,25 @@ function varier() {
 
 // Une note : un oscillateur qui attaque vite puis s'éteint en douceur.
 // options : type ("sine", "triangle", "square", "sawtooth"), volume,
-// glisse (la fréquence d'arrivée, pour une note qui monte ou descend).
+// glisse (la fréquence d'arrivée, pour une note qui monte ou descend),
+// desaccord (en centièmes de demi-ton), attaque (en secondes, 5 ms par
+// défaut), bus (busBruitages par défaut).
 function note(frequence, debut, duree, options) {
   const o = options || {};
   const oscillateur = contexte.createOscillator();
   oscillateur.type = o.type || "sine";
   oscillateur.frequency.setValueAtTime(frequence, debut);
   if (o.glisse) oscillateur.frequency.exponentialRampToValueAtTime(o.glisse, debut + duree);
-  oscillateur.connect(enveloppe(debut, duree, o.volume || 0.2));
+  if (o.desaccord) oscillateur.detune.value = o.desaccord;
+  oscillateur.connect(enveloppe(debut, duree, o.volume || 0.2, o.bus, o.attaque));
   oscillateur.start(debut);
   oscillateur.stop(debut + duree + 0.05);
 }
 
 // Un souffle ou un choc : du bruit blanc passé dans un filtre.
 // options : volume, filtre ("lowpass", "bandpass", "highpass"),
-// frequence du filtre, glisse (sa fréquence d'arrivée), q (sa finesse).
+// frequence du filtre, glisse (sa fréquence d'arrivée), q (sa finesse),
+// bus (busBruitages par défaut).
 function bruit(debut, duree, options) {
   const o = options || {};
   const source = contexte.createBufferSource();
@@ -189,19 +200,21 @@ function bruit(debut, duree, options) {
   if (o.glisse) filtre.frequency.exponentialRampToValueAtTime(o.glisse, debut + duree);
   filtre.Q.value = o.q || 1;
   source.connect(filtre);
-  filtre.connect(enveloppe(debut, duree, o.volume || 0.2));
+  filtre.connect(enveloppe(debut, duree, o.volume || 0.2, o.bus));
   source.start(debut);
   source.stop(debut + duree + 0.05);
 }
 
-// Le volume d'un son dans le temps : monte en 5 ms, puis s'éteint en
-// douceur jusqu'à la fin. Renvoie l'entrée où brancher le son.
-function enveloppe(debut, duree, volume) {
+// Le volume d'un son dans le temps : monte en 5 ms (ou "attaque"
+// secondes : plus doux, sans petit « clic »), puis s'éteint en
+// douceur jusqu'à la fin, sur le bus choisi (les bruitages par défaut).
+// Renvoie l'entrée où brancher le son.
+function enveloppe(debut, duree, volume, bus, attaque) {
   const gain = contexte.createGain();
   gain.gain.setValueAtTime(0.0001, debut);
-  gain.gain.linearRampToValueAtTime(volume, debut + 0.005);
+  gain.gain.linearRampToValueAtTime(volume, debut + (attaque || 0.005));
   gain.gain.exponentialRampToValueAtTime(0.0001, debut + duree);
-  gain.connect(busBruitages);
+  gain.connect(bus || busBruitages);
   return gain;
 }
 
@@ -312,51 +325,117 @@ const RECETTES = {
 
 
 // ---------------------------------------------------------------------
-// L'ambiance : le ronronnement de l'usine
+// La musique d'ascenseur
 // ---------------------------------------------------------------------
-// Deux notes graves presque pareilles (elles « battent » un peu, comme un
-// moteur) et un souffle, passés dans un filtre. Plus la planète est
-// polluée, plus le filtre s'ouvre et plus c'est fort.
+// Une boucle de 16 mesures, façon bossa-nova d'hôtel : une basse douce,
+// des accords de piano électrique et une mélodie de vibraphone, le tout
+// adouci par un filtre (rien d'aigu ni de grésillant). Les notes sont programmées un peu à l'avance, une
+// mesure entière à la fois, dès qu'elle commence dans moins de 0,6 s :
+// si le son est mis en pause, le temps audio s'arrête et rien ne
+// s'accumule.
 
-function demarrerAmbiance() {
-  const filtre = contexte.createBiquadFilter();
-  filtre.type = "lowpass";
-  filtre.frequency.value = 180;
-  filtre.Q.value = 0.7;
-  const volume = contexte.createGain();
-  volume.gain.value = 0;
-  filtre.connect(volume);
-  volume.connect(busAmbiance);
+const VOLUME_MUSIQUE = 0.8;
+const TEMPO_MUSIQUE = 84; // temps par minute
 
-  for (const frequence of [55, 55.7]) {
-    const moteur = contexte.createOscillator();
-    moteur.type = "sawtooth";
-    moteur.frequency.value = frequence;
-    moteur.connect(filtre);
-    moteur.start();
-  }
-  const souffle = contexte.createBufferSource();
-  souffle.buffer = bruitBlanc;
-  souffle.loop = true;
-  const volumeSouffle = contexte.createGain();
-  volumeSouffle.gain.value = 0.3;
-  souffle.connect(volumeSouffle);
-  volumeSouffle.connect(filtre);
-  souffle.start();
+// Les notes en numéros MIDI (60 = do du milieu du piano).
+// Un accord par mesure : sa basse et ses notes.
+const ACCORDS_MUSIQUE = {
+  Do7M: { basse: 48, notes: [60, 64, 67, 71] },
+  Lam7: { basse: 45, notes: [57, 60, 64, 67] },
+  Rem7: { basse: 50, notes: [57, 60, 62, 65] },
+  Sol7: { basse: 43, notes: [59, 62, 65, 67] },
+  Fa7M: { basse: 41, notes: [57, 60, 64, 65] },
+  Fam7: { basse: 41, notes: [56, 60, 63, 65] },
+  Mim7: { basse: 40, notes: [59, 62, 64, 67] },
+  La7:  { basse: 45, notes: [57, 61, 64, 67] }
+};
 
-  ambiance = { filtre: filtre, volume: volume };
-  mettreAJourSon(); // le bon niveau tout de suite
+// Les 16 mesures : l'accord, et la mélodie ([temps de départ, durée en
+// temps, note]).
+const PARTITION = [
+  ["Do7M", [[0, 1, 76], [1, 1, 79], [2, 2, 83]]],
+  ["Lam7", [[0, 1.5, 81], [1.5, 0.5, 79], [2, 2, 76]]],
+  ["Rem7", [[0, 1, 77], [1, 1, 76], [2, 1, 74], [3, 1, 72]]],
+  ["Sol7", [[0, 3, 74], [3, 1, 71]]],
+  ["Do7M", [[0, 1, 76], [1, 1, 79], [2, 1, 84], [3, 1, 83]]],
+  ["Lam7", [[0, 2, 81], [2, 1, 79], [3, 1, 76]]],
+  ["Rem7", [[0, 1, 77], [1, 1, 81], [2, 1, 79], [3, 1, 77]]],
+  ["Sol7", [[0, 3, 77], [3, 1, 74]]],
+  ["Fa7M", [[0, 1.5, 81], [1.5, 0.5, 79], [2, 2, 76]]],
+  ["Fam7", [[0, 1.5, 80], [1.5, 0.5, 77], [2, 2, 75]]],
+  ["Mim7", [[0, 1, 79], [1, 1, 76], [2, 2, 74]]],
+  ["La7",  [[0, 2, 73], [2, 1, 76], [3, 1, 79]]],
+  ["Rem7", [[0, 2, 77], [2, 1, 76], [3, 1, 74]]],
+  ["Sol7", [[0, 1, 71], [1, 1, 74], [2, 2, 77]]],
+  ["Do7M", [[0, 4, 72]]],
+  ["Sol7", [[2, 1, 74], [3, 1, 71]]]
+];
+
+// La fréquence d'une note MIDI (69 = la 440 Hz).
+function frequenceMidi(numero) {
+  return 440 * Math.pow(2, (numero - 69) / 12);
 }
 
-// À chaque tick : le ronronnement suit la vraie pollution (de 0 à 1).
-// Partie finie : il s'éteint. Son coupé ou onglet caché : on n'y touche
-// pas (le temps audio est arrêté, les consignes s'empileraient sans être
-// jouées) : reprendreAudio() remet le bon niveau à la reprise.
-function mettreAJourSon() {
-  if (!ambiance || contexte.state !== "running") return;
+// Lance la boucle (au démarrage du moteur audio). Le volume monte en
+// douceur (voir mettreAJourSon).
+function demarrerMusique() {
+  musique = { mesure: 0, debut: contexte.currentTime + 0.3 };
+  setInterval(programmerMusique, 250);
+  mettreAJourSon();
+}
+
+// Programme les mesures qui commencent dans moins de 0,6 seconde.
+function programmerMusique() {
+  if (!musique || contexte.state !== "running" || etatJeu.terminee) return;
+  const dureeMesure = 4 * 60 / TEMPO_MUSIQUE;
+  // En retard (minuterie ralentie par le navigateur) : on repart d'ici,
+  // plutôt que de jouer d'un coup les mesures manquées.
+  if (musique.debut < contexte.currentTime) musique.debut = contexte.currentTime + 0.05;
+  while (musique.debut < contexte.currentTime + 0.6) {
+    jouerMesure(PARTITION[musique.mesure], musique.debut);
+    musique.mesure = (musique.mesure + 1) % PARTITION.length;
+    musique.debut += dureeMesure;
+  }
+}
+
+// Joue une mesure de la partition à partir du moment "t".
+function jouerMesure(mesure, t) {
+  const temps = 60 / TEMPO_MUSIQUE; // durée d'un temps, en secondes
+  const accord = ACCORDS_MUSIQUE[mesure[0]];
+  // La pollution désaccorde l'ascenseur : jusqu'à ± 15 centièmes de demi-ton.
   const p = Math.min(1, etatJeu.pollution / DONNEES.partie.pollutionMax);
-  const volume = etatJeu.terminee ? 0 : 0.03 + 0.09 * p;
+  function desaccord() { return (Math.random() - 0.5) * 30 * p; }
+
+  // La basse : la fondamentale, puis la quinte (rythme de bossa).
+  note(frequenceMidi(accord.basse), t, 1.4 * temps, { type: "triangle", volume: 0.16, attaque: 0.02, bus: busMusique });
+  note(frequenceMidi(accord.basse + 7), t + 2 * temps, 1.4 * temps, { type: "triangle", volume: 0.12, attaque: 0.02, bus: busMusique });
+
+  // Le piano électrique : l'accord, deux fois par mesure, à contretemps.
+  for (const depart of [0, 2.5]) {
+    for (const numero of accord.notes) {
+      const f = frequenceMidi(numero);
+      const d = desaccord();
+      note(f, t + depart * temps, 1.3 * temps, { volume: 0.035, desaccord: d, attaque: 0.02, bus: busMusique });
+      note(f * 2, t + depart * temps, 0.5 * temps, { volume: 0.008, desaccord: d, attaque: 0.02, bus: busMusique });
+    }
+  }
+
+  // Le vibraphone : la mélodie (une note douce et son octave, plus discrète).
+  for (const [depart, duree, numero] of mesure[1]) {
+    const f = frequenceMidi(numero);
+    const d = desaccord();
+    note(f, t + depart * temps, duree * temps + 0.8, { volume: 0.07, desaccord: d, attaque: 0.02, bus: busMusique });
+    note(f * 2, t + depart * temps, 0.4, { volume: 0.008, desaccord: d, attaque: 0.02, bus: busMusique });
+  }
+}
+
+// À chaque tick : la musique au bon volume. Partie finie : elle s'éteint.
+// Son coupé ou onglet caché : on n'y touche pas (le temps audio est
+// arrêté, les consignes s'empileraient sans être jouées) :
+// reprendreAudio() remet le bon niveau à la reprise.
+function mettreAJourSon() {
+  if (!musique || contexte.state !== "running") return;
+  const volume = etatJeu.terminee ? 0 : VOLUME_MUSIQUE;
   // setTargetAtTime : on glisse vers la nouvelle valeur (pas de saut audible).
-  ambiance.volume.gain.setTargetAtTime(volume, contexte.currentTime, 1.5);
-  ambiance.filtre.frequency.setTargetAtTime(180 + 900 * p, contexte.currentTime, 1.5);
+  busMusique.gain.setTargetAtTime(volume, contexte.currentTime, 1.5);
 }
