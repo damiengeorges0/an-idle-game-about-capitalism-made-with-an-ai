@@ -6,7 +6,8 @@
 //   1. les titres sur ce que le joueur vient de faire (événements
 //      repérés en comparant deux « photos » de la partie, comme Benji) ;
 //   2. un titre sur sa partie, avec ses vrais chiffres ;
-//   3. des brèves du monde, choisies selon l'état du monde (monde.js).
+//   3. un titre de la « ligne éditoriale » de la chaîne (propagande) ;
+//   4. des brèves du monde, choisies selon l'état du monde (monde.js).
 // Le défilement s'arrête tant que la souris (ou le focus) est dessus,
 // pour pouvoir lire. Sans animation (réglage ✨ ou système), les titres
 // s'affichent un par un, sans bouger.
@@ -165,12 +166,14 @@ function nouveauTour() {
   clearTimeout(minuterieActualites);
   const chiffres = chiffresActualites();
 
-  // 1. Les événements, 2. un titre sur la partie, 3. des brèves du monde.
+  // 1. Les événements, 2. un titre sur la partie, 3. la ligne
+  // éditoriale, 4. des brèves du monde.
   const titres = titresEnAttente.map(function (titre) { return titre.texte; });
   titresEnAttente = [];
   // (Pas de titre sur la partie tant qu'elle n'a rien vendu : « 0 produits
   // vendus » ne ferait pas la une.)
   if (etatJeu.produitsVendus > 0) titres.push(choisir(A.partie)); // conseiller.js
+  titres.push(choisir(A.propagande));
   const pollution = etatJeu.pollution / DONNEES.partie.pollutionMax * 100;
   const breves = A.breves[etatPourPollution(pollution, 0)].slice(); // monde.js
   while (titres.length < A.titresParTour && breves.length > 0) {

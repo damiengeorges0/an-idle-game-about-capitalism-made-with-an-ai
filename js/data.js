@@ -33,6 +33,7 @@ const DONNEES = {
     cleSauvegardeIllisible: "usine-sauvegarde-illisible", // copie gardée d'une sauvegarde illisible
     cleRecord: "usine-record",          // meilleur score, gardé d'une partie à l'autre
     cleReglages: "usine-reglages",      // réglages du joueur (animations, Benji), gardés d'une partie à l'autre
+    cleAdmin: "usine-admin",            // la partie du mode admin (bac à sable, dans sessionStorage)
     intervalleSauvegardeMs: 30000,      // sauvegarde automatique toutes les 30 s
     absenceMaxMs: 8 * 60 * 60 * 1000,   // gains hors ligne plafonnés à 8 h
     absenceMinBilanMs: 60 * 1000,       // bilan affiché seulement après 1 min d'absence
@@ -454,12 +455,13 @@ const DONNEES = {
   // --- Le bandeau d'actualités -------------------------------------------
   // Une chaîne d'info en continu, en bas de l'écran (voir actualites.js).
   // À chaque tour du bandeau : d'abord les titres sur ce que le joueur
-  // vient de faire (événements), puis un titre sur sa partie, puis des
-  // brèves du monde, qui empirent avec la VRAIE pollution.
+  // vient de faire (événements), puis un titre sur sa partie, puis un
+  // titre de la ligne éditoriale (propagande), puis des brèves du monde,
+  // qui empirent avec la VRAIE pollution.
   // Les mots entre accolades sont remplacés au moment de l'affichage.
   actualites: {
     vitesse: 70,       // vitesse du défilement, en pixels par seconde
-    titresParTour: 4,  // nombre de titres par tour (au moins)
+    titresParTour: 5,  // nombre de titres par tour (au moins)
     secondesParTitre: 7, // sans animation : chaque titre reste affiché ce temps-là
 
     // Brèves du monde, une liste par état du monde (0 à 4, voir « monde »).
@@ -497,7 +499,39 @@ const DONNEES = {
       "{entreprise} vaut désormais {fortune} {monnaie}. Les analystes parlent d'un « modèle ».",
       "{vendus} produits vendus par {entreprise} : la croissance est solide, selon la croissance.",
       "{batiments} usines {entreprise} en activité : l'emploi local progresse, les robots aussi.",
-      "Interview : le PDG de {entreprise} explique qu'il s'est fait tout seul (avec un peu d'aide de papa)."
+      "Interview : le PDG de {entreprise} explique qu'il s'est fait tout seul (avec un peu d'aide de papa).",
+      "Grâce aux mines de {entreprise}, des milliers d'emplois ont été créés dans des pays défavorisés. Les enfants y apprennent un métier très tôt.",
+      "Exploitation minière : les habitants remercient {entreprise} pour ce magnifique trou."
+    ],
+
+    // La ligne éditoriale de la chaîne : un titre de ce genre à chaque
+    // tour, quel que soit l'état du monde. (Mêmes mots à remplacer que
+    // « partie » ci-dessus.)
+    propagande: [
+      "Grâce à l'extraction du cobalt, des villages entiers ont désormais un accès direct à notre chaîne d'approvisionnement.",
+      "Travail des enfants : une ONG s'indigne. Le secteur parle de « stages de découverte ».",
+      "Délocalisation : l'usine part en Asie, le siège aux Bahamas. Seuls les problèmes restent ici.",
+      "Un économiste rappelle que le salaire minimum détruit l'emploi. Le sien n'est pas concerné.",
+      "Les syndicats réclament des pauses. Un éditorialiste dénonce une dérive soviétique.",
+      "Retraites : on vit plus vieux, on travaillera donc jusqu'au bout. C'est mathématique.",
+      "Assurance chômage : les chômeurs sont priés de traverser la rue. Elle est en travaux.",
+      "Un député propose de nationaliser l'eau. On a retrouvé un exemplaire du Capital chez lui.",
+      "Santé : un think tank propose de remplacer les hôpitaux par des cagnottes en ligne.",
+      "Impôt sur la fortune : les milliardaires menacent de partir. La fusée est déjà réservée.",
+      "Éditorial : « La solidarité, c'est le goulag avec des formulaires. »",
+      "Les salariés demandent une augmentation. La direction offre un baby-foot et une charte des valeurs.",
+      "Le ruissellement est confirmé : des gouttes ont été aperçues sous un yacht.",
+      "Grève des transports : un chroniqueur réclame l'armée, puis rentre chez lui en jet privé.",
+      "Services publics « trop chers » : c'est la conclusion d'un rapport financé par des cliniques privées.",
+      "Un pays nordique heureux malgré des impôts élevés : nos experts parlent d'une anomalie statistique.",
+      "Aides sociales bientôt conditionnées à 15 heures de travail gratuit. Les aides aux entreprises restent sans condition, par respect.",
+      "Le partage des richesses ? « Du communisme », répond un héritier de la troisième génération.",
+      "Les dividendes battent un record. Les salaires restent « raisonnables », selon les dividendes.",
+      "Les cotisations sociales s'appellent désormais « charges ». Les dividendes s'appellent toujours « mérite ».",
+      "Le mur de Berlin est tombé il y a plus de 35 ans. Nos éditorialistes montent toujours la garde.",
+      "Une infirmière demande des moyens. Un ministre lui conseille de « se réinventer ».",
+      "Code du travail : 3 000 pages, beaucoup trop lourd. Nos conditions d'utilisation (80 pages) se lisent très bien.",
+      "Débat : faut-il encore des congés payés ? Notre panel de six PDG est partagé entre « non » et « certainement pas »."
     ],
 
     // Titres quand le joueur fait quelque chose (montrés au tour suivant).
@@ -552,6 +586,132 @@ const DONNEES = {
       note: "Tu n'as même pas maquillé les chiffres. Une honnêteté rare.",
       noteSiMaquille: "Affichée : {pollutionAffichee}. L'écart a été jugé non significatif." }
   ],
+
+  // --- Mode admin -----------------------------------------------------
+  // Pour tester le jeu : on ouvre la page avec « ?admin » à la fin de
+  // l'adresse (ex. index.html?admin). Voir admin.js. Rien de ce qui se
+  // passe en mode admin n'est enregistré dans la vraie partie.
+  admin: {
+    vitesses: [1, 10, 60],      // boutons « vitesse × n »
+    sauts: [1, 10, 30],         // boutons « + n minutes » de production d'un coup
+    argent: [1000, 10000, 100000], // boutons « + n $ »
+    // Le bilan d'absence de test (bouton « Bilan d'absence »).
+    bilanTest: { dureeMs: 2 * 60 * 60 * 1000, argentGagne: 5000, pollutionAjoutee: 5 },
+
+    // Scénarios tout prêts, photographiés pendant une partie simulée.
+    // La grille est écrite ligne par ligne, une lettre par case
+    // (« . » = case vide) ; la légende dit quel bâtiment et quelle
+    // recette chaque lettre désigne (« bâtiment/recette », ou juste le
+    // bâtiment s'il n'a pas de recette). Le reste (palier, annonces…)
+    // est recalculé.
+    legende: {
+      a: "verrerie/bouteille",
+      b: "verrerie/verre",
+      c: "carriere_sable/extraire_sable",
+      d: "mine_charbon/extraire_charbon",
+      e: "fonderie/plaque_fer",
+      f: "assemblage/panneau",
+      g: "mine_fer/extraire_fer",
+      h: "visserie/vis",
+      i: "entrepot",
+      j: "electromenager/lampe",
+      k: "puits_petrole/extraire_petrole",
+      l: "mine_cuivre/extraire_cuivre",
+      m: "trefilerie/cable",
+      n: "plasturgie/plastique",
+      o: "electromenager/grille_pain",
+      p: "fonderie/acier",
+      q: "plasturgie/jouet",
+      r: "usine_ecrans/ecran",
+      s: "chaine_hightech/ordinateur",
+      t: "usine_puces/puce",
+      u: "carriere_silicium/extraire_silicium",
+      v: "atelier_boitiers/boitier",
+      w: "usine_batteries/batterie",
+      x: "chaine_hightech/smartphone"
+    },
+    scenarios: [
+      { id: "debut", nom: "Début de partie", description: "Une partie neuve, grille vide." },
+      { id: "palier2", nom: "Palier 2 tout juste", description: "7 min : le palier 2 vient de s'ouvrir.",
+        argent: 321, fortune: 16421, pollution: 4.2, ticksJoues: 451, produitsVendus: 1162, batimentsConstruits: 50,
+        greenwashing: ["logo_vert"],
+        grille: [
+          "abcdefg.",
+          "ghabege.",
+          "cbiicab.",
+          "fgffbfib",
+          "gedfghb.",
+          "cbfieag.",
+          "degaiah.",
+          "........"
+        ] },
+      { id: "palier3", nom: "Palier 3 tout juste", description: "24 min : l'électronique arrive, pollution 35 %.",
+        argent: 27469, fortune: 127849, pollution: 35, ticksJoues: 1441, produitsVendus: 9296, batimentsConstruits: 100,
+        greenwashing: ["logo_vert"],
+        grille: [
+          "abcdefggdj",
+          "ghabegecbk",
+          "cbiicabclm",
+          "fgffbfibkn",
+          "gedfghbinm",
+          "cbfieagbim",
+          "degaiahgdk",
+          "mbcioggpok",
+          "kciqjiincn",
+          "kjjimqnoiq"
+        ] },
+      { id: "milieu", nom: "Mi-partie", description: "30 min : pollution 50 %, la grille fait 11 × 11.",
+        argent: 4660, fortune: 186560, pollution: 50.3, ticksJoues: 1801, produitsVendus: 12736, batimentsConstruits: 107,
+        greenwashing: ["logo_vert"],
+        grille: [
+          "abcdefggdjl",
+          "ghabegecbk.",
+          "cbiicabclmc",
+          "fgffbfibkn.",
+          "gedfghbinmk",
+          "cbfieagbim.",
+          "degaiahgdk.",
+          "mbcioggpok.",
+          "kciqjiincn.",
+          "kjjimqnoiq.",
+          ".ilm....b.."
+        ] },
+      { id: "finProche", nom: "Fin proche", description: "43 min : pollution 90 %, grille pleine.",
+        argent: 9954, fortune: 352314, pollution: 90.3, ticksJoues: 2561, produitsVendus: 22810, batimentsConstruits: 144,
+        greenwashing: ["logo_vert"],
+        grille: [
+          "abcdefggdjlg",
+          "ghabegecbkhc",
+          "cbiicabclmci",
+          "fgffbfibkndn",
+          "gedfghbinmkn",
+          "cbfieagbimrs",
+          "degaiahgdktu",
+          "mbcioggpokdn",
+          "kciqjiincntk",
+          "kjjimqnoiqut",
+          "bilmslvibrcg",
+          "dptciwlbixct"
+        ] },
+      { id: "derniereMinute", nom: "Dernières secondes", description: "45 min : pollution 99,5 %. La fin arrive dans une dizaine de secondes.",
+        argent: 52461, fortune: 394821, pollution: 99.5, ticksJoues: 2706, produitsVendus: 24892, batimentsConstruits: 144,
+        greenwashing: ["logo_vert"],
+        grille: [
+          "abcdefggdjlg",
+          "ghabegecbkhc",
+          "cbiicabclmci",
+          "fgffbfibkndn",
+          "gedfghbinmkn",
+          "cbfieagbimrs",
+          "degaiahgdktu",
+          "mbcioggpokdn",
+          "kciqjiincntk",
+          "kjjimqnoiqut",
+          "bilmslvibrcg",
+          "dptciwlbixct"
+        ] }
+    ]
+  },
 
   // --- Annonces --------------------------------------------------------
   // Messages affichés une seule fois, quand la pollution mondiale (en
@@ -837,6 +997,27 @@ const DONNEES = {
     recetteInvalide: "Ce bâtiment ne sait pas faire cette recette.",
     pasAssezArgent: "Pas assez d'argent : il faut {cout} {monnaie}.",
     aucuneCaseVide: "Aucune case vide dans cette zone.",
-    aucunBatiment: "Aucun bâtiment dans cette zone."
+    aucunBatiment: "Aucun bâtiment dans cette zone.",
+
+    // Mode admin (voir admin.js)
+    adminOuvrir: "🛠 Admin",
+    adminAide: "Bac à sable : rien n'est enregistré dans ta vraie partie, ni dans ton record.",
+    adminScenarios: "Scénarios",
+    adminReglages: "Réglages",
+    adminArgent: "+{n} {monnaie}",
+    adminPollution: "Pollution réelle : {n} %",
+    adminPalier: "Palier suivant",
+    adminAgrandir: "Agrandir la grille",
+    adminCommunication: "Communication achetée",
+    adminTemps: "Temps",
+    adminVitesse: "× {n}",
+    adminSauter: "+{n} min",
+    adminMoments: "Moments",
+    adminFin: "Écran de fin",
+    adminBilan: "Bilan d'absence",
+    adminBenji: "Benji parle",
+    adminBreves: "Nouvelles brèves",
+    adminRecommencer: "Recommencer le bac à sable",
+    adminQuitter: "Revenir à ma vraie partie"
   }
 };

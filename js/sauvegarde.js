@@ -56,6 +56,56 @@ function chargerPartie() {
   return { etat: reparerEtat(donnees), statut: "ok" };
 }
 
+// ---------------------------------------------------------------------
+// Mode admin (bac à sable)
+// ---------------------------------------------------------------------
+// En mode admin (voir admin.js), la partie est rangée à part, dans le
+// « sessionStorage » : une mémoire qui ne sert qu'à cet onglet et qui
+// s'efface quand on le ferme. La vraie sauvegarde n'est jamais touchée.
+
+// Enregistre la partie du bac à sable. Renvoie true si ça a marché.
+function sauvegarderPartieAdmin(etat) {
+  try {
+    sessionStorage.setItem(DONNEES.partie.cleAdmin, JSON.stringify(etat));
+    return true;
+  } catch (erreur) {
+    return false;
+  }
+}
+
+// Relit la partie du bac à sable (même réponse que chargerPartie). S'il
+// n'y en a pas encore, on part d'une copie de la vraie partie, en la
+// LISANT seulement : pas chargerPartie(), qui écrit dans le localStorage
+// quand la sauvegarde est illisible (garderCopieIllisible).
+function chargerPartieAdmin() {
+  let donnees = null;
+  try {
+    donnees = JSON.parse(sessionStorage.getItem(DONNEES.partie.cleAdmin));
+  } catch (erreur) {
+    donnees = null;
+  }
+  if (!donnees || donnees.version !== VERSION_ETAT) {
+    try {
+      donnees = JSON.parse(localStorage.getItem(DONNEES.partie.cleSauvegarde));
+    } catch (erreur) {
+      donnees = null; // stockage refusé, ou texte qui n'est pas du JSON
+    }
+  }
+  if (donnees && donnees.version === VERSION_ETAT) {
+    return { etat: reparerEtat(donnees), statut: "ok" };
+  }
+  return { etat: null, statut: "aucune" }; // partie neuve dans le bac à sable
+}
+
+// Oublie la partie du bac à sable.
+function effacerPartieAdmin() {
+  try {
+    sessionStorage.removeItem(DONNEES.partie.cleAdmin);
+  } catch (erreur) {
+    // Rien à oublier.
+  }
+}
+
 // Efface la sauvegarde (secours de « Nouvelle planète », quand la
 // nouvelle partie n'a pas pu être enregistrée par-dessus).
 function effacerPartie() {

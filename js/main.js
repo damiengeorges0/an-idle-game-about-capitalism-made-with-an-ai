@@ -10,8 +10,13 @@ let sauvegardeBloquee = false;  // le navigateur refuse la sauvegarde
 let autreOngletActif = false;   // le jeu a été ouvert dans un autre onglet
 let partieRemplacee = false;    // « Nouvelle planète » : ne plus sauvegarder l'ancienne partie
 
+// Mode admin : la page a été ouverte avec « ?admin » à la fin de
+// l'adresse. On joue alors dans un bac à sable (voir admin.js et
+// sauvegarde.js) : la vraie partie et le record ne sont jamais touchés.
+const modeAdmin = new URLSearchParams(location.search).has("admin");
+
 // 1. On reprend la partie sauvegardée, ou on en crée une neuve.
-const chargement = chargerPartie();
+const chargement = modeAdmin ? chargerPartieAdmin() : chargerPartie();
 const etat = chargement.etat || creerEtatInitial();
 
 // 2. Gains hors ligne : on joue d'un coup tout le temps écoulé depuis
@@ -48,7 +53,7 @@ if (etat.terminee) {
 function terminerPartie(pendantAbsence) {
   if (!etat.finEnregistree) {
     etat.ancienRecord = lireRecord();
-    if (etat.fortune > etat.ancienRecord) enregistrerRecord(etat.fortune);
+    if (etat.fortune > etat.ancienRecord && !modeAdmin) enregistrerRecord(etat.fortune);
     etat.finEnregistree = true;
     etat.finPendantAbsence = pendantAbsence;
     enregistrer(); // tout de suite : un plantage ne doit pas fausser le record affiché
@@ -61,6 +66,13 @@ function terminerPartie(pendantAbsence) {
 // rangé à part, est conservé.
 function nouvellePlanete() {
   partieRemplacee = true; // l'ancienne partie ne doit plus être sauvegardée
+
+  // Mode admin : on repart d'une partie neuve dans le bac à sable.
+  if (modeAdmin) {
+    sauvegarderPartieAdmin(creerEtatInitial());
+    location.reload();
+    return;
+  }
 
   // Un autre onglet a peut-être déjà lancé une nouvelle planète : on ne
   // l'écrase pas, on recharge simplement pour la reprendre.
@@ -170,7 +182,9 @@ document.addEventListener("visibilitychange", function () {
 // modifie la sauvegarde : dans ce cas, celui-ci arrête de sauvegarder
 // et laisse la main au plus récent.
 window.addEventListener("storage", function (evenement) {
-  if (evenement.key === DONNEES.partie.cleSauvegarde) {
+  // (En mode admin, la vraie partie peut bien changer ailleurs : le bac
+  // à sable ne l'écrase jamais.)
+  if (evenement.key === DONNEES.partie.cleSauvegarde && !modeAdmin) {
     autreOngletActif = true;
     afficherAide(T.autreOnglet, true); // reste affiché
   }
@@ -179,6 +193,10 @@ window.addEventListener("storage", function (evenement) {
 // Sauvegarde, et prévient le joueur (une seule fois) si c'est impossible.
 function enregistrer() {
   if (autreOngletActif || partieRemplacee) return;
+  if (modeAdmin) {
+    sauvegarderPartieAdmin(etat); // le bac à sable, jamais la vraie partie
+    return;
+  }
 
   if (!sauvegarderPartie(etat) && !sauvegardeBloquee) {
     sauvegardeBloquee = true;
