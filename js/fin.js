@@ -178,7 +178,8 @@ function dessinerCourbe(chiffres) {
   const marge = 8;
   const dernierTick = points[points.length - 1][0] || 1;
   const fortuneMax = Math.max(1, ...points.map(function (p) { return p[1]; }));
-  const pollutionMax = DONNEES.partie.pollutionMax;
+  // (Avec le lobbying, la pollution a pu dépasser pollutionMax.)
+  const pollutionMax = Math.max(DONNEES.partie.pollutionMax, ...points.map(function (p) { return p[2]; }));
 
   // Coordonnées d'un point : le temps de gauche à droite, la valeur de
   // bas en haut (0 en bas, le maximum en haut).

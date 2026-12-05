@@ -63,7 +63,8 @@ function construireAdmin() {
   });
   boutonAdmin(reglages, T.adminAgrandir, agrandirAdmin);
 
-  // La pollution réelle : un curseur de 0 à 100 %.
+  // La pollution réelle : un curseur de 0 à 100 % (plus avec le
+  // lobbying : jusqu'à la fin de partie, voir mettreAJourAdmin).
   const etiquette = document.createElement("label");
   etiquette.className = "ligne-admin";
   const texte = document.createElement("span");
@@ -205,6 +206,8 @@ function mettreAJourAdmin() {
   const pourcent = Math.round(etatJeu.pollution / DONNEES.partie.pollutionMax * 100);
   document.getElementById("admin-pollution-texte").textContent = remplir(T.adminPollution, { n: String(pourcent) });
   const curseur = document.getElementById("admin-pollution");
+  // Le maximum suit la fin de partie (105 % avec le lobbying, moteur.js).
+  curseur.max = Math.round(pollutionFin(etatJeu) / DONNEES.partie.pollutionMax * 100);
   if (document.activeElement !== curseur) curseur.value = pourcent;
 }
 
@@ -213,7 +216,8 @@ function mettreAJourAdmin() {
 // Réglages en direct
 // ---------------------------------------------------------------------
 
-// Change la pollution réelle (en %). À 100 %, la partie se termine au
+// Change la pollution réelle (en %). Au maximum du curseur (100 %, ou
+// 105 % avec le lobbying), la partie se termine au
 // tick suivant (moteur.js). Si on la baisse, les annonces des seuils
 // au-dessus pourront être refaites : pratique pour les revoir.
 function changerPollutionAdmin(pourcent) {

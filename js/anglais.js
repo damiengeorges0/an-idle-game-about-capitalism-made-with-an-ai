@@ -511,6 +511,7 @@ const DONNEES_EN = {
     aideCommunication: "For a greener image. The pollution, however, stays the same.",
     greenwashingAchete: "Acquired ✓",
     effetAffichage: "Displayed gauge: −{n}%",
+    effetSeuil: "The end comes at {n}% pollution instead of 100%",
     effetJaugeVerte: "Gauge painted green",
     effetMasque: "Replaces the gauge with a slogan",
     effetRepeint: "Dry and dead trees are painted green",
@@ -536,25 +537,25 @@ const DONNEES_EN = {
     fins: {
       pollution: {
         titre: "End of the world: {entreprise} reports record results",
-        texte: "Global pollution has reached 100%. You are the richest person on an uninhabitable planet.",
+        texte: "Global pollution has reached {pollutionReelle}. You are the richest person on an uninhabitable planet.",
         message: "Congratulations, your shareholders are delighted. There are none left.",
         partage: "I grew {entreprise} to a {monnaie}{fortune} fortune in {duree}. The planet, on the other hand, is finished. {lien}"
       },
       rapide: {
         titre: "Speed record: {entreprise} finishes off the planet in {duree}",
-        texte: "Global pollution hit 100% in record time. Analysts hail an efficiency “without precedent, and without a sequel”.",
+        texte: "Global pollution hit {pollutionReelle} in record time. Analysts hail an efficiency “without precedent, and without a sequel”.",
         message: "Congratulations: it should have taken millennia, you did it on a coffee break.",
         partage: "I finished off the planet in {duree} with {entreprise} ({monnaie}{fortune} fortune). Can you beat that? {lien}"
       },
       maquillee: {
         titre: "End of the world: according to {entreprise}, pollution “remains under control”",
-        texte: "The official gauge showed {pollutionAffichee}. The real one hit 100%. The planet didn't read the CSR report.",
+        texte: "The official gauge showed {pollutionAffichee}. The real one hit {pollutionReelle}. The planet didn't read the CSR report.",
         message: "Congratulations on such exemplary communication. There's nobody left to read it.",
-        partage: "I grew {entreprise} to {monnaie}{fortune} in {duree}. Official pollution: {pollutionAffichee}. Actual: 100%. {lien}"
+        partage: "I grew {entreprise} to {monnaie}{fortune} in {duree}. Official pollution: {pollutionAffichee}. Actual: {pollutionReelle}. {lien}"
       },
       riche: {
         titre: "{entreprise}: the biggest fortune on an uninhabitable planet",
-        texte: "Global pollution has reached 100%, but your fortune has reached {monnaie}{fortune}. There's nothing left to buy, but what a number.",
+        texte: "Global pollution has reached {pollutionReelle}, but your fortune has reached {monnaie}{fortune}. There's nothing left to buy, but what a number.",
         message: "Congratulations: you're rich. In a currency that's worth nothing anymore.",
         partage: "I grew {entreprise} to a {monnaie}{fortune} fortune in {duree}. There's no planet left to spend it on. {lien}"
       },

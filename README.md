@@ -4,7 +4,7 @@ Tu es le patron d'une usine et ton seul but est de devenir le plus riche possibl
 
 **Jouer dans le navigateur :** https://damiengeorges0.github.io/an-idle-game-about-capitalism-made-with-an-ai/
 
-Une partie dure environ 45 minutes. Elle se termine quand la jauge de pollution mondiale atteint 100 % : ton score est ta fortune finale.
+Une partie dure environ 45 minutes. Elle se termine quand la jauge de pollution mondiale atteint 100 % (105 % si tu as acheté le lobbying) : ton score est ta fortune finale.
 
 ## Comment jouer
 
@@ -14,7 +14,7 @@ Une partie dure environ 45 minutes. Elle se termine quand la jauge de pollution 
 - **Voisinage :** certains bâtiments accélèrent leurs voisins (▲), d'autres les polluent (▼). Quand un bâtiment est choisi, les cases vides montrent la vitesse qu'il y aurait.
 - **Vendre :** dans le menu Vente, active la vente des produits et règle leur prix. Plus c'est cher, moins les clients achètent.
 - **Progresser :** la fortune débloque les paliers 2, 3 et 4, avec de nouvelles matières, de nouveaux bâtiments, l'électronique puis l'intelligence artificielle.
-- **Finir :** la planète meurt quand la pollution atteint 100 % (la une du journal change selon ta façon de jouer). Tu peux aussi accepter l'offre de rachat d'un fonds d'investissement, ou t'acheter un billet pour Mars.
+- **Finir :** la planète meurt quand la pollution atteint 100 % (105 % avec le lobbying ; la une du journal change selon ta façon de jouer). Tu peux aussi accepter l'offre de rachat d'un fonds d'investissement, ou t'acheter un billet pour Mars.
 - **Événements :** à partir du palier 3, toutes les 3 à 5 minutes : une grève ou un scandale (payer pour l'étouffer, ou subir un ralentissement), et des canicules quand la pollution dépasse 40 %.
 - **Satire :** greenwashing pour maquiller la jauge, bureau marketing pour créer des besoins, nouvelles versions de produits pour rendre les anciennes invendables.
 - L'usine tourne aussi onglet fermé (jusqu'à 8 h), et la partie est sauvegardée dans le navigateur. Pendant ton absence, elle se met en pause à 95 % de pollution : la fin se joue toujours devant toi.

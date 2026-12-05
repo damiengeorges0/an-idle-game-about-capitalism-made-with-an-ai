@@ -77,7 +77,7 @@ Tout se vend : plus un produit est haut dans la chaîne, plus il rapporte. Les p
 La satire passe par les règles du jeu : ce qui rapporte le plus est toujours ce qui abîme le plus.
 
 - **Pollution mondiale** : une jauge qui ne fait que monter. Chaque fabrication l'augmente, beaucoup plus pour les bâtiments lourds, et le stock jeté pollue aussi. Aucun moyen de la faire baisser.
-- **Greenwashing** : des achats qui maquillent l'affichage de la jauge (logo vert : jauge repeinte en vert et minorée ; rapport RSE : minorée ; « neutralité carbone 2090 » : remplacée par un slogan). Ils ne changent rien à la vraie pollution, toujours lisible « en annexe » dans l'infobulle, mais donnent un petit bonus de demande, car les clients aiment le vert.
+- **Greenwashing** : des achats qui maquillent l'affichage de la jauge (logo vert : jauge repeinte en vert et minorée ; rapport RSE : minorée ; « neutralité carbone 2090 » : remplacée par un slogan). Ils ne changent rien à la vraie pollution, toujours lisible « en annexe » dans l'infobulle, mais donnent un petit bonus de demande, car les clients aiment le vert. Exception : le lobbying ne maquille pas que la jauge, il repousse vraiment la fin de partie de 5 points (fin à 105 %).
 - **Marketing** : le bureau marketing (bâtiment de support, palier 2) augmente la demande de tous les produits, où qu'il soit sur la grille.
 - **Obsolescence** : sortir une nouvelle version d'un produit fini (« Panneau connecté », « Ordinateur pour grille-pain »…) coûte de l'argent et augmente son prix sans faire fuir les clients ; le stock de l'ancienne version part à la benne, ce qui pollue. Rentable, donc obligatoire.
 - **Événements** (à partir du palier 3, un toutes les 3 à 5 minutes, jamais pendant une absence) : grève (payer une prime, ou l'usine tourne 50 % moins vite pendant 1 min), scandale (acheter le silence, ou la demande baisse de 30 % pendant 2 min), canicule (sans choix : usines −20 % pendant 1 min, seulement au-delà de 40 % de pollution et d'autant plus fréquente qu'elle monte). Le prix vaut un quart de ce que l'effet ferait perdre (d'après les gains de la dernière minute), et il sort aussi de la fortune, donc du score : payer et subir se valent à peu près, c'est un vrai choix. Un bandeau en haut montre l'effet en cours et le temps qu'il reste.
@@ -87,7 +87,7 @@ Pas de morale assénée : le jeu laisse le joueur constater lui-même où mène 
 
 ## Fin de partie
 
-La partie se termine quand la jauge de pollution atteint 100 % : tu es l'homme le plus riche d'une planète inhabitable. La fin ne peut pas arriver pendant une absence : l'usine se met en pause à 95 % de pollution, et la fin se joue devant le joueur à son retour. On peut aussi finir autrement : accepter l'offre de rachat d'un fonds (60 % de la fortune en plus vers 300 000, puis 30 % vers 600 000) ou s'acheter un billet pour Mars (fortune ×1,5).
+La partie se termine quand la jauge de pollution atteint 100 % (105 % avec l'achat « lobbying », qui relève le seuil légal) : tu es l'homme le plus riche d'une planète inhabitable. La fin ne peut pas arriver pendant une absence : l'usine se met en pause à 95 % de pollution, et la fin se joue devant le joueur à son retour. On peut aussi finir autrement : accepter l'offre de rachat d'un fonds (60 % de la fortune en plus vers 300 000, puis 30 % vers 600 000) ou s'acheter un billet pour Mars (fortune ×1,5).
 
 - **Écran de fin** : fortune finale, temps de jeu, nombre de produits vendus, record, et un dernier message ironique (« Félicitations, vos actionnaires sont ravis. Il n'en reste aucun. »). On ne peut pas le fermer : la seule issue est une nouvelle planète.
 - **Score** = fortune atteinte. Plus tu as été efficace, plus tu as pollué vite : la tension entre les deux fait le sel du jeu.
@@ -101,10 +101,10 @@ Règle d'or : rien de la colonne « Plus tard » n'entre dans le code avant que 
 
 | v1 (à finir) | Plus tard (mises à jour) |
 | --- | --- |
-| 3 paliers, 23 produits | Paliers 4 et plus (voitures, robots, fusées…) |
+| 4 paliers (le 4e : l'IA) | Paliers 5 et plus (voitures, robots, fusées…) |
 | Grille 6 × 6 à 12 × 12 | Plusieurs usines ou plusieurs cartes |
-| Pollution, greenwashing, marketing, obsolescence | Employés, grèves, lobbying, procès |
-| Une fin, un score, rejouer | Prestige avec contraintes, succès |
+| Pollution, greenwashing (lobbying compris), marketing, obsolescence, événements (grève, scandale, canicule) | Employés, procès |
+| Plusieurs fins (pollution, rachat, Mars), un score, rejouer | Prestige avec contraintes, succès |
 | Sauvegarde locale + gains hors ligne | Classement en ligne |
 | Maquette 3D en CSS, bâtiments dessinés avec Blender, icônes, animations | Sons, musique |
 

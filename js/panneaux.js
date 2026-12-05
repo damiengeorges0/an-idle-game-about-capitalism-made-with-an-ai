@@ -298,6 +298,11 @@ function infobulleAchat(idAchat) {
 function effetsAchat(achat) {
   let html = "";
   if (achat.reductionAffichee) html += "<p>" + remplir(T.effetAffichage, { n: Math.round(achat.reductionAffichee * 100) }) + "</p>";
+  if (achat.relevementSeuil) {
+    html += '<p class="effet-bonus">' + remplir(T.effetSeuil, {
+      n: Math.round((DONNEES.partie.pollutionMax + achat.relevementSeuil) / DONNEES.partie.pollutionMax * 100)
+    }) + "</p>";
+  }
   if (achat.jaugeVerte) html += "<p>" + T.effetJaugeVerte + "</p>";
   if (achat.masqueJauge) html += "<p>" + T.effetMasque + "</p>";
   if (achat.repeintArbres) html += "<p>" + T.effetRepeint + "</p>";

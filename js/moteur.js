@@ -125,9 +125,20 @@ function elasticite(etat) {
   return Math.max(0.5, valeur);
 }
 
-// Ajoute de la pollution à la jauge mondiale (sans dépasser le maximum).
+// Ajoute de la pollution à la jauge mondiale (sans dépasser la fin).
 function ajouterPollution(etat, quantite) {
-  etat.pollution = Math.min(DONNEES.partie.pollutionMax, etat.pollution + quantite);
+  etat.pollution = Math.min(pollutionFin(etat), etat.pollution + quantite);
+}
+
+// La pollution à laquelle la partie se termine : partie.pollutionMax,
+// plus les achats « relevementSeuil » (lobbying : le seuil légal a été
+// relevé, la planète n'a pas été prévenue).
+function pollutionFin(etat) {
+  let fin = DONNEES.partie.pollutionMax;
+  for (const idAchat in DONNEES.greenwashing) {
+    if (etat.greenwashing[idAchat]) fin += Number(DONNEES.greenwashing[idAchat].relevementSeuil) || 0;
+  }
+  return fin;
 }
 
 // La part de la fortune donnée aux associations (bilan de fin, rapport
@@ -189,7 +200,7 @@ function avancerUnTick(etat, conditions) {
   if (etat.terminee) return;
   // La jauge a pu être remplie entre deux ticks (stock jeté par une
   // nouvelle version) : la partie se termine sans produire ni vendre.
-  if (etat.pollution >= DONNEES.partie.pollutionMax) {
+  if (etat.pollution >= pollutionFin(etat)) {
     etat.terminee = true;
     noterHistorique(etat); // le dernier point de la courbe (pollution à 100 %)
     return;
@@ -201,7 +212,7 @@ function avancerUnTick(etat, conditions) {
   etat.ticksJoues += 1;
 
   // 4. Fin de partie : la jauge de pollution est pleine.
-  if (etat.pollution >= DONNEES.partie.pollutionMax) {
+  if (etat.pollution >= pollutionFin(etat)) {
     etat.terminee = true;
   }
 

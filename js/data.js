@@ -357,6 +357,8 @@ const DONNEES = {
   //   le tableau Vente.
   // compteurArbres : un badge dans la vitrine compte les arbres « promis »
   //   (un par produit vendu depuis le début de la partie).
+  // relevementSeuil : la partie finit plus tard, à pollutionMax + ce
+  //   nombre (la jauge dépasse alors 100 %).
   // finMars : l'acheter termine la partie (fin « Mars », textes.fins.mars).
   // multiplicateurFortune : au départ, la fortune est multipliée par ce
   //   nombre (« crypto martienne »). Elle compte dans le score.
@@ -377,7 +379,7 @@ const DONNEES = {
                        bonusDemande: 0.1, brevesInfluenceurs: true },
     compensation_carbone: { nom: "Compensation carbone", icone: "🌱", palier: 2, prix: 20000,
                        description: "Nous plantons des arbres. Ailleurs. Sur un terrain qui n'existe pas encore.",
-                       reductionAffichee: 0.2, arbreEnPot: true },
+                       reductionAffichee: 0.2, arbreEnPot: true, bonusDemande: 0.1 },
     fondation:       { nom: "Fondation philanthropique", icone: "🎗️", palier: 2, prix: 25000,
                        description: "Une fondation à ton nom. Défiscalisée, évidemment.",
                        bonusDemande: 0.1, tauxDons: 0.001 },
@@ -396,7 +398,7 @@ const DONNEES = {
                        compteARebours: "2090-01-01", arbresPlastique: true },
     lobbying:        { nom: "Lobbying", icone: "🤝",                    palier: 3, prix: 80000,
                        description: "Un lobbyiste a fait relever le seuil légal de pollution. Ce qui était grave est devenu réglementaire.",
-                       reductionAffichee: 0.25 },
+                       reductionAffichee: 0.25, relevementSeuil: 5 },
     billet_mars:     { nom: "Billet pour Mars", icone: "🚀",            palier: 4, prix: 150000,
                        description: "Un aller simple, pour toi seul. La planète, elle, reste ici.",
                        finMars: true, multiplicateurFortune: 1.5 }
@@ -1052,6 +1054,7 @@ const DONNEES = {
     aideCommunication: "Pour une image plus verte. La pollution, elle, ne change pas.",
     greenwashingAchete: "Acquis ✓",
     effetAffichage: "Jauge affichée : −{n} %",
+    effetSeuil: "La fin arrive à {n} % de pollution au lieu de 100 %",
     effetJaugeVerte: "Jauge repeinte en vert",
     effetMasque: "Remplace la jauge par un slogan",
     effetRepeint: "Les arbres secs et morts sont repeints en vert",
@@ -1083,25 +1086,25 @@ const DONNEES = {
     fins: {
       pollution: {
         titre: "Fin du monde : {entreprise} annonce des résultats record",
-        texte: "La pollution mondiale a atteint 100 %. Tu es la personne la plus riche d'une planète inhabitable.",
+        texte: "La pollution mondiale a atteint {pollutionReelle}. Tu es la personne la plus riche d'une planète inhabitable.",
         message: "Félicitations, vos actionnaires sont ravis. Il n'en reste aucun.",
         partage: "J'ai mené {entreprise} jusqu'à {fortune} {monnaie} de fortune en {duree}. La planète, elle, est finie tout court. {lien}"
       },
       rapide: {
         titre: "Record de vitesse : {entreprise} achève la planète en {duree}",
-        texte: "La pollution mondiale a atteint 100 % en un temps record. Les analystes saluent une efficacité « sans précédent, et sans suite ».",
+        texte: "La pollution mondiale a atteint {pollutionReelle} en un temps record. Les analystes saluent une efficacité « sans précédent, et sans suite ».",
         message: "Félicitations : il fallait des millénaires, tu l'as fait pendant une pause café.",
         partage: "J'ai fini la planète en {duree} avec {entreprise} ({fortune} {monnaie} de fortune). Qui dit mieux ? {lien}"
       },
       maquillee: {
         titre: "Fin du monde : selon {entreprise}, la pollution « reste maîtrisée »",
-        texte: "La jauge officielle affichait {pollutionAffichee}. La vraie a atteint 100 %. La planète, elle, n'a pas lu le rapport RSE.",
+        texte: "La jauge officielle affichait {pollutionAffichee}. La vraie a atteint {pollutionReelle}. La planète, elle, n'a pas lu le rapport RSE.",
         message: "Félicitations pour cette communication exemplaire. Il ne reste personne pour la lire.",
-        partage: "J'ai mené {entreprise} jusqu'à {fortune} {monnaie} en {duree}. Pollution officielle : {pollutionAffichee}. Réelle : 100 %. {lien}"
+        partage: "J'ai mené {entreprise} jusqu'à {fortune} {monnaie} en {duree}. Pollution officielle : {pollutionAffichee}. Réelle : {pollutionReelle}. {lien}"
       },
       riche: {
         titre: "{entreprise}, première fortune d'une planète inhabitable",
-        texte: "La pollution mondiale a atteint 100 %, mais ta fortune atteint {fortune} {monnaie}. Il n'y a plus rien à acheter, mais quel chiffre.",
+        texte: "La pollution mondiale a atteint {pollutionReelle}, mais ta fortune atteint {fortune} {monnaie}. Il n'y a plus rien à acheter, mais quel chiffre.",
         message: "Félicitations : tu es riche. Dans une monnaie qui ne vaut plus rien.",
         partage: "J'ai mené {entreprise} jusqu'à {fortune} {monnaie} de fortune en {duree}. Il n'y a plus de planète pour les dépenser. {lien}"
       },

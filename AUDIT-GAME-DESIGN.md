@@ -115,6 +115,8 @@ Payer semblait donc meilleur : le prix (20 à 25 % de la caisse) ne touchait pas
 
 Le lobbying (80 000) et la compensation carbone (20 000) ne font que maquiller la jauge. Pour un joueur qui cherche le score, ce sont des dépenses perdues ; ils comptent seulement pour la une « maquillée » (5 achats). C'est un choix de satire défendable ; si on veut qu'ils soient achetés, il leur faut un petit effet en jeu. Le texte du lobbying dit déjà qu'il « fait relever le seuil légal de pollution », alors qu'en vrai il baisse seulement la jauge affichée de 25 % : il pourrait, par exemple, relever réellement la limite de pollution de quelques points (« ce qui était grave est devenu réglementaire »).
 
+**Traité.** Le lobbying repousse vraiment la fin : la partie se termine à 105 % de pollution au lieu de 100 % (la jauge maquillée reste). La compensation carbone donne +10 % de demande, comme les autres achats de communication. Mesures au bot greenwashing (sans lobbying : 51 min, 810 000) : lobbying acheté vers 43 min, fin à 53 min avec 850 000 (+5 %) ; économiser pour l'acheter dès le palier 3 coûte plus qu'il ne rapporte (756 000 à 804 000). C'est donc un achat de fin de partie, à bien placer.
+
 ### 6. L'entrepôt ne stocke rien
 
 L'entrepôt n'a qu'un effet : +25 % de vitesse aux ateliers qui le touchent. C'est le plus gros bonus de voisinage du jeu, et il marche sur tous les ateliers (les bots en posent 15 à 19). Mais son nom et sa description (« Stocker, c'est déjà un peu vendre. ») font croire qu'il sert au stock, qui est de toute façon illimité. Un joueur peut passer à côté du meilleur bâtiment de soutien. **Piste :** le renommer (par exemple « Centre logistique ») ou dire clairement son effet dans la description.

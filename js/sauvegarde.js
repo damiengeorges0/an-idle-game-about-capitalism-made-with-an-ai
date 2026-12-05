@@ -193,16 +193,18 @@ function reparerEtat(sauve) {
   if (sauve.annonces && estUnNombre(sauve.annonces.pollution)) etat.annonces.pollution = Math.max(0, sauve.annonces.pollution);
   if (sauve.annonces && estUnNombre(sauve.annonces.fortune)) etat.annonces.fortune = Math.max(0, sauve.annonces.fortune);
 
-  // Pollution mondiale : entre 0 et le maximum.
-  if (estUnNombre(sauve.pollution)) {
-    etat.pollution = borner(sauve.pollution, 0, DONNEES.partie.pollutionMax);
-  }
-
   // Greenwashing : seulement les achats qui existent encore dans la config.
   for (const idAchat in DONNEES.greenwashing) {
     if (sauve.greenwashing && sauve.greenwashing[idAchat] === true) {
       etat.greenwashing[idAchat] = true;
     }
+  }
+
+  // Pollution mondiale : entre 0 et la fin de partie.
+  if (estUnNombre(sauve.pollution)) {
+    // (pollutionFin : la fin a pu être repoussée par le lobbying ; les
+    // achats sont lus juste au-dessus.)
+    etat.pollution = borner(sauve.pollution, 0, pollutionFin(etat));
   }
 
   // Par produit (seulement ceux qui existent encore) : stock, case
