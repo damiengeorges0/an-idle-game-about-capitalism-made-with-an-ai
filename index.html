@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>An idle game about capitalism made with an AI</title>
-  <!-- « ?v=25 » : numéro de version. À augmenter à chaque mise à jour du jeu,
+  <!-- « ?v=27 » : numéro de version. À augmenter à chaque mise à jour du jeu,
        pour que les navigateurs reprennent les nouveaux fichiers au lieu de
        garder les anciens en mémoire (sinon un vieux style.css avec un
        nouveau JavaScript peut casser l'affichage). -->
-  <link rel="stylesheet" href="style.css?v=25">
+  <link rel="stylesheet" href="style.css?v=27">
   <!-- L'icône du site : Benji, le conseiller (img/logo.svg ; la version
        PNG pour l'écran d'accueil des téléphones). -->
-  <link rel="icon" href="img/logo.svg?v=25" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="img/logo-180.png?v=25">
+  <link rel="icon" href="img/logo.svg?v=27" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/logo-180.png?v=27">
 </head>
 <body>
 
@@ -62,10 +62,15 @@
       <strong id="pollution"></strong>
     </div>
 
-    <!-- Animations : comme le système / activées / désactivées -->
-    <button id="bouton-animations" class="compteur"></button>
-    <!-- Langue : FR / EN (effets.js, langue.js) -->
-    <button id="bouton-langue" class="compteur"></button>
+    <!-- Les réglages, groupés (sur petit écran, ils passent à la ligne ensemble) -->
+    <div id="reglages">
+      <!-- Son : activé / coupé (sons.js) -->
+      <button id="bouton-son" class="compteur"></button>
+      <!-- Animations : comme le système / activées / désactivées -->
+      <button id="bouton-animations" class="compteur"></button>
+      <!-- Langue : FR / EN (effets.js, langue.js) -->
+      <button id="bouton-langue" class="compteur"></button>
+    </div>
   </header>
 
   <main id="jeu">
@@ -232,22 +237,23 @@
   </dialog>
 
   <!-- Les scripts, dans cet ordre : chacun utilise ceux d'avant. -->
-  <script src="js/data.js?v=25"></script>
-  <script src="js/anglais.js?v=25"></script> <!-- les textes en anglais -->
-  <script src="js/langue.js?v=25"></script>  <!-- choisit la langue (avant tout le reste) -->
-  <script src="js/etat.js?v=25"></script>
-  <script src="js/moteur.js?v=25"></script>
-  <script src="js/sauvegarde.js?v=25"></script>
-  <script src="js/interface.js?v=25"></script>
-  <script src="js/effets.js?v=25"></script>
-  <script src="js/grille.js?v=25"></script>
-  <script src="js/panneaux.js?v=25"></script>
-  <script src="js/vitrine.js?v=25"></script>
-  <script src="js/conseiller.js?v=25"></script>
-  <script src="js/monde.js?v=25"></script>
-  <script src="js/actualites.js?v=25"></script>
-  <script src="js/fin.js?v=25"></script>
-  <script src="js/main.js?v=25"></script>
-  <script src="js/admin.js?v=25"></script> <!-- seulement avec « ?admin » dans l'adresse -->
+  <script src="js/data.js?v=27"></script>
+  <script src="js/anglais.js?v=27"></script> <!-- les textes en anglais -->
+  <script src="js/langue.js?v=27"></script>  <!-- choisit la langue (avant tout le reste) -->
+  <script src="js/etat.js?v=27"></script>
+  <script src="js/moteur.js?v=27"></script>
+  <script src="js/sauvegarde.js?v=27"></script>
+  <script src="js/interface.js?v=27"></script>
+  <script src="js/effets.js?v=27"></script>
+  <script src="js/sons.js?v=27"></script>
+  <script src="js/grille.js?v=27"></script>
+  <script src="js/panneaux.js?v=27"></script>
+  <script src="js/vitrine.js?v=27"></script>
+  <script src="js/conseiller.js?v=27"></script>
+  <script src="js/monde.js?v=27"></script>
+  <script src="js/actualites.js?v=27"></script>
+  <script src="js/fin.js?v=27"></script>
+  <script src="js/main.js?v=27"></script>
+  <script src="js/admin.js?v=27"></script> <!-- seulement avec « ?admin » dans l'adresse -->
 </body>
 </html>

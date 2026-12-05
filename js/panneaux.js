@@ -268,7 +268,10 @@ function construireCommunication() {
         const resultat = acheterGreenwashing(etatJeu, idAchat);
         afficherResultat(resultat);
         // La jauge se fait repeindre : petite animation.
-        if (resultat.ok) rejouerAnimation(document.getElementById("bloc-pollution"), "repeinte");
+        if (resultat.ok) {
+          rejouerAnimation(document.getElementById("bloc-pollution"), "repeinte");
+          jouerSon("greenwashing"); // sons.js
+        }
       });
     };
     groupe.appendChild(bouton);
@@ -447,7 +450,10 @@ function gainsParSeconde(idProduit) {
 function clicPrix(idProduit, sens) {
   const resultat = changerPrix(etatJeu, idProduit, sens);
   if (!resultat.ok) afficherResultat(resultat); // prix minimum ou maximum atteint
-  else rejouerAnimation(document.getElementById("prix-" + idProduit), sens > 0 ? "monte" : "descend");
+  else {
+    rejouerAnimation(document.getElementById("prix-" + idProduit), sens > 0 ? "monte" : "descend");
+    jouerSon(sens > 0 ? "prixHaut" : "prixBas"); // sons.js
+  }
   mettreAJourAffichage();
 }
 
@@ -671,7 +677,9 @@ function afficherVersions(zone, idProduit) {
       n: lireStock(etatJeu, idProduit)
     });
     demanderConfirmation(texte, function () {
-      afficherResultat(sortirNouvelleVersion(etatJeu, idProduit));
+      const resultat = sortirNouvelleVersion(etatJeu, idProduit);
+      if (resultat.ok) jouerSon("nouvelleVersion"); // sons.js
+      afficherResultat(resultat);
       afficherDetails(); // nouveau nom, bouton de la version d'après
       const ligne = document.getElementById("ligne-" + idProduit);
       if (ligne) rejouerAnimation(ligne, "nouvelle-version");

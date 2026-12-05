@@ -362,7 +362,7 @@ function ouvrirMenuBatiment(x, y, ecranX, ecranY) {
     "danger", function () {
       const resultat = demolirBatiments(etatJeu, [{ x: x, y: y }]);
       afficherResultat(resultat);
-      if (resultat.ok) secouer(0.3); // effets.js
+      if (resultat.ok) { secouer(0.3); jouerSon("demolir"); } // effets.js, sons.js
     });
 
   // Mis d'abord en haut à gauche, pour mesurer sa vraie taille.
@@ -501,6 +501,7 @@ function proposerConstruction(cases, idBatiment) {
 // assez d'argent…), l'outil reste choisi pour réessayer ailleurs.
 function construireEtReposerOutil(cases, idBatiment) {
   const resultat = construireBatiments(etatJeu, cases, idBatiment);
+  if (resultat.ok) jouerSon("construire"); // sons.js
   if (resultat.ok && outilChoisi === idBatiment) choisirOutil(null); // panneaux.js
   afficherResultat(resultat); // après : choisirOutil(null) efface le bandeau
 }
@@ -593,6 +594,7 @@ function finGlisserDepuisDock(evenement) {
   const resultat = lireCase(etatJeu, c.x, c.y)
     ? { ok: false, message: "aucuneCaseVide" }
     : construireBatiments(etatJeu, [c], g.outil);
+  if (resultat.ok) jouerSon("construire"); // sons.js
   choisirOutil(null); // panneaux.js
   afficherResultat(resultat);
 }
@@ -625,7 +627,7 @@ function proposerDemolition(cases) {
   demanderConfirmation(texte, function () {
     const resultat = demolirBatiments(etatJeu, cases);
     afficherResultat(resultat);
-    if (resultat.ok) secouer(Math.min(0.6, 0.25 + nombre * 0.05)); // effets.js
+    if (resultat.ok) { secouer(Math.min(0.6, 0.25 + nombre * 0.05)); jouerSon("demolir"); } // effets.js, sons.js
     afficherDetails(); // le bâtiment affiché a peut-être disparu
   });
 }
@@ -642,7 +644,7 @@ function terminerDeplacement(depart, arrivee) {
   const resultat = deplacerBatiment(etatJeu, depart.x, depart.y, arrivee.x, arrivee.y);
   afficherResultat(resultat);
   // Les bâtiments déplacés (deux en cas d'échange) atterrissent.
-  if (resultat.ok) atterrissages = [arrivee, depart];
+  if (resultat.ok) { atterrissages = [arrivee, depart]; jouerSon("deplacer"); } // sons.js
 
   // La sélection suit le bâtiment déplacé.
   selection = { genre: "case", x: arrivee.x, y: arrivee.y };
@@ -986,7 +988,11 @@ function clicAgrandir() {
   if (!suivant) return;
   demanderConfirmation(
     remplir(T.confirmerAgrandissement, { n: suivant.taille, cout: suivant.prix }),
-    function () { afficherResultat(agrandirGrille(etatJeu)); }
+    function () {
+      const resultat = agrandirGrille(etatJeu);
+      if (resultat.ok) jouerSon("agrandir"); // sons.js
+      afficherResultat(resultat);
+    }
   );
 }
 

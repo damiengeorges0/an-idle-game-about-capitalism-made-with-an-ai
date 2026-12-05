@@ -282,6 +282,7 @@ function parler(texte, important) {
   bulle.classList.remove("sort");
   bulle.hidden = false;
   rejouerAnimation(bulle, "apparait"); // effets.js
+  jouerSon("benji", texte);            // sons.js
 
   // Pour les lecteurs d'écran : une zone « live » toujours présente.
   document.getElementById("conseiller-annonce").textContent = C.nom + T.deuxPoints + texte;

@@ -15,6 +15,7 @@ Une partie dure environ 45 minutes. Elle se termine quand la jauge de pollution 
 - **Progresser :** la fortune débloque les paliers 2 et 3, avec de nouvelles matières, de nouveaux bâtiments et l'électronique.
 - **Satire :** greenwashing pour maquiller la jauge, bureau marketing pour créer des besoins, nouvelles versions de produits pour rendre les anciennes invendables.
 - L'usine tourne aussi onglet fermé (jusqu'à 8 h), et la partie est sauvegardée dans le navigateur.
+- Le bouton 🔊 en haut à droite coupe le son (bruitages et ronronnement de l'usine, fabriqués par le navigateur, sans fichier son).
 - Le bouton ✨ en haut à droite règle les animations (comme le système, activées ou désactivées).
 
 ## Lancer le jeu en local
@@ -33,6 +34,7 @@ JavaScript sans framework ni étape de build, commenté en français.
 | `js/sauvegarde.js` | Sauvegarde dans le navigateur, meilleur score. |
 | `js/interface.js` | Utilitaires d'affichage, infobulles, messages, fenêtres, mise à jour à chaque seconde. |
 | `js/effets.js` | Les petites animations (compteurs, secousse) et le réglage des animations. |
+| `js/sons.js` | Les bruitages et l'ambiance, synthétisés avec Web Audio, et le bouton du son. |
 | `js/grille.js` | La maquette en 3D (CSS, une div par case) et les gestes à la souris. |
 | `js/panneaux.js` | Dock des bâtiments, Communication, menu Vente, panneau Détails. |
 | `style.css` | L'habillage, la 3D et les animations. |

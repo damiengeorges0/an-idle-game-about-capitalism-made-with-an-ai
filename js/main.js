@@ -57,6 +57,7 @@ function terminerPartie(pendantAbsence) {
     etat.finEnregistree = true;
     etat.finPendantAbsence = pendantAbsence;
     enregistrer(); // tout de suite : un plantage ne doit pas fausser le record affiché
+    if (!pendantAbsence) jouerSon("fin"); // sons.js
   }
   afficherFin(etat.finPendantAbsence, nouvellePlanete);
 }

@@ -890,6 +890,12 @@ const DONNEES = {
     animationsSysteme: "le système les réduit",
     animationsSystemeNon: "activées",
     aideAnimations: "Clique pour changer.",
+    // Bouton du son (barre du haut, sons.js).
+    iconeSon: "🔊",
+    iconeSonCoupe: "🔇",
+    sonOui: "Son : activé",
+    sonNon: "Son : coupé",
+    aideSon: "Bruitages et ronronnement de l'usine. Clique pour changer.",
     iconeRapide: "▲",  // sur un bâtiment plus rapide que la normale
     iconeLent: "▼",    // sur un bâtiment ralenti
     aideVoisinage: "Les voisins d'une case sont les 4 cases qui touchent un de ses côtés. Choisis un bâtiment : chaque case vide affiche la vitesse qu'il y aurait.",

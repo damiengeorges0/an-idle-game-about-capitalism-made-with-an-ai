@@ -404,6 +404,7 @@ function initialiserInterface(etat, palierDejaAnnonce) {
   installerInfobulles();
   installerReglageAnimations(); // effets.js
   installerReglageLangue();     // effets.js
+  installerReglageSon();        // sons.js
   construireGrille();   // grille.js
   installerGestes();    // grille.js
   document.getElementById("agrandir").onclick = clicAgrandir; // grille.js
@@ -461,6 +462,7 @@ function verifierNouveauPalier() {
     }
     rejouerAnimation(document.getElementById("bloc-fortune"), "palier-gagne");
   }
+  if (ancien !== null) jouerSon("palier"); // sons.js (pas au démarrage)
 
   const messages = DONNEES.paliers
     .filter(function (p) { return p.id > ancien && p.id <= etatJeu.palier && p.messageDeblocage; })
@@ -484,6 +486,7 @@ function verifierAnnonces() {
     if (palierAffiche !== null) {
       secouer(0.45);
       rejouerAnimation(document.getElementById("bloc-pollution"), "tressaute");
+      jouerSon("pollution"); // sons.js
     }
   }
   const fortune = nouvelleAnnonce(DONNEES.messagesFortune, etatJeu.fortune, etatJeu.annonces.fortune);
@@ -578,7 +581,10 @@ function mettreAJourArgent() {
     const gains = document.getElementById("gains");
     const ventes = etatJeu.fortune - derniereFortune;   // gagné en vendant
     const autre = argent - dernierArgent - ventes;       // dépensé (< 0) ou remboursé (> 0)
-    if (ventes >= 0.01) texteVolant(gains, "+" + formaterArgent(Math.round(ventes * 100) / 100), "gain");
+    if (ventes >= 0.01) {
+      texteVolant(gains, "+" + formaterArgent(Math.round(ventes * 100) / 100), "gain");
+      jouerSon("caisse"); // sons.js (au plus toutes les 8 secondes)
+    }
     if (autre <= -0.01) texteVolant(gains, "−" + formaterArgent(Math.round(-autre * 100) / 100), "perte");
     if (autre >= 0.01) texteVolant(gains, "+" + formaterArgent(Math.round(autre * 100) / 100), "gain");
   }
@@ -610,4 +616,5 @@ function mettreAJourAffichage() {
   mettreAJourActualites();   // actualites.js
   mettreAJourVente();        // panneaux.js
   mettreAJourProgression();  // panneaux.js
+  mettreAJourSon();          // sons.js
 }
