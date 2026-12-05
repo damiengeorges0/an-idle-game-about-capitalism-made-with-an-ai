@@ -151,7 +151,7 @@ function decrireEffets(batiment) {
     const pourcent = batiment.pollutionMondiale / DONNEES.partie.pollutionMax * 100;
     lignes.push({
       texte: remplir(T.boutiquePollutionMondiale, {
-        n: pourcent.toLocaleString("fr-FR", { maximumFractionDigits: 4 })
+        n: pourcent.toLocaleString(T.locale, { maximumFractionDigits: 4 })
       }),
       classe: "effet-pollution"
     });
@@ -188,7 +188,7 @@ function infobulleBatiment(idBatiment, x, y, caseGrille) {
 
   if (typeof x === "number" && batiment.recettes.length > 0) {
     const vitesse = detailVitesse(etatJeu, x, y, idBatiment).vitesse;
-    html += '<p class="ib-vitesse">' + T.vitesse + " : <strong class=\"" + classeVitesse(vitesse) + '">' +
+    html += '<p class="ib-vitesse">' + T.vitesse + T.deuxPoints + "<strong class=\"" + classeVitesse(vitesse) + '">' +
       formaterPourcent(vitesse) + "</strong></p>";
   }
   if (caseGrille && caseGrille.enAttente) html += '<p class="effet-pollution">' + T.enAttente + "</p>";
@@ -628,7 +628,7 @@ function afficherDetailsProduit(zone, idProduit) {
     paragraphe(zone, T.utiliseNulle, "aide");
   } else {
     const noms = utilisations.map(function (idRecette) { return DONNEES.recettes[idRecette].nom; });
-    paragraphe(zone, T.utiliseDans + " : " + noms.join(", ") + ".", "aide");
+    paragraphe(zone, T.utiliseDans + T.deuxPoints + noms.join(", ") + ".", "aide");
   }
 }
 
@@ -636,7 +636,7 @@ function afficherDetailsProduit(zone, idProduit) {
 // version suivante (s'il en reste une).
 function afficherVersions(zone, idProduit) {
   const version = lireVersion(etatJeu, idProduit);
-  paragraphe(zone, T.version + " : " + (version === 0 ? T.versionOriginale : nomProduit(etatJeu, idProduit)));
+  paragraphe(zone, T.version + T.deuxPoints + (version === 0 ? T.versionOriginale : nomProduit(etatJeu, idProduit)));
 
   const suivante = versionSuivante(etatJeu, idProduit);
   if (!suivante) {
@@ -737,11 +737,11 @@ function mettreAJourProgression() {
   barre.style.width = pourcentage + "%";
   zone.classList.toggle("en-attente", caseGrille.enAttente);
   ecrire("info-etat", caseGrille.enAttente ? T.enAttente :
-    T.progression + " : " + formaterNombre(caseGrille.progression) + " / " + duree);
+    T.progression + T.deuxPoints + formaterNombre(caseGrille.progression) + " / " + duree);
 
   // Vitesse : un titre, puis une ligne par voisin qui l'influence.
   const detail = detailVitesse(etatJeu, selection.x, selection.y, caseGrille.batiment);
-  let html = "<p><strong>" + T.vitesse + " : " +
+  let html = "<p><strong>" + T.vitesse + T.deuxPoints +
     '<span class="' + classeVitesse(detail.vitesse) + '">' + formaterPourcent(detail.vitesse) +
     "</span></strong></p>";
   if (detail.effets.length === 0) {

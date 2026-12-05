@@ -26,7 +26,7 @@ function afficherFin(pendantAbsence, siNouvellePlanete) {
   // L'en-tête du journal et le gros titre.
   document.getElementById("fin-journal").textContent = T.finJournal;
   document.getElementById("fin-edition").textContent = remplir(T.finEdition, {
-    date: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
+    date: new Date().toLocaleDateString(T.locale, { day: "numeric", month: "long", year: "numeric" })
   });
   document.getElementById("fin-titre").textContent = remplir(T.finTitre, { entreprise: T.entreprise });
   document.getElementById("fin-texte").textContent = T.finTexte + (pendantAbsence ? " " + T.finAbsence : "");

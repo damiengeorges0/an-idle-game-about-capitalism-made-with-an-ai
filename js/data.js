@@ -801,6 +801,15 @@ const DONNEES = {
   // par le texte « monnaie » ci-dessous.
   textes: {
     titre: "An idle game about capitalism made with an AI",
+    // Langue : la mise en forme des nombres et des dates (« 1 234,5 »,
+    // « 5 décembre 2026 »), les deux-points (espace avant en français),
+    // et l'ordre du montant et de la monnaie (« 120 $ » ; « $120 » en anglais).
+    locale: "fr-FR",
+    deuxPoints: " : ",
+    formatArgent: "{n} {monnaie}",
+    // Le bouton de langue (barre du haut) propose l'AUTRE langue.
+    boutonLangue: "EN",
+    aideLangue: "Play in English",
     // L'entreprise du joueur, et son logo dans la barre du haut.
     entreprise: "Trickle Down Industries",
     aideLogo: "La richesse ruisselle. Un jour.",

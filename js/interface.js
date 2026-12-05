@@ -37,15 +37,18 @@ const T = DONNEES.textes;
 // Petits utilitaires
 // ---------------------------------------------------------------------
 
-// Affiche un nombre « à la française », avec au plus 2 décimales.
-// Ex. : 1234.5 → « 1 234,5 »
+// Affiche un nombre dans le format de la langue, avec au plus 2 décimales.
+// Ex. : 1234.5 → « 1 234,5 » en français, « 1,234.5 » en anglais.
 function formaterNombre(nombre) {
-  return nombre.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+  return nombre.toLocaleString(T.locale, { maximumFractionDigits: 2 });
 }
 
-// Affiche un montant avec le symbole de la monnaie, ex. « 120 $ ».
+// Affiche un montant avec le symbole de la monnaie, ex. « 120 $ »
+// (« $120 » en anglais : voir T.formatArgent). Le signe moins passe
+// devant : « -$5 » plutôt que « $-5 ».
 function formaterArgent(montant) {
-  return formaterNombre(montant) + " " + T.monnaie;
+  if (montant < 0) return "-" + formaterArgent(-montant);
+  return remplir(T.formatArgent, { n: formaterNombre(montant) });
 }
 
 // Une vitesse en pourcentage : 1.2 → « 120 % ».
@@ -389,7 +392,7 @@ function initialiserInterface(etat, palierDejaAnnonce) {
     return "<strong>" + T.argent + "</strong>";
   });
   definirInfobulle(document.getElementById("bloc-fortune"), function () {
-    return "<p><strong>" + T.fortune + " : " + formaterArgent(etatJeu.fortune) + "</strong></p><p>" +
+    return "<p><strong>" + T.fortune + T.deuxPoints + formaterArgent(etatJeu.fortune) + "</strong></p><p>" +
       document.getElementById("prochain-palier").textContent + "</p><p class=\"aide\">" + T.aideFortune + "</p>";
   });
   definirInfobulle(document.getElementById("bloc-pollution"), infobullePollution);
@@ -400,6 +403,7 @@ function initialiserInterface(etat, palierDejaAnnonce) {
 
   installerInfobulles();
   installerReglageAnimations(); // effets.js
+  installerReglageLangue();     // effets.js
   construireGrille();   // grille.js
   installerGestes();    // grille.js
   document.getElementById("agrandir").onclick = clicAgrandir; // grille.js

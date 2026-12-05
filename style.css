@@ -1821,6 +1821,16 @@ dialog button.principal:hover { background: #33444a; }
   cursor: pointer;
 }
 #bouton-animations.barre { opacity: 0.55; text-decoration: line-through; }
+/* Bouton de langue : même pastille ronde, avec deux lettres. */
+#bouton-langue {
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  font: 600 13px var(--chiffres);
+  cursor: pointer;
+}
 
 
 /* --- Mode admin (admin.js, seulement avec « ?admin » dans l'adresse) ---

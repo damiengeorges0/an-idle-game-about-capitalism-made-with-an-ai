@@ -87,6 +87,22 @@ function installerReglageAnimations() {
   appliquerReglageAnimations();
 }
 
+// Le bouton de langue (FR / EN), à côté de celui des animations. Il
+// affiche l'AUTRE langue ; un clic l'enregistre dans les réglages et
+// recharge la page dans cette langue (langue.js), la partie continue.
+function installerReglageLangue() {
+  const bouton = document.getElementById("bouton-langue");
+  bouton.textContent = T.boutonLangue;
+  bouton.setAttribute("aria-label", T.aideLangue);
+  bouton.lang = LANGUE === "fr" ? "en" : "fr"; // le texte du bouton est dans l'autre langue
+  definirInfobulle(bouton, function () { return "<strong>" + T.aideLangue + "</strong>"; });
+  bouton.onclick = function () {
+    ecrireReglage("langue", LANGUE === "fr" ? "en" : "fr");
+    enregistrer(); // main.js : la partie est sauvegardée avant de recharger
+    location.reload();
+  };
+}
+
 // Relance une animation CSS, même si l'élément l'a déjà jouée.
 // (Retirer puis remettre la classe ne suffit pas : il faut forcer le
 // navigateur à recalculer la page entre les deux, d'où offsetWidth.)

@@ -284,7 +284,7 @@ function parler(texte, important) {
   rejouerAnimation(bulle, "apparait"); // effets.js
 
   // Pour les lecteurs d'écran : une zone « live » toujours présente.
-  document.getElementById("conseiller-annonce").textContent = C.nom + " : " + texte;
+  document.getElementById("conseiller-annonce").textContent = C.nom + T.deuxPoints + texte;
 
   // Il bouge la bouche et les bras pendant qu'il parle : plus la phrase
   // est longue, plus il parle longtemps (entre 1,2 et 4 secondes).
@@ -372,5 +372,5 @@ function faireTaireBenji() {
 function afficherEveil() {
   document.getElementById("conseiller").classList.toggle("endormi", !benjiEveille);
   document.getElementById("benji").setAttribute("aria-label",
-    C.nom + " : " + (benjiEveille ? T.aideConseiller : T.aideConseillerEndormi));
+    C.nom + T.deuxPoints + (benjiEveille ? T.aideConseiller : T.aideConseillerEndormi));
 }

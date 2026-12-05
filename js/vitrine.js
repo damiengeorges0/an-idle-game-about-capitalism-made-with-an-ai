@@ -135,7 +135,7 @@ function joursAvant(texte) {
 
 // « 1 janvier 2090 ».
 function dateEnToutesLettres(texte) {
-  return lireDate(texte).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  return lireDate(texte).toLocaleDateString(T.locale, { day: "numeric", month: "long", year: "numeric" });
 }
 
 
