@@ -517,6 +517,14 @@ button:disabled { cursor: default; }
 .case.zone-construire { background-color: rgba(47, 143, 91, 0.3); }
 .case.zone-demolir { background-color: rgba(194, 65, 45, 0.35); }
 .case.cible { background-color: rgba(29, 111, 216, 0.25); }
+/* Le curseur du clavier : un cadre net sur la case (pas d'anneau qui
+   respire : c'est celui de la sélection). */
+.case:focus { outline: none; }
+.case:focus-visible {
+  outline: 3px solid #1d6fd8;
+  outline-offset: -3px;
+  background-color: rgba(29, 111, 216, 0.18);
+}
 .outil-construire #grille, .outil-demolir #grille { cursor: crosshair; }
 
 /* Case sélectionnée : un anneau qui respire au sol. */

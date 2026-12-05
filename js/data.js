@@ -1003,6 +1003,8 @@ const DONNEES = {
     recette: "Recette",
     choisirRecette: "Choisir une recette",
     menuDemolir: "Démolir (+{montant})",
+    menuDeplacer: "Déplacer",
+    iconeDeplacer: "✋",
     progression: "Progression",
     enAttente: "En attente de matières",
     fabricationDe: "Comment fabriquer : {nom}",
@@ -1044,6 +1046,10 @@ const DONNEES = {
 
     // Grille et confirmations
     aideDepart: "Glisse un bâtiment de la liste jusqu'à une case vide. Glisse un bâtiment posé pour le déplacer.",
+    aideDeplacer: "Déplacer : clique sur la case d'arrivée (au clavier : flèches, puis Entrée). Échap pour annuler.",
+    aideClavierGrille: "Au clavier : les flèches promènent le curseur, Entrée construit ou choisit, Suppr démolit, la touche Menu (ou Maj+F10) ouvre le menu du bâtiment.",
+    nomCase: "{nom} ({x}, {y})",
+    caseVide: "Case vide",
     modeConstruction: "Construire : {nom}. Clique sur une case, ou garde appuyé et glisse pour une zone.",
     modeDemolition: "Démolir : clique sur un bâtiment, ou garde appuyé et glisse pour une zone.",
     confirmerConstruction: "Construire {n} × {nom} pour {cout} {monnaie} ?",

@@ -19,6 +19,13 @@
 //   bouger) affiche ses détails.
 // Avec un outil, un clic simple est juste une zone d'une seule case.
 // Un clic droit ou Échap reposent l'outil.
+// Sans glisser : « Déplacer », dans le menu d'un bâtiment, le soulève ;
+// un clic (ou Entrée) sur une autre case l'y pose.
+//
+// Au clavier, la grille est un seul arrêt de Tab : on y promène un
+// curseur (la case qui a le focus) avec les flèches. Entrée ou Espace
+// font le « clic » ; Suppr démolit ; la touche Menu (ou Maj+F10) ouvre
+// le menu du bâtiment. Voir toucheGrille.
 // =====================================================================
 
 // Le geste en cours, ou null. Exemple :
@@ -29,6 +36,8 @@
 // geste garde celui avec lequel il a commencé. On retient aussi le
 // pointeur (geste.pointeur) : au doigt, un 2e doigt posé pendant le
 // geste est ignoré au lieu de le détourner.
+// Un bâtiment soulevé par « Déplacer » (voir soulever) est un geste
+// "deplacer" avec sansGlisser: true et pointeur: null.
 let geste = null;
 
 // Moment où la fenêtre de confirmation a été fermée (voir debutGeste).
@@ -36,6 +45,17 @@ let confirmationFermeeA = 0;
 
 // La case sous la souris (pour l'aperçu du bâtiment à poser), ou null.
 let caseSurvolee = null;
+
+// Le curseur du clavier : la seule case atteignable avec Tab (les autres
+// le sont avec les flèches).
+let curseur = { x: 0, y: 0 };
+
+// Moment où la touche Menu (ou Maj+F10) a ouvert le menu d'un bâtiment :
+// le navigateur envoie juste après un « clic droit », qu'on ignore.
+let menuClavierA = 0;
+
+// L'aide du clavier n'est montrée qu'une fois par partie ouverte.
+let aideClavierMontree = false;
 
 // Ce que chaque case affichait au dernier dessin, pour savoir ce qui a
 // changé (et l'animer) : { "2-3": { batiment: "fonderie", fabrications: 12 } }.
@@ -62,12 +82,19 @@ function construireGrille() {
   const zoneGrille = document.getElementById("grille");
   const calque = document.getElementById("batiments");
   const ancienneTaille = zoneGrille.children.length > 0 ? Math.round(Math.sqrt(zoneGrille.children.length)) : 0;
+  // Une case avait le focus clavier : on le rendra à la nouvelle.
+  const avaitLeFocus = zoneGrille.contains(document.activeElement);
+  // (Oublié avant de vider : le « focusout » de la case retirée ne doit
+  // pas redessiner une grille à moitié construite.)
+  caseSurvolee = null;
   zoneGrille.innerHTML = "";
   calque.innerHTML = "";
 
   const hauteur = etatJeu.grille.length;
   const largeur = etatJeu.grille[0].length;
   zoneGrille.style.gridTemplateColumns = "repeat(" + largeur + ", var(--taille-case))";
+  // Le curseur reste dans la grille.
+  curseur = { x: Math.min(curseur.x, largeur - 1), y: Math.min(curseur.y, hauteur - 1) };
 
   ajusterTailleCases();
 
@@ -78,6 +105,12 @@ function construireGrille() {
       div.id = "case-" + x + "-" + y;
       div.dataset.x = x; // on range les coordonnées dans la div
       div.dataset.y = y;
+      // Au clavier : seule la case du curseur est dans l'ordre de Tab.
+      // Pour les lecteurs d'écran, chaque case est un bouton qui dit ce
+      // qu'il y a dessus (voir dessinerCase) et où elle est.
+      div.tabIndex = (x === curseur.x && y === curseur.y) ? 0 : -1;
+      div.setAttribute("role", "button");
+      div.setAttribute("aria-label", nomCase(x, y, null));
       // Cases gagnées par un agrandissement : elles apparaissent en douceur.
       if (ancienneTaille > 0 && (x >= ancienneTaille || y >= ancienneTaille)) {
         div.style.animationDelay = ((x + y) * 25) + "ms";
@@ -107,6 +140,8 @@ function construireGrille() {
   // Tout est neuf : on oublie l'ancien dessin, sans animer ce qui existe.
   dejaDessine = {};
   dessinSansAnimation = true;
+
+  if (avaitLeFocus) document.getElementById("case-" + curseur.x + "-" + curseur.y).focus({ preventScroll: true });
 }
 
 // Taille d'une case : la maquette, vue en biais, est environ 1,4 fois
@@ -135,6 +170,17 @@ function installerGestes() {
   // mais on suit le mouvement et le relâchement sur toute la page (le
   // joueur peut relâcher en dehors de la grille).
   zoneGrille.addEventListener("pointerdown", debutGeste);
+  // Le clavier : le curseur suit le focus.
+  zoneGrille.addEventListener("keydown", toucheGrille);
+  zoneGrille.addEventListener("focusin", entreeFocusGrille);
+  zoneGrille.addEventListener("focusout", function (evenement) {
+    // Le focus quitte la grille : plus d'aperçu sous le curseur.
+    if (zoneGrille.contains(evenement.relatedTarget)) return;
+    if (caseSurvolee) {
+      caseSurvolee = null;
+      mettreAJourGrille();
+    }
+  });
   document.addEventListener("pointermove", pendantGeste);
   document.addEventListener("pointerup", finGeste);
 
@@ -152,11 +198,16 @@ function installerGestes() {
   // démolir). Au doigt, un appui long envoie aussi ce « clic droit ».
   zoneGrille.addEventListener("contextmenu", function (evenement) {
     evenement.preventDefault();
+    // Ce « clic droit » vient de la touche Menu : toucheGrille a déjà
+    // ouvert le menu (ou reposé l'outil).
+    if (Date.now() - menuClavierA < 1000) return;
     // Un geste en cours (bouton gauche encore appuyé, ou doigt posé pour
     // l'appui long) est abandonné : sinon, au relâchement, il déplacerait
     // le bâtiment ou ouvrirait une construction derrière le menu.
+    // Un bâtiment soulevé est juste reposé (pas de menu en plus).
+    const soulevait = geste && geste.sansGlisser;
     annulerGeste();
-    if (etatJeu.terminee) return; // partie finie : la grille est figée
+    if (soulevait || etatJeu.terminee) return; // partie finie : la grille est figée
     if (outilChoisi !== null) {
       choisirOutil(null); // panneaux.js
       return;
@@ -174,7 +225,11 @@ function installerGestes() {
   document.addEventListener("pointercancel", function (evenement) {
     if (geste && evenement.pointerId === geste.pointeur) annulerGeste();
   });
-  window.addEventListener("blur", annulerGeste);
+  // (Un bâtiment soulevé par « Déplacer » n'a pas de bouton enfoncé : il
+  // reste soulevé.)
+  window.addEventListener("blur", function () {
+    if (geste && !geste.sansGlisser) annulerGeste();
+  });
 }
 
 // Abandonne le geste en cours sans rien faire.
@@ -182,6 +237,7 @@ function annulerGeste() {
   if (!geste) return;
   const g = geste;
   geste = null;
+  if (g.sansGlisser) cacherAideDeplacer();
   if (g.mode === "poser") {
     retirerImageGlissee();
     // Le bâtiment glissé était devenu l'outil : on remet celui d'avant
@@ -198,6 +254,11 @@ function annulerGeste() {
 // manqué) : on l'abandonne et on laisse le nouveau commencer.
 function gesteDejaEnCours(evenement) {
   if (!geste) return false;
+  // Un bâtiment soulevé par « Déplacer » : on le repose et on continue.
+  if (geste.sansGlisser) {
+    annulerGeste();
+    return false;
+  }
   if (evenement.pointerId !== geste.pointeur) return true;
   annulerGeste();
   return false;
@@ -228,6 +289,15 @@ function casesDuRectangle(coinA, coinB) {
 // La souris passe sur la grille (sans geste) : on retient la case pour
 // y montrer le bâtiment choisi en transparence.
 function survolGrille(evenement) {
+  // Un bâtiment soulevé par « Déplacer » suit la souris.
+  if (geste && geste.sansGlisser) {
+    const cible = caseSousPointeur(evenement);
+    if (cible && (cible.x !== geste.arrivee.x || cible.y !== geste.arrivee.y)) {
+      geste.arrivee = cible;
+      mettreAJourGrille();
+    }
+    return;
+  }
   if (geste || outilChoisi === null) return;
   const c = caseSousPointeur(evenement);
   const change = !c || !caseSurvolee || c.x !== caseSurvolee.x || c.y !== caseSurvolee.y;
@@ -253,6 +323,12 @@ function debutGeste(evenement) {
   const c = caseSousPointeur(evenement);
   if (!c) return;
   evenement.preventDefault();
+
+  // Un bâtiment soulevé par « Déplacer » : ce clic choisit son arrivée.
+  if (geste && geste.sansGlisser) {
+    poserBatimentSouleve(c);
+    return;
+  }
   if (gesteDejaEnCours(evenement)) return;
 
   if (outilChoisi !== null) {
@@ -354,6 +430,11 @@ function ouvrirMenuBatiment(x, y, ecranX, ecranY) {
       }, DONNEES.recettes[idRecette].nom, choisie);
     }
   }
+
+  // Déplacer sans glisser (au clavier, ou si glisser est malcommode).
+  ajouterChoixMenu(menu,
+    '<span aria-hidden="true">' + T.iconeDeplacer + "</span> " + echapper(T.menuDeplacer),
+    "", function () { soulever(x, y); });
 
   const montant = montantRemboursement(etatJeu, [{ x: x, y: y }]);
   ajouterChoixMenu(menu,
@@ -465,6 +546,166 @@ function verifierMenuBatiment() {
   if (!menuBatiment) return;
   if (etatJeu.terminee || lireCase(etatJeu, menuBatiment.x, menuBatiment.y) !== menuBatiment.caseGrille) {
     fermerMenuBatiment();
+  }
+}
+
+
+// ---------------------------------------------------------------------
+// Déplacer sans glisser, et le clavier
+// ---------------------------------------------------------------------
+
+// « Déplacer » (menu du bâtiment) : le bâtiment est soulevé. C'est un
+// geste comme le glisser, mais sans pointeur (pointeur: null) : la souris
+// ou le curseur du clavier choisissent l'arrivée, un clic ou Entrée l'y
+// posent, Échap ou un clic droit l'annulent.
+function soulever(x, y) {
+  geste = {
+    mode: "deplacer", sansGlisser: true, pointeur: null,
+    depart: { x: x, y: y }, arrivee: { x: x, y: y },
+    caseGrille: lireCase(etatJeu, x, y) // pour voir s'il est toujours là
+  };
+  caseSurvolee = null;
+  afficherAide(T.aideDeplacer); // interface.js
+  mettreAJourGrille();
+}
+
+// Pose le bâtiment soulevé sur la case c (échange si elle est occupée ;
+// sur sa propre case, c'est un simple clic : il est sélectionné).
+function poserBatimentSouleve(c) {
+  const g = geste;
+  geste = null;
+  cacherAideDeplacer();
+  mettreAJourGrille();
+  if (etatJeu.terminee) return;
+  terminerDeplacement(g.depart, c);
+}
+
+// À chaque dessin : le bâtiment soulevé a disparu (démoli) ou la partie
+// est finie : on le lâche.
+function verifierBatimentSouleve() {
+  if (!geste || !geste.sansGlisser) return;
+  if (etatJeu.terminee || lireCase(etatJeu, geste.depart.x, geste.depart.y) !== geste.caseGrille) {
+    geste = null;
+    cacherAideDeplacer();
+  }
+}
+
+// Le bâtiment soulevé est posé ou lâché : l'aide « Déplacer », si elle
+// est encore affichée, s'en va (un autre message, lui, reste).
+function cacherAideDeplacer() {
+  if (document.getElementById("message").textContent === T.aideDeplacer) cacherMessage(); // interface.js
+}
+
+// Ce que dit un lecteur d'écran sur une case : « Mine de fer (3, 2) »,
+// « Case vide (1, 1) ». (Les coordonnées comptent à partir de 1.)
+function nomCase(x, y, idBatiment) {
+  return remplir(T.nomCase, {
+    nom: idBatiment ? DONNEES.batiments[idBatiment].nom : T.caseVide,
+    x: String(x + 1), y: String(y + 1) // (texte : pas d'espace des milliers)
+  });
+}
+
+// Met le curseur sur la case (x, y) (et lui donne le focus si demandé).
+function placerCurseur(x, y, donnerFocus) {
+  const ancienne = document.getElementById("case-" + curseur.x + "-" + curseur.y);
+  const nouvelle = document.getElementById("case-" + x + "-" + y);
+  if (!nouvelle) return;
+  if (ancienne) ancienne.tabIndex = -1;
+  nouvelle.tabIndex = 0;
+  curseur = { x: x, y: y };
+  if (donnerFocus) nouvelle.focus();
+}
+
+// Une case reçoit le focus (Tab, flèches) : elle devient le curseur. Le
+// bâtiment choisi (ou soulevé) s'y montre en aperçu, comme sous la souris.
+function entreeFocusGrille(evenement) {
+  const div = evenement.target.closest(".case");
+  if (!div) return;
+  const x = Number(div.dataset.x), y = Number(div.dataset.y);
+  placerCurseur(x, y, false);
+  if (!div.matches(":focus-visible")) return; // (un clic de souris : rien de plus)
+
+  if (geste && geste.sansGlisser) {
+    geste.arrivee = { x: x, y: y };
+  } else if (!geste && outilChoisi !== null) {
+    caseSurvolee = { x: x, y: y };
+  }
+  mettreAJourGrille();
+
+  // La première fois, on rappelle les touches (sauf si une aide est en cours).
+  if (!aideClavierMontree && outilChoisi === null && !geste) {
+    aideClavierMontree = true;
+    afficherAide(T.aideClavierGrille); // interface.js
+  }
+}
+
+// Les touches, quand une case a le focus.
+function toucheGrille(evenement) {
+  const div = evenement.target.closest(".case");
+  if (!div || evenement.altKey || evenement.ctrlKey || evenement.metaKey) return;
+  const x = Number(div.dataset.x), y = Number(div.dataset.y);
+  const largeur = etatJeu.grille[0].length, hauteur = etatJeu.grille.length;
+  const touche = evenement.key;
+
+  // Flèches : le curseur avance d'une case (dans le sens des coordonnées :
+  // à l'écran, → descend vers la droite et ↓ vers la gauche). Début et
+  // Fin : première et dernière case de la rangée.
+  const pas = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[touche];
+  if (pas || touche === "Home" || touche === "End") {
+    evenement.preventDefault(); // la page ne défile pas
+    let nx = x, ny = y;
+    if (pas) {
+      nx = Math.max(0, Math.min(largeur - 1, x + pas[0]));
+      ny = Math.max(0, Math.min(hauteur - 1, y + pas[1]));
+    } else {
+      nx = touche === "Home" ? 0 : largeur - 1;
+    }
+    if (nx !== x || ny !== y) placerCurseur(nx, ny, true); // (focusin fait le reste)
+    return;
+  }
+
+  // Touche Menu, ou Maj+F10 : le menu du bâtiment, au coin de la case.
+  // (Avec un outil choisi, elle le repose, comme le clic droit.)
+  if (touche === "ContextMenu" || (touche === "F10" && evenement.shiftKey)) {
+    evenement.preventDefault();
+    menuClavierA = Date.now();
+    const soulevait = geste && geste.sansGlisser;
+    annulerGeste(); // (un bâtiment soulevé est juste reposé)
+    if (soulevait || etatJeu.terminee) return;
+    if (outilChoisi !== null) {
+      choisirOutil(null); // panneaux.js
+      return;
+    }
+    if (lireCase(etatJeu, x, y)) {
+      const cadre = div.getBoundingClientRect();
+      ouvrirMenuBatiment(x, y, cadre.left + cadre.width / 2, cadre.top + cadre.height / 2);
+    }
+    return;
+  }
+
+  if (evenement.shiftKey) return;
+  if (touche !== "Enter" && touche !== " " && touche !== "Delete" && touche !== "Backspace") return;
+  evenement.preventDefault();
+  if (evenement.repeat || etatJeu.terminee) return; // (touche gardée enfoncée : une seule fois)
+
+  // Suppr (ou Retour arrière) : démolir le bâtiment de la case.
+  if (touche === "Delete" || touche === "Backspace") {
+    annulerGeste();
+    if (lireCase(etatJeu, x, y)) proposerDemolition([{ x: x, y: y }]);
+    return;
+  }
+
+  // Entrée ou Espace : comme un clic sur la case.
+  if (geste && geste.sansGlisser) {
+    poserBatimentSouleve({ x: x, y: y });
+  } else if (outilChoisi === "demolir") {
+    proposerDemolition([{ x: x, y: y }]);
+  } else if (outilChoisi !== null) {
+    proposerConstruction([{ x: x, y: y }], outilChoisi);
+  } else if (lireCase(etatJeu, x, y)) {
+    terminerDeplacement({ x: x, y: y }, { x: x, y: y }); // sélectionne le bâtiment
+  } else {
+    afficherAide(T.aideClavierGrille); // case vide sans outil
   }
 }
 
@@ -734,6 +975,7 @@ function mettreAJourGrille() {
   }
   mettreAJourAgrandissement();
   verifierMenuBatiment();
+  verifierBatimentSouleve();
 
   // Les cases couvertes par la zone en cours, s'il y en a une.
   let zone = [];
@@ -795,13 +1037,7 @@ function dessinerCase(x, y, zone, budget) {
     // Hauteur du bâtiment de la case : l'étiquette de vitesse se pose au-dessus.
     emplacement.style.setProperty("--hcase", idBatiment ? hauteurImage(idBatiment) : 0);
     // Nom lu par les lecteurs d'écran (la case ne montre qu'une image).
-    if (idBatiment) {
-      div.setAttribute("role", "img");
-      div.setAttribute("aria-label", DONNEES.batiments[idBatiment].nom);
-    } else {
-      div.removeAttribute("role");
-      div.removeAttribute("aria-label");
-    }
+    div.setAttribute("aria-label", nomCase(x, y, idBatiment));
     if (idBatiment) {
       const volume = creerVolume(idBatiment);
       emplacement.appendChild(volume);

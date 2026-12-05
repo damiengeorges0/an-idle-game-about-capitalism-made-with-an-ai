@@ -528,6 +528,7 @@ const DONNEES_EN = {
     recette: "Recipe",
     choisirRecette: "Choose a recipe",
     menuDemolir: "Demolish (+{montant})",
+    menuDeplacer: "Move",
     progression: "Progress",
     enAttente: "Waiting for materials",
     fabricationDe: "How to make: {nom}",
@@ -560,6 +561,9 @@ const DONNEES_EN = {
     grilleAgrandie: "The grid is now {n} × {n} tiles.",
 
     aideDepart: "Drag a building from the list onto an empty tile. Drag a placed building to move it.",
+    aideDeplacer: "Move: click the destination tile (keyboard: arrows, then Enter). Esc to cancel.",
+    aideClavierGrille: "Keyboard: arrows move the cursor, Enter builds or selects, Delete demolishes, the Menu key (or Shift+F10) opens the building menu.",
+    caseVide: "Empty tile",
     modeConstruction: "Build: {nom}. Click a tile, or hold and drag to cover an area.",
     modeDemolition: "Demolish: click a building, or hold and drag to cover an area.",
     confirmerConstruction: "Build {n} × {nom} for {monnaie}{cout}?",
