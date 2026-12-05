@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Le logo du jeu : Benji, le billet de 100 $ conseiller (même dessin
+       que dans index.html, simplifié et cadré en carré pour rester lisible
+       en tout petit, dans l'onglet du navigateur). Couleurs de style.css. -->
+  <g transform="rotate(-8 32 32)">
+    <!-- le billet, un peu ondulé, et son cadre -->
+    <path d="M7 6C21 2 43 10 57 5L57 58C43 63 21 55 7 59Z" fill="#cfe5c3" stroke="#3f6e3a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M12 11C23 8 41 14 52 10.5L52 53.5C41 57 23 51 12 54Z" fill="none" stroke="#86b07a" stroke-width="1.6"/>
+    <!-- le médaillon, qui sert de visage -->
+    <ellipse cx="32" cy="32" rx="16" ry="18" fill="#b9d8aa" stroke="#86b07a" stroke-width="1.6"/>
+    <!-- les yeux, qui regardent de côté -->
+    <ellipse cx="25.5" cy="29" rx="6" ry="7" fill="#fff" stroke="#2b3b2a" stroke-width="1.4"/>
+    <ellipse cx="38.5" cy="29" rx="6" ry="7" fill="#fff" stroke="#2b3b2a" stroke-width="1.4"/>
+    <circle cx="27.5" cy="30.5" r="3" fill="#1f2a2e"/>
+    <circle cx="40.5" cy="30.5" r="3" fill="#1f2a2e"/>
+    <!-- les sourcils et le sourire, satisfaits -->
+    <path d="M19 19q6-5 12-1M33 18q6-4 12 1M25 41q7 6 14 0" fill="none" stroke="#2b3b2a" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+</svg>
