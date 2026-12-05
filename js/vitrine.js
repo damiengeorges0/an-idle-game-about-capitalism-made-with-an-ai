@@ -4,7 +4,7 @@
 // - le logo de l'entreprise, dans la barre du haut : il devient vert
 //   avec un achat « logoVert », et la fumée des cheminées aussi
 //   (classe « logo-vert » sur la page, voir style.css) ;
-// - la vitrine, en haut à gauche de la maquette : le rapport RSE
+// - la vitrine, en bas à gauche de la maquette : le rapport RSE
 //   (achat « ouvreRapport »), qu'on peut ouvrir et feuilleter, et le
 //   compte à rebours (achat « compteARebours »).
 // Tous les textes et les pages du rapport sont dans data.js.

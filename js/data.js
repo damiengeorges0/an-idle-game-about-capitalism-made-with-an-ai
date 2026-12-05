@@ -282,16 +282,19 @@ const DONNEES = {
   // Ce qu'on VOIT à l'écran une fois l'achat fait (facultatif) :
   // logoVert : le logo de l'entreprise (barre du haut) et la fumée des
   //   cheminées deviennent verts. La pollution, elle, ne change pas.
-  // ouvreRapport : ajoute à côté de la maquette un rapport qu'on peut
+  // ouvreRapport : ajoute sous la maquette (en bas à gauche) un rapport qu'on peut
   //   ouvrir et lire (pages dans « rapportRSE » plus bas).
-  // compteARebours : ajoute à côté de la maquette un badge qui compte
+  // compteARebours : ajoute sous la maquette (en bas à gauche) un badge qui compte
   //   les jours jusqu'à cette date (année-mois-jour).
+  // repeintArbres : les arbres secs et morts autour de la maquette sont
+  //   repeints en vert fluo (voir « monde » plus bas).
+  // arbresPlastique : les souches sont remplacées par des arbres en plastique.
   // L'ORDRE de cette liste est l'ordre d'affichage.
   greenwashing: {
     logo_vert:       { nom: "Logo vert", icone: "🌿",                   palier: 1, prix: 1000,
                        description: "Le même logo, mais en vert.",
                        reductionAffichee: 0.3, jaugeVerte: true, bonusDemande: 0.05,
-                       logoVert: true },
+                       logoVert: true, repeintArbres: true },
     rapport_rse:     { nom: "Rapport RSE de 200 pages", icone: "📘",    palier: 2, prix: 10000,
                        description: "Personne ne le lira. C'est le but.",
                        reductionAffichee: 0.4, bonusDemande: 0.05,
@@ -299,7 +302,33 @@ const DONNEES = {
     neutralite_2090: { nom: "« Neutralité carbone 2090 »", icone: "🌍", palier: 3, prix: 60000,
                        description: "Un engagement ferme, pour dans très longtemps.",
                        masqueJauge: true, bonusDemande: 0.1,
-                       compteARebours: "2090-01-01" }
+                       compteARebours: "2090-01-01", arbresPlastique: true }
+  },
+
+  // --- Le monde autour de la maquette -----------------------------------
+  // Une rangée d'arbres, une rivière et des oiseaux, qui s'abîment avec la
+  // VRAIE pollution (le greenwashing ne trompe ni le ciel ni la rivière :
+  // il repeint seulement les arbres). Voir monde.js.
+  monde: {
+    // Seuils de pollution (en % de la jauge) qui font passer le monde d'un
+    // état au suivant : sous 15 % → état 0, de 15 à 35 % → état 1, etc.
+    seuils: [15, 35, 60, 85],
+    // L'image de l'arbre à chaque état (img/nature/arbre-<nom>.png).
+    arbres: ["sain", "jauni", "sec", "mort", "souche"],
+    // Chaque arbre a ses seuils décalés d'au plus ce nombre de points (en
+    // plus ou en moins) : ils ne changent pas tous en même temps.
+    ecartArbres: 6,
+    // Avec un achat « repeintArbres », ces états-là sont repeints.
+    arbresRepeints: ["sec", "mort"],
+    arbrePeint: "peint",
+    // Avec un achat « arbresPlastique », les souches deviennent :
+    arbrePlastique: "plastique",
+    // Nombre d'oiseaux dans le ciel, à chaque état.
+    oiseaux: [5, 3, 1, 0, 0],
+    // Nombre de poissons morts qui flottent sur la rivière, à chaque état.
+    poissons: [0, 0, 0, 1, 3],
+    // À partir de cet état, il pleut (de la pluie acide).
+    etatPluie: 4
   },
 
   // --- Le rapport RSE ---------------------------------------------------
@@ -369,7 +398,7 @@ const DONNEES = {
     // Un texte par achat de Communication (même id que dans « greenwashing »).
     greenwashing: {
       logo_vert:       "Superbe, ce logo vert ! Rien n'a changé, mais tout le monde se sent mieux. C'est ça, la magie du marketing.",
-      rapport_rse:     "200 pages ! Personne ne les lira, mais tout le monde dira qu'il les a lues. Tu peux le feuilleter, il est à côté de la maquette.",
+      rapport_rse:     "200 pages ! Personne ne les lira, mais tout le monde dira qu'il les a lues. Tu peux le feuilleter, il est en bas à gauche de la maquette.",
       neutralite_2090: "2090 ! D'ici là, on aura tous des voitures volantes. Le problème se réglera tout seul, c'est le marché qui le dit."
     },
     // Quand la VRAIE pollution franchit un seuil (en % de la jauge).

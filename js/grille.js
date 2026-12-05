@@ -117,7 +117,9 @@ function ajusterTailleCases() {
   const scene = document.getElementById("scene");
   const largeur = etatJeu.grille[0].length;
   const place = Math.min(scene.clientWidth || 700, 900);
-  const taille = Math.max(30, Math.min(86, Math.floor(place * 0.94 / (largeur * 1.414))));
+  // (largeur + 1,6) : on garde de la place pour l'herbe, les arbres et la
+  // rivière autour du plateau (monde.js).
+  const taille = Math.max(30, Math.min(86, Math.floor(place * 0.94 / ((largeur + 1.6) * 1.414))));
   scene.style.setProperty("--taille-case", taille + "px");
   scene.style.setProperty("--cases", largeur);
   scene.classList.toggle("petites-cases", taille < 48);

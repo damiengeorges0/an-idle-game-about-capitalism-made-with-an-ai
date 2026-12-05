@@ -4,17 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>An idle game about capitalism made with an AI</title>
-  <!-- « ?v=14 » : numéro de version. À augmenter à chaque mise à jour du jeu,
+  <!-- « ?v=15 » : numéro de version. À augmenter à chaque mise à jour du jeu,
        pour que les navigateurs reprennent les nouveaux fichiers au lieu de
        garder les anciens en mémoire (sinon un vieux style.css avec un
        nouveau JavaScript peut casser l'affichage). -->
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 
   <!-- Le ciel, derrière tout : il jaunit avec la VRAIE pollution
        (le greenwashing maquille la jauge, pas le ciel). -->
-  <div id="ciel"><div id="smog"></div></div>
+  <div id="ciel">
+    <div id="smog"></div>
+    <!-- Le monde qui s'abîme (monde.js) : oiseaux, puis pluie acide. -->
+    <div id="oiseaux" aria-hidden="true"></div>
+    <div id="pluie" aria-hidden="true" hidden></div>
+  </div>
 
   <!-- Barre du haut : argent, progression vers le prochain palier, pollution -->
   <header id="hud">
@@ -67,7 +72,14 @@
     <!-- Centre : la maquette en 3D, puis le menu Vente -->
     <section id="centre">
       <div id="scene">
+        <!-- Autour du plateau : l'herbe et la rivière, à plat (monde.js). -->
+        <div id="terrain" aria-hidden="true">
+          <div id="berge"></div>
+          <div id="riviere"></div>
+        </div>
         <div id="grille"></div>
+        <!-- Les arbres, dessinés à plat comme les bâtiments, mais derrière. -->
+        <div id="nature" aria-hidden="true"></div>
         <!-- Les bâtiments, dessinés à plat par-dessus la grille (voir grille.js). -->
         <div id="batiments" aria-hidden="true"></div>
         <!-- La vitrine : ce que la Communication achetée montre (vitrine.js). -->
@@ -188,16 +200,17 @@
   </dialog>
 
   <!-- Les scripts, dans cet ordre : chacun utilise ceux d'avant. -->
-  <script src="js/data.js?v=14"></script>
-  <script src="js/etat.js?v=14"></script>
-  <script src="js/moteur.js?v=14"></script>
-  <script src="js/sauvegarde.js?v=14"></script>
-  <script src="js/interface.js?v=14"></script>
-  <script src="js/effets.js?v=14"></script>
-  <script src="js/grille.js?v=14"></script>
-  <script src="js/panneaux.js?v=14"></script>
-  <script src="js/vitrine.js?v=14"></script>
-  <script src="js/conseiller.js?v=14"></script>
-  <script src="js/main.js?v=14"></script>
+  <script src="js/data.js?v=15"></script>
+  <script src="js/etat.js?v=15"></script>
+  <script src="js/moteur.js?v=15"></script>
+  <script src="js/sauvegarde.js?v=15"></script>
+  <script src="js/interface.js?v=15"></script>
+  <script src="js/effets.js?v=15"></script>
+  <script src="js/grille.js?v=15"></script>
+  <script src="js/panneaux.js?v=15"></script>
+  <script src="js/vitrine.js?v=15"></script>
+  <script src="js/conseiller.js?v=15"></script>
+  <script src="js/monde.js?v=15"></script>
+  <script src="js/main.js?v=15"></script>
 </body>
 </html>

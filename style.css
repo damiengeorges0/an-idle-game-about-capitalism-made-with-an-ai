@@ -513,7 +513,7 @@ button:disabled { cursor: default; }
    Les cases de devant (x + y grand) passent au-dessus (z-index, grille.js).
    Tout est en 2D ici : pas de 3D CSS pour les bâtiments, qui clignotaient
    sur certains navigateurs. */
-#batiments {
+#batiments, #nature {
   position: absolute;
   left: 50%;
   top: calc(50% + var(--taille-case) * 0.35);
@@ -533,6 +533,158 @@ button:disabled { cursor: default; }
   width: 0;
   height: 0;
 }
+
+/* --- Le monde autour de la maquette (monde.js) ---
+   L'état du monde (0 = intact … 4 = fini) est dans <body data-monde>.
+   Il suit la VRAIE pollution. Les couleurs changent en douceur. */
+:root {
+  --herbe: #8cc46b;
+  --eau: #5fa8d3;
+}
+[data-monde="1"] { --herbe: #b3c26a; --eau: #6aa79a; }
+[data-monde="2"] { --herbe: #b59a5c; --eau: #8a8a55; }
+[data-monde="3"] { --herbe: #8f7c62; --eau: #6b5a3a; }
+[data-monde="4"] { --herbe: #6f6458; --eau: #3b3328; }
+
+/* Le terrain est un plateau invisible de la taille de la grille, incliné
+   pareil : l'herbe et la rivière sont posées à plat le long de ses bords. */
+#terrain {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--taille-case) * 0.35);
+  width: calc(var(--cases) * var(--taille-case));
+  height: calc(var(--cases) * var(--taille-case));
+  transform: translate(-50%, -50%) var(--iso);
+  pointer-events: none;
+}
+/* L'herbe : le long du bord gauche (là où sont les arbres). */
+#berge {
+  position: absolute;
+  left: calc(var(--taille-case) * -1.25);
+  top: calc(var(--taille-case) * -0.25);
+  width: calc(var(--taille-case) * 1.15);
+  height: calc(100% + var(--taille-case) * 0.45);
+  border-radius: 40% 18% 18% 40% / 12%;
+  background: var(--herbe);
+  box-shadow: 10px 10px 24px rgba(40, 30, 20, 0.15);
+  transition: background-color 3s ease;
+}
+/* La rivière : le long du bord droit, elle passe derrière la forêt. */
+#riviere {
+  position: absolute;
+  left: calc(var(--taille-case) * -1.7);
+  top: calc(var(--taille-case) * -1.25);
+  width: calc(100% + var(--taille-case) * 2.4);
+  height: calc(var(--taille-case) * 0.85);
+  overflow: hidden;
+  border-radius: 45% 30% 40% 35% / 50%;
+  background-color: var(--eau);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.18);
+  transition: background-color 3s ease;
+}
+/* Les reflets du courant, qui glissent ; une irisation d'huile quand
+   la rivière est bien polluée. */
+#riviere::before, #riviere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+#riviere::before {
+  background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(255, 255, 255, 0.35) 22px 30px, transparent 30px 56px);
+  background-size: 56px 100%;
+  mask: repeating-linear-gradient(0deg, #000 0 3px, transparent 3px 11px);
+  animation: courant 3s linear infinite;
+}
+#riviere::after {
+  opacity: 0;
+  background: linear-gradient(100deg, transparent 10%, rgba(255, 0, 170, 0.35) 25%, rgba(0, 220, 255, 0.35) 35%, rgba(255, 230, 0, 0.3) 45%, transparent 60%);
+  background-size: 200% 100%;
+  animation: irisation 7s ease-in-out infinite alternate;
+  transition: opacity 3s;
+}
+[data-monde="3"] #riviere::after, [data-monde="4"] #riviere::after { opacity: 0.55; }
+[data-monde="3"] #riviere::before, [data-monde="4"] #riviere::before { opacity: 0.35; }
+@keyframes courant { to { background-position: 56px 0; } }
+@keyframes irisation { to { background-position: 100% 0; } }
+/* Les poissons morts : à plat sur l'eau, le ventre en l'air, ils dérivent. */
+.poisson {
+  position: absolute;
+  top: 18%;
+  font-size: calc(var(--taille-case) * 0.38);
+  line-height: 1;
+  scale: 1 -1;
+  filter: grayscale(0.7) brightness(1.1);
+  animation: deriver 6s ease-in-out infinite alternate;
+}
+.poisson[hidden] { display: none; }
+@keyframes deriver {
+  from { translate: 0 0; rotate: -8deg; }
+  to   { translate: 14px 4px; rotate: 10deg; }
+}
+
+/* Un arbre : son image se pose comme celle d'un bâtiment (même taille,
+   même point d'accroche), un peu plus petit ou plus grand selon l'arbre.
+   Classe « arbre-monde », pas « arbre » : « arbre » est déjà prise par
+   l'arbre de fabrication du panneau de détails (panneaux.js). */
+.arbre-monde {
+  position: absolute;
+  left: calc(var(--taille-case) * -0.9);
+  top: calc(var(--taille-case) * -1.6135);
+  width: calc(var(--taille-case) * 1.8);
+  height: calc(var(--taille-case) * 1.8);
+  background: no-repeat center / 100% 100%;
+  transform-origin: 50% 70%; /* le pied de l'arbre (le centre de la case) */
+  scale: var(--taille-arbre, 1);
+  /* Le vent : les arbres vivants se balancent doucement. */
+  animation: vent 5s ease-in-out infinite;
+}
+@keyframes vent {
+  0%, 100% { rotate: -1.5deg; }
+  50%      { rotate: 1.5deg; }
+}
+[data-monde="3"] .arbre-monde, [data-monde="4"] .arbre-monde { animation: none; }
+/* Quand un arbre change d'état : il se tasse puis se redresse (la classe
+   est retirée à la fin, monde.js, pour qu'il se remette au vent). */
+.arbre-monde.change { animation: changer-arbre 0.5s cubic-bezier(0.34, 1.5, 0.64, 1); }
+@keyframes changer-arbre {
+  0%   { scale: var(--taille-arbre, 1); }
+  30%  { scale: calc(var(--taille-arbre, 1) * 1.08) calc(var(--taille-arbre, 1) * 0.85); }
+  100% { scale: var(--taille-arbre, 1); }
+}
+
+/* Les oiseaux : ils traversent le ciel en battant des ailes. */
+#oiseaux, #pluie { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.oiseau {
+  position: absolute;
+  left: 0;
+  width: 26px;
+  animation: voler 26s linear infinite;
+}
+.oiseau[hidden], #pluie[hidden] { display: none; }
+/* Sans animation, ils ne volent pas : on les étale dans le ciel au lieu
+   de les laisser tous collés au bord gauche (--i : leur numéro, monde.js). */
+.sans-animation .oiseau { translate: calc(8vw + var(--i) * 18vw) 0; }
+.oiseau svg { display: block; width: 100%; overflow: visible; animation: battre 0.45s ease-in-out infinite alternate; }
+.oiseau path { fill: none; stroke: #33424a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes voler {
+  0%   { translate: -40px 0; }
+  25%  { translate: 25vw 18px; }
+  50%  { translate: 50vw -6px; }
+  75%  { translate: 75vw 14px; }
+  100% { translate: calc(100vw + 40px) 0; }
+}
+@keyframes battre {
+  from { scale: 1 1; }
+  to   { scale: 0.9 -0.6; }
+}
+/* La pluie acide : des traits jaune-vert qui tombent, derrière le jeu. */
+#pluie {
+  background: repeating-linear-gradient(100deg, transparent 0 14px, rgba(190, 205, 70, 0.45) 14px 15px, transparent 15px 31px);
+  background-size: 31px 120px;
+  mask: repeating-linear-gradient(0deg, #000 0 26px, transparent 26px 60px);
+  animation: pleuvoir 0.5s linear infinite;
+}
+@keyframes pleuvoir { to { background-position: -11px 120px; mask-position: 0 60px; } }
 
 /* Un bâtiment : son image est accrochée au coin avant de la case. */
 .bat {
@@ -1404,11 +1556,12 @@ dialog button:hover { background: #f1f3f2; }
 dialog button.principal { background: var(--encre); border-color: var(--encre); color: #fff; }
 dialog button.principal:hover { background: #33444a; }
 
-/* La vitrine, en haut à gauche de la maquette : ce que la Communication
-   achetée montre (le rapport RSE à lire, le compte à rebours). */
+/* La vitrine, en bas à gauche de la maquette (le coin vide sous le
+   plateau ; en haut, il y a les arbres) : ce que la Communication achetée
+   montre (le rapport RSE à lire, le compte à rebours). */
 #vitrine {
   position: absolute;
-  top: 6px;
+  bottom: 6px;
   left: 6px;
   z-index: 2; /* devant le calque des bâtiments */
   display: flex;
@@ -1417,6 +1570,14 @@ dialog button.principal:hover { background: #33444a; }
   gap: 8px;
 }
 #vitrine[hidden], .objet-vitrine[hidden] { display: none; }
+/* Scène trop étroite (une colonne sur petit écran, ou trois colonnes
+   serrées) : le coin du bas ne suffit plus, la vitrine chevaucherait le
+   plateau. Elle passe alors en ligne SOUS la maquette, et la scène lui
+   garde la place (au-dessus du bouton Agrandir). */
+@media (max-width: 680px), (min-width: 1151px) and (max-width: 1230px) {
+  #scene:has(#vitrine:not([hidden])) { margin-bottom: 56px; }
+  #vitrine { top: calc(100% + 8px); bottom: auto; flex-direction: row; flex-wrap: wrap; }
+}
 .objet-vitrine {
   display: flex;
   align-items: center;
