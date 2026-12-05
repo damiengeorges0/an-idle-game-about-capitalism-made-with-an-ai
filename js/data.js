@@ -444,6 +444,77 @@ const DONNEES = {
     ]
   },
 
+  // --- Le bandeau d'actualités -------------------------------------------
+  // Une chaîne d'info en continu, en bas de l'écran (voir actualites.js).
+  // À chaque tour du bandeau : d'abord les titres sur ce que le joueur
+  // vient de faire (événements), puis un titre sur sa partie, puis des
+  // brèves du monde, qui empirent avec la VRAIE pollution.
+  // Les mots entre accolades sont remplacés au moment de l'affichage.
+  actualites: {
+    vitesse: 70,       // vitesse du défilement, en pixels par seconde
+    titresParTour: 4,  // nombre de titres par tour (au moins)
+    secondesParTitre: 7, // sans animation : chaque titre reste affiché ce temps-là
+
+    // Brèves du monde, une liste par état du monde (0 à 4, voir « monde »).
+    breves: [
+      [ "Météo : grand soleil et air pur. Profitez-en, ça ne durera pas.",
+        "Un rapport de l'ONU alerte sur le climat. Le rapport a été classé.",
+        "Sondage : 72 % des gens veulent consommer moins. 100 % veulent un nouveau téléphone.",
+        "Une start-up lève 40 millions pour livrer des glaçons en 10 minutes.",
+        "Sport : le match de ce soir est sponsorisé par une compagnie pétrolière." ],
+      [ "Été record : 3 °C au-dessus des normales. Les ventes de ventilateurs s'envolent.",
+        "Les abeilles se font rares. Des drones pollinisateurs bientôt en vente.",
+        "Sécheresse : arrosage interdit, sauf pour les golfs.",
+        "Un député propose de taxer la pollution. Il a été réélu ailleurs.",
+        "Les marchés saluent une croissance « verte » (le graphique est vert)." ],
+      [ "Canicule en avril : on parle désormais d'« été long ».",
+        "La rivière change de couleur. Une marque de soda dépose la teinte.",
+        "Les ours polaires déménagent : l'immobilier arctique s'envole.",
+        "Pénurie d'eau : la bouteille atteint le prix d'un téléphone.",
+        "Les assureurs excluent désormais « la météo » de leurs contrats." ],
+      [ "Masques anti-pollution : la collection automne-hiver est arrivée.",
+        "Évacuation des côtes : excellente nouvelle pour l'immobilier à l'intérieur des terres.",
+        "Les derniers moineaux sont recherchés. Une récompense est offerte.",
+        "Le gouvernement crée une commission chargée de réfléchir à une commission.",
+        "Les milliardaires achètent des bunkers. Enfin un marché durable." ],
+      [ "Pluies acides : pensez à rentrer votre voiture. Et vos poumons.",
+        "Dernière heure : l'air respirable passe en abonnement premium.",
+        "Les scientifiques n'ont plus rien à dire. Ils l'avaient dit.",
+        "La Bourse bat son record historique. Personne pour le fêter dehors.",
+        "Météo : brun, puis brun foncé. Une fusée de milliardaire décolle vers Mars (places limitées)." ]
+    ],
+
+    // Un titre sur la partie du joueur, à chaque tour (vrais chiffres :
+    // {entreprise} {fortune} {vendus} {batiments} {monnaie}).
+    partie: [
+      "{entreprise} vaut désormais {fortune} {monnaie}. Les analystes parlent d'un « modèle ».",
+      "{vendus} produits vendus par {entreprise} : la croissance est solide, selon la croissance.",
+      "{batiments} usines {entreprise} en activité : l'emploi local progresse, les robots aussi.",
+      "Interview : le PDG de {entreprise} explique qu'il s'est fait tout seul (avec un peu d'aide de papa)."
+    ],
+
+    // Titres quand le joueur fait quelque chose (montrés au tour suivant).
+    premierBatiment: "Une nouvelle usine ouvre ses portes : « un projet d'avenir », assure le maire, actionnaire.",
+    demolition: "Restructuration chez {entreprise} : le site est rasé, les salariés sont « libérés ».",
+    agrandir: "{entreprise} s'agrandit ({n} × {n}). Le terrain était un parc ; il le reste dans nos cœurs.",
+    palier: "{entreprise} change de dimension ({nom}). Ses concurrents dénoncent de la « concurrence déloyale », c'est-à-dire de la concurrence.",
+    prixHausse: "Hausse du prix de « {produit} » : les clients saluent une montée en gamme.",
+    prixBaisse: "« {produit} » en promotion : on va enfin pouvoir en racheter un deuxième.",
+    nouvelleVersion: "{produit} : la nouvelle version est sortie. L'ancienne cesse mystérieusement de fonctionner.",
+    // Un titre par achat de Communication (même id que dans « greenwashing »).
+    greenwashing: {
+      logo_vert:       "{entreprise} passe au vert. Les experts saluent un changement de logo historique.",
+      rapport_rse:     "Le rapport RSE de {entreprise} (200 pages) salué par tous ceux qui ne l'ont pas lu.",
+      neutralite_2090: "{entreprise} promet la neutralité carbone pour 2090. Les arbres sont priés de patienter."
+    },
+    // Quand la fortune du joueur franchit un seuil.
+    fortune: [
+      { seuil: 10000,  texte: "{entreprise} dépasse les 10 000 {monnaie} : une réussite, de l'aveu même de {entreprise}." },
+      { seuil: 100000, texte: "Le PDG de {entreprise} invité à donner une conférence sur le mérite." },
+      { seuil: 250000, texte: "{entreprise} entre en Bourse. Le cours monte, l'air descend." }
+    ]
+  },
+
   // --- Annonces --------------------------------------------------------
   // Messages affichés une seule fois, quand la pollution mondiale (en
   // points de jauge) ou la fortune atteint un seuil. Ranger par seuil
@@ -547,6 +618,13 @@ const DONNEES = {
     compteARebours: "J−{n}",
     aideCompteARebours: "Neutralité carbone le {date}. Engagement ferme. Encore {n} jours à tenir.",
     compteAReboursFini: "Neutralité carbone : on y est presque.",
+    // Le bandeau d'actualités (ses titres sont plus haut, dans « actualites »).
+    chaine: "TDN",
+    enDirect: "En direct",
+    enPause: "En pause",
+    aidePauseActualites: "Clique pour arrêter le bandeau (ou le relancer).",
+    aideChaine: "Trickle Down News, la chaîne d'info indépendante. Détenue à 100 % par Trickle Down Industries.",
+    actualites: "Actualités",
     // Benji, le conseiller (ses répliques sont plus haut, dans « conseiller »).
     aideConseiller: "Ton conseiller financier. Clique sur lui pour un conseil.",
     aideConseillerEndormi: "Benji dort. Clique sur lui pour le réveiller.",

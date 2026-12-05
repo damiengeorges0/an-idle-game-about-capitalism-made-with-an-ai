@@ -471,6 +471,7 @@ function initialiserInterface(etat, palierDejaAnnonce) {
   construireVitrine();  // vitrine.js
   construireConseiller(); // conseiller.js
   construireMonde();      // monde.js
+  construireActualites(); // actualites.js
   construireVente();    // panneaux.js
   afficherDetails();    // panneaux.js
   afficherAide(T.aideDepart);
@@ -665,6 +666,7 @@ function mettreAJourAffichage() {
   mettreAJourVitrine();      // vitrine.js
   mettreAJourConseiller();   // conseiller.js
   mettreAJourMonde();        // monde.js
+  mettreAJourActualites();   // actualites.js
   mettreAJourVente();        // panneaux.js
   mettreAJourProgression();  // panneaux.js
 }

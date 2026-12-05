@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>An idle game about capitalism made with an AI</title>
-  <!-- « ?v=15 » : numéro de version. À augmenter à chaque mise à jour du jeu,
+  <!-- « ?v=16 » : numéro de version. À augmenter à chaque mise à jour du jeu,
        pour que les navigateurs reprennent les nouveaux fichiers au lieu de
        garder les anciens en mémoire (sinon un vieux style.css avec un
        nouveau JavaScript peut casser l'affichage). -->
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 
@@ -101,6 +101,14 @@
       <div id="info"></div>
     </aside>
   </main>
+
+  <!-- Le bandeau d'actualités, tout en bas (actualites.js). « marquee » :
+       les lecteurs d'écran ne lisent pas chaque changement tout seuls. -->
+  <div id="actualites" role="marquee">
+    <!-- L'étiquette de la chaîne est aussi le bouton pause du bandeau. -->
+    <button id="etiquette-chaine" aria-pressed="false"><strong id="chaine"></strong><span id="en-direct"></span></button>
+    <div id="fenetre-actualites"><div id="piste-actualites"></div></div>
+  </div>
 
   <!-- Message (erreurs, confirmations, communiqués) : un bandeau en bas -->
   <p id="message" role="status" aria-live="polite"></p>
@@ -200,17 +208,18 @@
   </dialog>
 
   <!-- Les scripts, dans cet ordre : chacun utilise ceux d'avant. -->
-  <script src="js/data.js?v=15"></script>
-  <script src="js/etat.js?v=15"></script>
-  <script src="js/moteur.js?v=15"></script>
-  <script src="js/sauvegarde.js?v=15"></script>
-  <script src="js/interface.js?v=15"></script>
-  <script src="js/effets.js?v=15"></script>
-  <script src="js/grille.js?v=15"></script>
-  <script src="js/panneaux.js?v=15"></script>
-  <script src="js/vitrine.js?v=15"></script>
-  <script src="js/conseiller.js?v=15"></script>
-  <script src="js/monde.js?v=15"></script>
-  <script src="js/main.js?v=15"></script>
+  <script src="js/data.js?v=16"></script>
+  <script src="js/etat.js?v=16"></script>
+  <script src="js/moteur.js?v=16"></script>
+  <script src="js/sauvegarde.js?v=16"></script>
+  <script src="js/interface.js?v=16"></script>
+  <script src="js/effets.js?v=16"></script>
+  <script src="js/grille.js?v=16"></script>
+  <script src="js/panneaux.js?v=16"></script>
+  <script src="js/vitrine.js?v=16"></script>
+  <script src="js/conseiller.js?v=16"></script>
+  <script src="js/monde.js?v=16"></script>
+  <script src="js/actualites.js?v=16"></script>
+  <script src="js/main.js?v=16"></script>
 </body>
 </html>

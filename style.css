@@ -30,6 +30,7 @@
   --alarme: #c2412d;      /* erreurs, pollution, marges négatives */
   --verre: rgba(255, 255, 255, 0.74); /* fond des panneaux */
   --focus: #1d6fd8;
+  --hauteur-actualites: 32px;
 
   --chiffres: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
   --texte: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
@@ -41,6 +42,8 @@
 /* --- 2. Page et barre du haut --- */
 body {
   margin: 0;
+  /* La place du bandeau d'actualités, fixé tout en bas. */
+  padding-bottom: var(--hauteur-actualites);
   font-family: var(--texte);
   font-size: 14px;
   color: var(--encre);
@@ -293,7 +296,7 @@ button:disabled { cursor: default; }
 #dock {
   position: sticky;
   top: 70px;
-  max-height: calc(100vh - 86px);
+  max-height: calc(100vh - 86px - var(--hauteur-actualites)); /* sans passer sous le bandeau d'actualités */
   overflow-y: auto;
   padding: 10px;
   border-radius: 16px;
@@ -1096,7 +1099,7 @@ button:disabled { cursor: default; }
 #details {
   position: sticky;
   top: 70px;
-  max-height: calc(100vh - 86px);
+  max-height: calc(100vh - 86px - var(--hauteur-actualites)); /* sans passer sous le bandeau d'actualités */
   overflow-y: auto;
   padding: 14px 16px;
   border-radius: 16px;
@@ -1209,7 +1212,7 @@ button:disabled { cursor: default; }
 #message {
   position: fixed;
   left: 50%;
-  bottom: 18px;
+  bottom: calc(var(--hauteur-actualites) + 14px);
   z-index: 30;
   max-width: min(640px, calc(100vw - 32px));
   margin: 0;
@@ -1241,7 +1244,7 @@ button:disabled { cursor: default; }
 #conseiller {
   position: fixed;
   right: 14px;
-  bottom: 10px;
+  bottom: calc(var(--hauteur-actualites) + 4px);
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -1462,6 +1465,86 @@ button:disabled { cursor: default; }
 .actions-bulle button:hover { background: #f1f3f2; color: var(--encre); }
 #bulle-taire[hidden] { display: none; }
 #bulle-fermer { margin-left: auto; font-size: 18px; line-height: 1; text-decoration: none; }
+
+/* Le bandeau d'actualités : une chaîne d'info en continu, tout en bas.
+   L'étiquette de la chaîne à gauche, les titres qui défilent à droite
+   (actualites.js règle la durée pour une vitesse constante). */
+#actualites {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  display: flex;
+  align-items: stretch;
+  height: var(--hauteur-actualites);
+  background: var(--encre);
+  color: #fff;
+  box-shadow: 0 -4px 16px rgba(31, 42, 46, 0.2);
+}
+#etiquette-chaine {
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 10px;
+  background: #b3261e;
+  font-family: var(--chiffres);
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); /* bord en biais */
+  padding-right: 20px;
+}
+/* Le bord en biais (clip-path) couperait le cadre bleu du focus : on le
+   dessine à l'intérieur, en blanc (le bleu se verrait mal sur le rouge). */
+#etiquette-chaine:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+#chaine { font-size: 16px; letter-spacing: 0.04em; }
+#en-direct { font-size: 12px; font-weight: 600; }
+/* Le point rouge qui clignote doucement, comme sur les plateaux télé. */
+#en-direct::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #fff;
+  vertical-align: 1px;
+  animation: en-direct 1.6s ease-in-out infinite;
+}
+@keyframes en-direct { 50% { opacity: 0.25; } }
+/* En pause : l'étiquette passe au gris et le point s'arrête. */
+#etiquette-chaine.en-pause { background: #5c676b; }
+#etiquette-chaine.en-pause #en-direct::before { animation: none; opacity: 0.6; }
+#fenetre-actualites {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  /* Les titres s'effacent un peu aux deux bords. */
+  -webkit-mask: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); /* anciens navigateurs */
+  mask: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+#piste-actualites {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 100%;
+  white-space: nowrap;
+  font-size: 14px;
+}
+#piste-actualites.defile { animation: defiler linear both; }
+@keyframes defiler {
+  from { translate: var(--depart, 100vw) 0; }
+  to   { translate: -100% 0; }
+}
+/* Sans animation : un titre à la fois, coupé proprement s'il est trop long. */
+#piste-actualites.fixe { position: static; padding: 0 16px; overflow: hidden; }
+#piste-actualites.fixe span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* min-width : sinon le titre ne rétrécit pas et « … » n'apparaît pas */
+#piste-actualites .separateur { color: #e8796f; font-size: 10px; }
 
 /* Menu du clic droit sur un bâtiment (recettes, démolir). */
 #menu-batiment {
