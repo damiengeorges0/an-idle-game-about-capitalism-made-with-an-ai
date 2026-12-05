@@ -121,6 +121,8 @@ Le lobbying (80 000) et la compensation carbone (20 000) ne font que maquiller l
 
 L'entrepôt n'a qu'un effet : +25 % de vitesse aux ateliers qui le touchent. C'est le plus gros bonus de voisinage du jeu, et il marche sur tous les ateliers (les bots en posent 15 à 19). Mais son nom et sa description (« Stocker, c'est déjà un peu vendre. ») font croire qu'il sert au stock, qui est de toute façon illimité. Un joueur peut passer à côté du meilleur bâtiment de soutien. **Piste :** le renommer (par exemple « Centre logistique ») ou dire clairement son effet dans la description.
 
+**Traité.** L'entrepôt s'appelle maintenant « Centre logistique » (🚚) : « Flux tendus : les ateliers autour ne s'arrêtent jamais. Les livreurs non plus. » Le nom dit enfin ce qu'il fait ; son identifiant reste `entrepot`, donc les sauvegardes ne changent pas, et le dessin d'entrepôt va toujours.
+
 ### 7. Le prix de vente a une seule bonne réponse
 
 L'élasticité vaut 2 : baisser le prix de moitié multiplie la demande par 4, donc la recette par 2. Tant qu'il y a du stock, baisser le prix rapporte toujours plus ; quand le stock est vide, il faut le monter. La bonne règle est donc simple (« le stock monte → moins cher, le stock est vide → plus cher ») et c'est celle du bot : le prix est un réglage à surveiller, pas une décision. Ce n'est pas grave pour un jeu idle, mais le prix pourrait devenir plus intéressant (par exemple un produit de luxe peu sensible au prix, où monter le prix rapporte vraiment).

@@ -29,14 +29,14 @@ La grille est le cœur du jeu : bien placer ses bâtiments rapporte plus que d'e
 - **Grille de départ** : 6 × 6 cases, agrandissable contre de l'argent (+1 ligne et +1 colonne par achat, jusqu'à 12 × 12 en v1). Les cases rétrécissent quand la grille grandit.
 - **Un bâtiment = une case**, pour garder le code et l'interface simples.
 - **Transport automatique** : pas de convoyeurs à poser. Les ressources vont dans un stock commun, chaque atelier y puise.
-- **Adjacence** : certains voisinages donnent des bonus. Exemples : une fonderie à côté d'une mine de fer produit 20 % plus vite ; un entrepôt booste les ateliers autour.
+- **Adjacence** : certains voisinages donnent des bonus. Exemples : une fonderie à côté d'une mine de fer produit 20 % plus vite ; un centre logistique accélère de 25 % les ateliers autour.
 - **Pollution locale** : les bâtiments lourds polluent les cases voisines et réduisent leur rendement, d'où un vrai choix de placement.
 
 | Type | Rôle | Exemples |
 | --- | --- | --- |
 | Extracteur | Produit une matière première | Mine de fer, mine de cuivre, carrière de silicium |
 | Atelier | Transforme selon une recette | Fonderie, tréfilerie, usine de puces, chaîne d'assemblage |
-| Support | Bonus aux voisins | Entrepôt, bureau marketing |
+| Support | Bonus aux voisins | Centre logistique, bureau marketing |
 
 **Vente** : pas de bâtiment dédié. Dans le menu Vente, le joueur coche les produits à vendre, et ils partent automatiquement à chaque tick. Il règle le prix de chaque produit (de la moitié au triple du prix de base) : plus c'est cher, moins les clients achètent par seconde. Le bon prix est celui où la demande suit la production.
 

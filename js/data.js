@@ -276,8 +276,8 @@ const DONNEES = {
                       sigle: "Verr.",  type: "atelier",    palier: 1, prix: 120, couleur: "#7ec8d8", recettes: ["verre", "bouteille"], pollutionMondiale: 0.00128 },
     assemblage:     { nom: "Chaîne d'assemblage", description: "Nos opérateurs assemblent des panneaux avec passion, faute d'alternative.",
                       sigle: "Assem.", type: "atelier",    palier: 1, prix: 200, couleur: "#4a7a3a", recettes: ["panneau"], pollutionMondiale: 0.00096 },
-    entrepot:       { nom: "Entrepôt", icone: "🏬", description: "Stocker, c'est déjà un peu vendre.",
-                      sigle: "Entr.",  type: "support",    palier: 1, prix: 160, couleur: "#a0522d", recettes: [],
+    entrepot:       { nom: "Centre logistique", icone: "🚚", description: "Flux tendus : les ateliers autour ne s'arrêtent jamais. Les livreurs non plus.",
+                      sigle: "Logist.",  type: "support",    palier: 1, prix: 160, couleur: "#a0522d", recettes: [],
                       bonusVoisins: [{ types: ["atelier"], bonus: 0.25 }] },
 
     mine_cuivre:       { nom: "Mine de cuivre", description: "Le cuivre conduit l'électricité. Et notre croissance.",
@@ -556,7 +556,7 @@ const DONNEES = {
       batimentEnAttente: ["Un bâtiment en attente, c'est un actif qui dort. Il lui manque des ingrédients : construis à côté ce qu'il lui faut. La main invisible ne le fera pas pour toi.",
                           "Une de tes usines ne produit rien. Chez nous, on appelle ça un fonctionnaire. Donne-lui ses ingrédients."],
       monterPrix: ["« {produit} » s'arrache dès que ça sort de l'usine. Monte le prix ! Si les clients achètent tout, c'est que c'est trop bon marché."],
-      stockQuiDort: ["Le stock de « {produit} » s'entasse dans l'entrepôt. Baisse un peu le prix, ou crée le besoin avec du marketing. Un stock qui ne se vend pas, c'est du capital immobilisé."],
+      stockQuiDort: ["Le stock de « {produit} » s'entasse dans la cour. Baisse un peu le prix, ou crée le besoin avec du marketing. Un stock qui ne se vend pas, c'est du capital immobilisé."],
       argentQuiDort: ["Tout cet argent qui dort sur ton compte ! Investis : un dollar qui ne travaille pas est un dollar paresseux."],
       agrandir: ["Plus de place ? Le marché n'a pas de limites, ta parcelle non plus. Agrandis-la !"]
     },
