@@ -102,7 +102,10 @@ function creerEtatInitial() {
     produitsVendus: 0, // unités vendues depuis le début
     batimentsConstruits: 0, // bâtiments construits depuis le début
     historique: [],    // [tick, fortune, pollution], un point par minute (écran de fin)
-    terminee: false,   // fin de partie (pollution au maximum)
+    terminee: false,   // fin de partie (pollution au maximum, rachat ou Mars)
+    fin: "pollution",  // quelle fin : "pollution", "rachat" ou "mars"
+    offresRachat: 0,   // seuils de partie.rachatSeuils déjà proposés
+    prixRachat: 0,     // prix touché à la fin « Rachat »
     finEnregistree: false, // score déjà comparé au record ? (voir main.js)
     finPendantAbsence: false, // fin arrivée pendant une absence ?
     ancienRecord: 0,   // record d'avant cette partie, affiché à la fin

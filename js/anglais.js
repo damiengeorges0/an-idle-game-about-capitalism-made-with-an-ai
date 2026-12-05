@@ -21,7 +21,8 @@ const DONNEES_EN = {
   paliers: [
     { nom: "Tier 1" },
     { nom: "Tier 2", messageDeblocage: "Tier 2: going global! Copper, oil, silicon, and a marketing department to invent new needs. New buildings available." },
-    { nom: "Tier 3", messageDeblocage: "Tier 3: electronics! Products designed to last exactly until the next version. New buildings available." }
+    { nom: "Tier 3", messageDeblocage: "Tier 3: electronics! Products designed to last exactly until the next version. New buildings available." },
+    { nom: "Tier 4", messageDeblocage: "Tier 4: artificial intelligence! It burns a country's worth of electricity to write poems. New buildings available, and a ticket to Mars." }
   ],
 
   // --- Produits ------------------------------------------------------
@@ -55,7 +56,14 @@ const DONNEES_EN = {
     ordinateur: { nom: "Computer",
                   versions: [{ nom: "Ultra-thin computer" }, { nom: "Computer for toasters" }, { nom: "Computer with no ports at all" }] },
     smartphone: { nom: "Smartphone",
-                  versions: [{ nom: "Smartphone 2" }, { nom: "Smartphone 2S (same thing)" }, { nom: "Smartphone Pro Max Ultra" }] }
+                  versions: [{ nom: "Smartphone 2" }, { nom: "Smartphone 2S (same thing)" }, { nom: "Smartphone Pro Max Ultra" }] },
+    electricite:  { nom: "Electricity" },
+    assistant_ia: { nom: "AI assistant",
+                    versions: [{ nom: "AI assistant 2" }, { nom: "AI assistant Pro (hallucinates less)" }, { nom: "AI assistant Ultra (permanent beta)" }] },
+    abonnement:   { nom: "Premium subscription",
+                    versions: [{ nom: "Premium+ subscription" }, { nom: "Ad-free Premium+ subscription (with ads)" }] },
+    enceinte:     { nom: "Smart speaker",
+                    versions: [{ nom: "Smart speaker 2 (listens better)" }, { nom: "Smart speaker 3 (answers before you ask)" }] }
   },
 
   // --- Recettes ------------------------------------------------------
@@ -82,7 +90,11 @@ const DONNEES_EN = {
     ecran:             { nom: "Screen" },
     batterie:          { nom: "Battery" },
     ordinateur:        { nom: "Computer" },
-    smartphone:        { nom: "Smartphone" }
+    smartphone:        { nom: "Smartphone" },
+    electricite:       { nom: "Electricity" },
+    assistant_ia:      { nom: "AI assistant" },
+    abonnement:        { nom: "Premium subscription" },
+    enceinte:          { nom: "Smart speaker" }
   },
 
   // --- Bâtiments -----------------------------------------------------
@@ -126,7 +138,13 @@ const DONNEES_EN = {
     usine_batteries:   { nom: "Battery plant", sigle: "Batt.",
                          description: "Record battery life: 18 months, then nothing." },
     chaine_hightech:   { nom: "High-tech line", sigle: "Hi-tech",
-                         description: "Progress: mass-produced, in color, and soon in version 2." }
+                         description: "Progress: mass-produced, in color, and soon in version 2." },
+    centrale_gaz:      { nom: "Gas power plant", sigle: "Power",
+                         description: "A transition energy. Transitioning to what, we don't know yet." },
+    data_center:       { nom: "Data center", sigle: "Data",
+                         description: "It cools our servers. And heats up everything else." },
+    usine_objets:      { nom: "Smart device factory", sigle: "Devices",
+                         description: "Devices that listen to you. To understand you better, and sell to you." }
   },
 
   // --- Communication (greenwashing) ----------------------------------
@@ -136,6 +154,11 @@ const DONNEES_EN = {
     compensation_carbone: { nom: "Carbon offsetting", description: "We plant trees. Somewhere else. On land that doesn't exist yet." },
     fondation:       { nom: "Philanthropic foundation", description: "A foundation with your name on it. Tax-deductible, of course." },
     sponsor_cop:     { nom: "Climate summit sponsor", description: "The climate summit, brought to you by you. Air-conditioned, of course." },
+    influenceurs:    { nom: "Green influencers", description: "Influencers praise our “eco-friendly” products. From their private jets." },
+    label_vert:      { nom: "“Certified Green” label", description: "Certified green by an independent body: us. Stuck on every product." },
+    arbre_par_vente: { nom: "One tree per product sold", description: "For every product sold, we promise a tree. Promises grow very fast." },
+    lobbying:        { nom: "Lobbying", description: "A lobbyist got the legal pollution limit raised. What used to be serious is now compliant." },
+    billet_mars:     { nom: "Ticket to Mars", description: "One way, just for you. The planet stays here." },
     neutralite_2090: { nom: "“Net zero by 2090”", description: "A firm commitment, for a very distant future." }
   },
 
@@ -181,7 +204,12 @@ const DONNEES_EN = {
       neutralite_2090: "2090! By then we'll all have flying cars. The problem will solve itself, the market says so.",
       compensation_carbone: "A potted tree! It offsets everything. Don't ask how, it's a trade secret.",
       fondation: "Your very own foundation! You give a little, the IRS gives you back a lot. Generosity pays.",
-      sponsor_cop: "Climate summit sponsor! If you can't beat the environmentalists, buy them a microphone."
+      sponsor_cop: "Climate summit sponsor! If you can't beat the environmentalists, buy them a microphone.",
+      influenceurs: "Influencers! They don't know what we make, but they love it. That's authenticity.",
+      label_vert: "Our very own label! We audited ourselves: excellent results. What a surprise.",
+      arbre_par_vente: "One tree per product sold! Promising costs nothing. Planting does. So we promise.",
+      lobbying: "The legal limit has been raised! We don't pollute any more than before: the law just pollutes less.",
+      billet_mars: "Mars! No air, no water, no unions. Paradise."
     },
     pollution: [
       { texte: "A little smoke? That's the smell of prosperity." },
@@ -248,6 +276,13 @@ const DONNEES_EN = {
         "Stocks hit an all-time high. Nobody is outside to celebrate.",
         "Weather: brown, then dark brown. A billionaire's rocket lifts off for Mars (limited seats)." ]
     ],
+    brevesInfluenceurs: [
+      "An influencer unboxes 40 {entreprise} products live: “So eco-friendly.”",
+      "Morning routine: wake up at 5, meditate, order a new {entreprise} product.",
+      "“I cut my carbon footprint by buying the Pro version,” says an influencer.",
+      "Vlog: 24 hours in the life of a {entreprise} product. Spoiler: it ends up in a landfill.",
+      "An influencer plants a tree on their story. The tree was removed after the shoot."
+    ],
     brevesRassurantes: [
       "Climate: everything is fine, says the industry-sponsored summit.",
       "Weather: seasonal conditions. The season is new, but it's seasonal.",
@@ -305,7 +340,12 @@ const DONNEES_EN = {
       neutralite_2090: "{entreprise} pledges net zero by 2090. Trees are asked to be patient.",
       compensation_carbone: "{entreprise} offsets its emissions by planting a tree. In a pot. It's doing fine, thanks.",
       fondation: "The {entreprise} Foundation hands a giant check to a charity. The check cost more than the donation.",
-      sponsor_cop: "The climate summit, presented by {entreprise}: “a historic breakthrough”, according to {entreprise}."
+      sponsor_cop: "The climate summit, presented by {entreprise}: “a historic breakthrough”, according to {entreprise}.",
+      influenceurs: "Trending: influencers adopt the {entreprise} lifestyle. Promo code PLANET10.",
+      label_vert: "{entreprise} earns the “Certified Green” label. The jury, made up of {entreprise}, praises exemplary work.",
+      arbre_par_vente: "{entreprise} promises a tree per product sold. Nurseries are still waiting for the order.",
+      lobbying: "Legal pollution limit raised “to make life easier for businesses”. {entreprise} welcomes a common-sense law.",
+      billet_mars: "The CEO of {entreprise} flies off to Mars: “I'll be back once it's fixed.”"
     },
     fortune: [
       { texte: "{entreprise} passes {monnaie}10,000: a success, according to {entreprise}." },
@@ -403,6 +443,9 @@ const DONNEES_EN = {
     pageSuivante: "Next page",
     fermerRapport: "Close (relieved)",
     compteARebours: "T−{n}",
+    offreRachat: "The Vulture Capital Partners fund offers to buy {entreprise} for {monnaie}{prix}. Accepting ends the game: your score will be your fortune plus the sale price. Refuse and you keep going; the offer won't come back for a long time.",
+    boutonVendreUsine: "Sell the factory",
+    boutonRefuser: "Refuse",
     aideCompteARebours: "Net zero on {date}. A firm commitment. Only {n} days to go.",
     compteAReboursFini: "Net zero: almost there.",
     enDirect: "Live",
@@ -461,30 +504,73 @@ const DONNEES_EN = {
     effetArbreEnPot: "A young potted tree, in plain sight",
     effetDons: "Charitable donations: {n}% of the fortune",
     effetBreves: "The TDN ticker only runs good news",
+    effetBrevesInfluenceurs: "Influencers show up on the TDN ticker",
+    effetElasticite: "High prices scare fewer customers away",
+    effetLabel: "A green label on every finished product (Sales table)",
+    effetCompteurArbres: "A promised-trees counter in the display case",
+    effetFinMars: "Ends the game: you leave before the end of the world",
+    confirmerMars: "Buy “{nom}” for {monnaie}{cout}? The game ends: you leave Earth with your fortune.",
+    boutonPartir: "Leave",
+    compteurArbres: "{n} promised",
+    aideCompteurArbres: "Trees promised: {n}. Trees planted: 0. Delivery expected: soon.",
     greenwashingFait: "“{nom}”: public opinion is reassured.",
     dejaAchete: "Already acquired.",
     pasEncoreDisponible: "Not available yet.",
 
     finJournal: "Trickle Down News",
     finEdition: "Special edition, {date}. Price: everything.",
-    finTitre: "End of the world: {entreprise} reports record results",
-    finTexte: "Global pollution has reached 100%. You are the richest person on an uninhabitable planet.",
+    fins: {
+      pollution: {
+        titre: "End of the world: {entreprise} reports record results",
+        texte: "Global pollution has reached 100%. You are the richest person on an uninhabitable planet.",
+        message: "Congratulations, your shareholders are delighted. There are none left.",
+        partage: "I grew {entreprise} to a {monnaie}{fortune} fortune in {duree}. The planet, on the other hand, is finished. {lien}"
+      },
+      rapide: {
+        titre: "Speed record: {entreprise} finishes off the planet in {duree}",
+        texte: "Global pollution hit 100% in record time. Analysts hail an efficiency “without precedent, and without a sequel”.",
+        message: "Congratulations: it should have taken millennia, you did it on a coffee break.",
+        partage: "I finished off the planet in {duree} with {entreprise} ({monnaie}{fortune} fortune). Can you beat that? {lien}"
+      },
+      maquillee: {
+        titre: "End of the world: according to {entreprise}, pollution “remains under control”",
+        texte: "The official gauge showed {pollutionAffichee}. The real one hit 100%. The planet didn't read the CSR report.",
+        message: "Congratulations on such exemplary communication. There's nobody left to read it.",
+        partage: "I grew {entreprise} to {monnaie}{fortune} in {duree}. Official pollution: {pollutionAffichee}. Actual: 100%. {lien}"
+      },
+      riche: {
+        titre: "{entreprise}: the biggest fortune on an uninhabitable planet",
+        texte: "Global pollution has reached 100%, but your fortune has reached {monnaie}{fortune}. There's nothing left to buy, but what a number.",
+        message: "Congratulations: you're rich. In a currency that's worth nothing anymore.",
+        partage: "I grew {entreprise} to a {monnaie}{fortune} fortune in {duree}. There's no planet left to spend it on. {lien}"
+      },
+      mars: {
+        titre: "{entreprise}'s CEO leaves Earth: “I'll be back once it's fixed”",
+        texte: "You took a one-way trip to Mars with your {monnaie}{fortune} fortune. Pollution left behind: {pollutionReelle}. Someone else will deal with it.",
+        message: "Congratulations: you won. In the sense that you're the only one leaving.",
+        partage: "I grew {entreprise} to {monnaie}{fortune} in {duree}, then left for Mars. Earth? Not my problem. {lien}"
+      },
+      rachat: {
+        titre: "{entreprise} bought by Vulture Capital: “synergies”",
+        texte: "You sold the factory for {monnaie}{prixRachat} and got out in time. The chimneys are still smoking, but that's not your problem anymore.",
+        message: "Congratulations: you sold at the top. The buyers will inherit the rest.",
+        partage: "I sold {entreprise} for {monnaie}{prixRachat} ({monnaie}{fortune} fortune) in {duree}. Pollution included. {lien}"
+      }
+    },
     finAbsence: "It happened while you were away: your factory finished the job without you.",
     finLegende: "Our favorite chart: everything goes up.",
     finCourbeFortune: "Fortune",
     finCourbePollution: "Pollution",
     finCourbeDebut: "Start",
-    finCourbeDescription: "Game chart: fortune climbs to {monnaie}{fortune} while pollution climbs to 100%, in {duree}.",
+    finCourbeDescription: "Game chart: fortune climbs to {monnaie}{fortune} while pollution climbs to {pollutionReelle}, in {duree}.",
     finBilanTitre: "By the numbers",
     finCopier: "Copy my results",
     finCopie: "Results copied!",
     finCopieRatee: "Copying isn't possible here: select the text above to copy it.",
-    finPartage: "I grew {entreprise} to a {monnaie}{fortune} fortune in {duree}. The planet, on the other hand, is finished. {lien}",
     finRecord: "High score: {monnaie}{montant}",
     finNouveauRecord: "New high score! (previous: {monnaie}{montant})",
     finPremierRecord: "First high score saved.",
     finAnnexe: "The actual figures were in the appendix, page 187.",
-    finMessage: "Congratulations, your shareholders are delighted. There are none left.",
     nouvellePlanete: "New planet",
     partieTerminee: "The game is over.",
 

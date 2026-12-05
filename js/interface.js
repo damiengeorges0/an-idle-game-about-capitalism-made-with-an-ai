@@ -328,12 +328,13 @@ function installerInfobulles() {
 // d'action, qui dit ce qu'il fait (« Construire »…, sinon « Valider »).
 // Échap ou « Annuler » ferment la fenêtre sans rien faire.
 
-function demanderConfirmation(texte, siOui, libelleOui) {
+function demanderConfirmation(texte, siOui, libelleOui, libelleNon) {
   if (etatJeu.terminee) return; // rien à confirmer après la fin de partie
 
   const fenetre = document.getElementById("confirmation");
   document.getElementById("confirmation-texte").textContent = texte;
   document.getElementById("confirmation-oui").textContent = libelleOui || T.oui;
+  document.getElementById("confirmation-non").textContent = libelleNon || T.non;
 
   document.getElementById("confirmation-oui").onclick = function () {
     fenetre.close();
@@ -641,4 +642,23 @@ function mettreAJourAffichage() {
   mettreAJourVente();        // panneaux.js
   mettreAJourProgression();  // panneaux.js
   mettreAJourSon();          // sons.js
+}
+
+// Une offre de rachat arrive (moteur.js, offreRachat) : on la montre
+// dans la fenêtre de confirmation, dès qu'aucune autre fenêtre n'est
+// ouverte (bilan d'absence compris : main.js l'appelle à chaque tour de
+// boucle, après le bilan, et jamais onglet caché). Elle est notée tout de suite : la refuser (ou fermer la
+// fenêtre) la fait disparaître pour de bon.
+function verifierOffreRachat() {
+  const offre = offreRachat(etatJeu);
+  if (!offre || document.querySelector("dialog[open]")) return;
+  noterOffreRachat(etatJeu);
+  demanderConfirmation(
+    remplir(T.offreRachat, { entreprise: T.entreprise, prix: offre.prix }),
+    function () {
+      if (accepterRachat(etatJeu, offre.prix).ok) terminerPartie(false); // main.js
+    },
+    T.boutonVendreUsine,
+    T.boutonRefuser
+  );
 }

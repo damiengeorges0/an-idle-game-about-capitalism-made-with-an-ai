@@ -264,15 +264,21 @@ function construireCommunication() {
     definirInfobulle(bouton, function () { return infobulleAchat(idAchat); });
 
     bouton.onclick = function () {
-      demanderConfirmation(remplir(T.confirmerAchat, { nom: achat.nom, cout: achat.prix }), function () {
+      // (Le billet pour Mars prévient qu'il termine la partie.)
+      const texte = achat.finMars ? T.confirmerMars : T.confirmerAchat;
+      demanderConfirmation(remplir(texte, { nom: achat.nom, cout: achat.prix }), function () {
         const resultat = acheterGreenwashing(etatJeu, idAchat);
+        if (resultat.ok && etatJeu.terminee) {
+          terminerPartie(false); // main.js : départ pour Mars
+          return;
+        }
         afficherResultat(resultat);
         // La jauge se fait repeindre : petite animation.
         if (resultat.ok) {
           rejouerAnimation(document.getElementById("bloc-pollution"), "repeinte");
           jouerSon("greenwashing"); // sons.js
         }
-      }, T.boutonAcheter);
+      }, achat.finMars ? T.boutonPartir : T.boutonAcheter);
     };
     groupe.appendChild(bouton);
   }
@@ -299,6 +305,11 @@ function effetsAchat(achat) {
   if (achat.arbreEnPot) html += "<p>" + T.effetArbreEnPot + "</p>";
   if (achat.tauxDons) html += "<p>" + remplir(T.effetDons, { n: achat.tauxDons * 100 }) + "</p>";
   if (achat.brevesRassurantes) html += "<p>" + T.effetBreves + "</p>";
+  if (achat.brevesInfluenceurs) html += "<p>" + T.effetBrevesInfluenceurs + "</p>";
+  if (achat.reductionElasticite) html += "<p>" + T.effetElasticite + "</p>";
+  if (achat.labelProduits) html += "<p>" + T.effetLabel + "</p>";
+  if (achat.compteurArbres) html += "<p>" + T.effetCompteurArbres + "</p>";
+  if (achat.finMars) html += "<p>" + T.effetFinMars + "</p>";
   if (achat.bonusDemande) {
     html += '<p class="effet-bonus">' + remplir(T.effetDemande, { n: Math.round(achat.bonusDemande * 100) }) + "</p>";
   }

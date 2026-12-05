@@ -1,7 +1,10 @@
 # =====================================================================
 # batiments_blender.py : fabrique les images des bâtiments du jeu.
 # ---------------------------------------------------------------------
-# À lancer DANS Blender (onglet Scripting, ou via l'add-on MCP).
+# À lancer DANS Blender (onglet Scripting, ou via l'add-on MCP), ou
+# sans ouvrir Blender, pour refaire seulement certains bâtiments :
+#   blender -b -P outils/batiments_blender.py -- data_center centrale_gaz
+# (sans nom après « -- » : tous les bâtiments).
 # Le script n'est pas utilisé par le jeu : il sert seulement à refaire
 # les images (img/batiments/*.png) si on change un bâtiment.
 #
@@ -39,7 +42,59 @@ COULEURS = {
     "electromenager": "#c9a227", "bureau_marketing": "#d36ba6",
     "atelier_boitiers": "#5f6b73", "usine_ecrans": "#1f8a8a", "usine_batteries": "#6a994e",
     "chaine_hightech": "#7b2cbf",
+    "centrale_gaz": "#8d99ae", "data_center": "#2b4c7e", "usine_objets": "#e07a2f",
 }
+
+
+# ---------------------------------------------------------------------
+# La scène : caméra, lumière, sol qui ne garde que les ombres
+# ---------------------------------------------------------------------
+
+def preparer_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+
+    # Caméra orthographique = vue du CSS rotateX(60deg) rotateZ(45deg).
+    cam_data = bpy.data.cameras.new("Cam")
+    cam_data.type = "ORTHO"
+    cam_data.ortho_scale = 1.8
+    cam_data.shift_y = 0.2
+    cam = bpy.data.objects.new("Cam", cam_data)
+    sc.collection.objects.link(cam)
+    cam.rotation_euler = (math.radians(60), 0, math.radians(45))
+    direction = cam.rotation_euler.to_matrix() @ Vector((0, 0, -1))
+    cam.location = -direction * 20
+    sc.camera = cam
+
+    sc.render.engine = "CYCLES"
+    sc.cycles.samples = 48
+    sc.cycles.use_denoising = True
+    sc.render.resolution_x = 320
+    sc.render.resolution_y = 320
+    sc.render.film_transparent = True
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
+    sc.view_settings.view_transform = "Standard"
+
+    # Lumière : un soleil et un ciel doux.
+    soleil_data = bpy.data.lights.new("Soleil", "SUN")
+    soleil_data.energy = 3.2
+    soleil_data.angle = math.radians(6)
+    soleil = bpy.data.objects.new("Soleil", soleil_data)
+    sc.collection.objects.link(soleil)
+    soleil.rotation_euler = (math.radians(50), 0, math.radians(-30))
+    monde = bpy.data.worlds.new("Monde")
+    sc.world = monde
+    monde.use_nodes = True
+    monde.node_tree.nodes["Background"].inputs[0].default_value = (0.75, 0.82, 0.88, 1)
+    monde.node_tree.nodes["Background"].inputs[1].default_value = 0.9
+
+    # Sol « attrape-ombres » : seule l'ombre des bâtiments reste dans l'image.
+    me = bpy.data.meshes.new("Sol")
+    me.from_pydata([(-1.5, -1.5, 0), (1.5, -1.5, 0), (1.5, 1.5, 0), (-1.5, 1.5, 0)], [], [(0, 1, 2, 3)])
+    sol = bpy.data.objects.new("Sol", me)
+    sc.collection.objects.link(sol)
+    sol.is_shadow_catcher = True
 
 
 # ---------------------------------------------------------------------
@@ -401,6 +456,88 @@ def usine_moderne(couleur, h=0.6, bouches=3):
     haut = cheminee(0.28, 0.28, 0.045, 0.055 + h, 0.22, segments=2)
     return haut, h + 0.3
 
+def tour_refroidissement(cx, cy, r_bas, r_taille, r_haut, z0, h, m, segments=28, anneaux=10):
+    """Tour de refroidissement : un cylindre resserré à la taille
+    (hyperboloïde), ouvert en haut."""
+    s, f = [], []
+    for k in range(anneaux + 1):
+        t = k / anneaux
+        # Rayon : du bas à la taille (aux 2/3), puis s'évase un peu en haut.
+        if t < 0.66:
+            r = r_bas + (r_taille - r_bas) * math.sin(t / 0.66 * math.pi / 2)
+        else:
+            r = r_taille + (r_haut - r_taille) * ((t - 0.66) / 0.34) ** 2
+        for i in range(segments):
+            a = 2 * math.pi * i / segments
+            s.append((r * math.cos(a), r * math.sin(a), h * t))
+    for k in range(anneaux):
+        for i in range(segments):
+            j = (i + 1) % segments
+            f.append((k * segments + i, k * segments + j, (k + 1) * segments + j, (k + 1) * segments + i))
+    ob = objet("tour", s, f, [m])
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    ob.location = (cx, cy, z0)
+    # L'intérieur sombre, vu par l'ouverture.
+    cylindre(cx, cy, r_haut * 0.96, z0 + h - 0.04, 0.035, SOMBRE)
+    return (cx, cy, z0 + h)
+
+def centrale(couleur):
+    """Centrale à gaz : une grande tour de refroidissement (sa vapeur
+    sert de fumée), la salle des turbines et sa cheminée."""
+    boite(0, 0, 0.86, 0.86, 0, 0.03, BETON)
+    beton_tour = matiere("Tour", "#c9c6bd", 0.85)
+    haut = tour_refroidissement(-0.12, 0.12, 0.3, 0.2, 0.23, 0.03, 0.78, beton_tour)
+    # Une bande de couleur sur la tour (la couleur du bâtiment).
+    cylindre(-0.12, 0.12, 0.233, 0.03 + 0.62, 0.05, matiere("Bande " + couleur, couleur, 0.5))
+    salle = matiere("Turbines " + couleur, couleur, 0.5, 0.2)
+    boite(0.22, -0.2, 0.36, 0.34, 0.03, 0.24, salle)
+    boite(0.22, -0.2, 0.38, 0.36, 0.27, 0.025, BLANC)
+    fenetres_sud(0.22, -0.37, 0.26, 0.1, 0.06)
+    fenetres_est(0.4, -0.2, 0.24, 0.1, 0.06)
+    # Transformateurs devant.
+    for x in (-0.3, -0.16):
+        boite(x, -0.32, 0.09, 0.09, 0.03, 0.1, matiere("Transfo", "#5b6670", 0.5, 0.5))
+    cheminee(0.32, 0.0, 0.04, 0.03, 0.42, segments=4)
+    return haut, 0.81
+
+def data_center(couleur):
+    """Data center : un grand bloc sans fenêtres, des lignes de
+    lumières bleues, et le toit couvert de climatiseurs."""
+    boite(0, 0, 0.86, 0.86, 0, 0.03, BETON)
+    bloc = matiere("Bloc " + couleur, couleur, 0.4, 0.3)
+    boite(0, 0, 0.8, 0.8, 0.03, 0.34, bloc)
+    boite(0, 0, 0.82, 0.82, 0.37, 0.02, matiere("Rebord", "#9aa3ab", 0.4, 0.5))
+    led = matiere("LED", "#4cc9f0", 0.3, emission=3)
+    for k in range(3):
+        z = 0.1 + k * 0.08
+        boite(0.05, -0.405, 0.6, 0.008, z, 0.012, led)     # face sud
+        boite(0.405, 0.05, 0.008, 0.6, z, 0.012, led)      # face est
+    porte_quai(-0.27, 0.03, 0.14, 0.12, -0.4)
+    # Les climatiseurs : 3 × 3 caissons avec leur ventilateur.
+    clim = matiere("Clim", "#c9cdd1", 0.5, 0.4)
+    haut = None
+    for i in range(3):
+        for j in range(3):
+            x, y = -0.24 + i * 0.24, -0.24 + j * 0.24
+            boite(x, y, 0.17, 0.17, 0.39, 0.06, clim)
+            cylindre(x, y, 0.06, 0.45, 0.008, SOMBRE)
+            if i == 2 and j == 2:
+                haut = (x, y, 0.46)  # l'air chaud sort d'ici
+    # Une antenne.
+    cylindre(-0.3, 0.3, 0.008, 0.39, 0.28, matiere("Antenne", "#8a9096", 0.4, 0.6), segments=8)
+    cylindre(-0.3, 0.3, 0.02, 0.66, 0.015, ROUGE, segments=8)
+    return haut, 0.68
+
+def usine_connectee(couleur):
+    """Usine d'objets connectés : une usine moderne coiffée d'une
+    enceinte géante qui écoute le quartier."""
+    haut, h = usine_moderne(couleur, 0.5, 2)
+    z = 0.03 + 0.5 + 0.025
+    cylindre(-0.14, -0.08, 0.12, z, 0.22, matiere("Enceinte", "#26292d", 0.5))
+    cylindre(-0.14, -0.08, 0.125, z + 0.2, 0.02, matiere("Anneau " + couleur, couleur, 0.3, emission=2.5))
+    return haut, max(h, z + 0.24)
+
 def four(couleur, murs):
     """Haut fourneau rond accolé à la fonderie."""
     cylindre(-0.28, -0.28, 0.12, 0.04, murs + 0.18, matiere("Fourneau", "#3d3a38", 0.7, 0.3))
@@ -446,6 +583,9 @@ MODELES = {
     "chaine_hightech":   lambda c: usine_moderne(c, 0.72, 3),
     "entrepot":          lambda c: entrepot(c),
     "bureau_marketing":  lambda c: bureau(c),
+    "centrale_gaz":      lambda c: centrale(c),
+    "data_center":       lambda c: data_center(c),
+    "usine_objets":      lambda c: usine_connectee(c),
 }
 
 
@@ -504,3 +644,12 @@ def rendre(ids=None):
     with open(chemin_reperes, "w", encoding="utf-8") as f:
         json.dump(reperes, f, indent=1, ensure_ascii=False)
     return reperes
+
+
+# Lancé avec « blender -b -P outils/batiments_blender.py -- id1 id2 » :
+# on prépare la scène, puis on rend les bâtiments demandés (tous sinon).
+if bpy.app.background:
+    import sys
+    noms = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    preparer_scene()
+    print(json.dumps(rendre(noms or None)))

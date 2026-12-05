@@ -1,5 +1,5 @@
 // =====================================================================
-// fin.js : l'écran de fin de partie (pollution à 100 %).
+// fin.js : l'écran de fin de partie (pollution à 100 %, rachat ou Mars).
 // ---------------------------------------------------------------------
 // Il prend la forme de la une d'une édition spéciale de « Trickle Down
 // News » : un gros titre, la courbe de la partie (fortune et pollution,
@@ -28,8 +28,11 @@ function afficherFin(pendantAbsence, siNouvellePlanete) {
   document.getElementById("fin-edition").textContent = remplir(T.finEdition, {
     date: new Date().toLocaleDateString(T.locale, { day: "numeric", month: "long", year: "numeric" })
   });
-  document.getElementById("fin-titre").textContent = remplir(T.finTitre, { entreprise: T.entreprise });
-  document.getElementById("fin-texte").textContent = T.finTexte + (pendantAbsence ? " " + T.finAbsence : "");
+  // La une : selon la fin, et pour la pollution, selon la partie.
+  const une = T.fins[choisirUne(chiffres)];
+  document.getElementById("fin-titre").textContent = remplir(une.titre, chiffres);
+  document.getElementById("fin-texte").textContent = remplir(une.texte, chiffres) +
+    (pendantAbsence ? " " + T.finAbsence : "");
 
   dessinerCourbe(chiffres);
   remplirBilan(chiffres);
@@ -45,12 +48,12 @@ function afficherFin(pendantAbsence, siNouvellePlanete) {
   }
   document.getElementById("fin-record").textContent = record;
   document.getElementById("fin-annexe").textContent = chiffres.maquille ? T.finAnnexe : "";
-  document.querySelector("#fin-message em").textContent = T.finMessage;
+  document.querySelector("#fin-message em").textContent = remplir(une.message, chiffres);
 
   // Les boutons.
   const copier = document.getElementById("fin-copier");
   copier.textContent = T.finCopier;
-  copier.onclick = function () { copierBilan(chiffres); };
+  copier.onclick = function () { copierBilan(chiffres, une); };
   document.getElementById("fin-partage").hidden = true;
 
   const nouvelle = document.getElementById("fin-nouvelle");
@@ -65,6 +68,19 @@ function afficherFin(pendantAbsence, siNouvellePlanete) {
   fenetre.onclose = function () { fenetre.showModal(); };
   if (!fenetre.open) fenetre.showModal();
   fenetre.scrollTop = 0; // le haut de la une, même si la fenêtre était déjà ouverte
+}
+
+// Quelle une (textes.fins) pour cette partie : "rachat" ou "mars", ou pour la
+// pollution, selon la façon de jouer : "rapide" (partie courte), sinon
+// "maquillee" (beaucoup de Communication), sinon "riche" (grosse
+// fortune), sinon la une normale, "pollution".
+function choisirUne(chiffres) {
+  const partie = DONNEES.partie;
+  if (etatJeu.fin === "rachat" || etatJeu.fin === "mars") return etatJeu.fin;
+  if (etatJeu.ticksJoues * partie.dureeTickMs < partie.uneRapideMinutes * 60000) return "rapide";
+  if (chiffres.achats >= partie.uneMaquilleeAchats) return "maquillee";
+  if (etatJeu.fortune >= partie.uneRicheFortune) return "riche";
+  return "pollution";
 }
 
 // Tous les chiffres du bilan, déjà mis en forme (textes) quand il le faut.
@@ -83,17 +99,19 @@ function chiffresDeFin() {
 
   // L'argent dépensé en Communication (greenwashing).
   let communication = 0;
-  let maquille = false;
+  let achats = 0;
   for (const idAchat in DONNEES.greenwashing) {
     if (etatJeu.greenwashing[idAchat] === true) {
       communication += DONNEES.greenwashing[idAchat].prix;
-      maquille = true;
+      achats++;
     }
   }
 
   const affichee = pollutionAffichee(etatJeu); // moteur.js
   return {
+    entreprise: T.entreprise,
     fortune: Math.floor(etatJeu.fortune),
+    prixRachat: etatJeu.prixRachat,
     duree: formaterDuree(etatJeu.ticksJoues * DONNEES.partie.dureeTickMs),
     vendus: etatJeu.produitsVendus,
     batiments: etatJeu.batimentsConstruits,
@@ -107,7 +125,9 @@ function chiffresDeFin() {
     pollutionReelle: formaterPollution(etatJeu.pollution),
     pollutionAffichee: affichee.masquee ? T.jaugeMasquee : formaterPollution(affichee.valeur),
     monnaie: T.monnaie,
-    maquille: maquille // pas un mot à remplacer : sert à choisir les notes
+    // Pas des mots à remplacer : servent à choisir les notes et la une.
+    maquille: achats > 0,
+    achats: achats
   };
 }
 
@@ -198,14 +218,8 @@ function dessinerCourbe(chiffres) {
 // Met un court texte dans le presse-papiers. Rien n'est envoyé sur
 // Internet. Si le navigateur refuse, on affiche le texte pour que le
 // joueur le copie lui-même.
-function copierBilan(chiffres) {
-  const texte = remplir(T.finPartage, {
-    entreprise: T.entreprise,
-    fortune: chiffres.fortune,
-    monnaie: T.monnaie,
-    duree: chiffres.duree,
-    lien: DONNEES.partie.lienJeu
-  });
+function copierBilan(chiffres, une) {
+  const texte = remplir(remplir(une.partage, chiffres), { lien: DONNEES.partie.lienJeu });
   const bouton = document.getElementById("fin-copier");
 
   function reussi() {

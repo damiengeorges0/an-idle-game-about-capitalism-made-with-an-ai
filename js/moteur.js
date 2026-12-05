@@ -110,7 +110,18 @@ function multiplicateurDemande(etat) {
 function demandeParTick(etat, idProduit, multiplicateur) {
   const demandeBase = Number(DONNEES.produits[idProduit].demande) || 0;
   const facteur = lireFacteurPrix(etat, idProduit);
-  return demandeBase * multiplicateur / Math.pow(facteur, DONNEES.partie.elasticite);
+  return demandeBase * multiplicateur / Math.pow(facteur, elasticite(etat));
+}
+
+// L'élasticité de la demande : partie.elasticite, moins la baisse des
+// achats « reductionElasticite » (label vert : les clients regardent
+// moins le prix). Jamais sous 0,5.
+function elasticite(etat) {
+  let valeur = DONNEES.partie.elasticite;
+  for (const idAchat in DONNEES.greenwashing) {
+    if (etat.greenwashing[idAchat]) valeur -= Number(DONNEES.greenwashing[idAchat].reductionElasticite) || 0;
+  }
+  return Math.max(0.5, valeur);
 }
 
 // Ajoute de la pollution à la jauge mondiale (sans dépasser le maximum).
@@ -648,7 +659,50 @@ function acheterGreenwashing(etat, idAchat) {
 
   etat.argent -= achat.prix;
   etat.greenwashing[idAchat] = true;
+  // Billet pour Mars : la partie se termine (fin « Mars »).
+  if (achat.finMars) {
+    etat.fin = "mars";
+    etat.terminee = true;
+    noterHistorique(etat); // le dernier point de la courbe
+  }
   return { ok: true, message: "greenwashingFait", valeurs: { nom: achat.nom } };
+}
+
+// ---------------------------------------------------------------------
+// Le rachat par un fonds d'investissement (fin « Rachat »)
+// ---------------------------------------------------------------------
+// Quand la fortune passe un seuil de partie.rachatSeuils, une offre
+// arrive (interface.js la montre). Elle n'est faite qu'une fois par
+// seuil : etat.offresRachat compte les seuils déjà proposés.
+
+// L'offre en attente : { prix: 125000 }, ou null s'il n'y en a pas.
+function offreRachat(etat) {
+  if (etat.terminee) return null;
+  const seuil = DONNEES.partie.rachatSeuils[etat.offresRachat];
+  if (!(etat.fortune >= seuil)) return null;
+  return { prix: Math.round(etat.fortune * DONNEES.partie.rachatPart / 1000) * 1000 };
+}
+
+// L'offre a été montrée : elle ne reviendra pas. (Si la fortune a passé
+// plusieurs seuils d'un coup, une seule offre est faite pour tous.)
+function noterOffreRachat(etat) {
+  const seuils = DONNEES.partie.rachatSeuils;
+  while (etat.offresRachat < seuils.length && etat.fortune >= seuils[etat.offresRachat]) {
+    etat.offresRachat += 1;
+  }
+}
+
+// Le joueur accepte : il touche le prix (qui compte dans sa fortune, donc
+// dans son score) et la partie se termine.
+function accepterRachat(etat, prix) {
+  if (etat.terminee) return { ok: false, message: "partieTerminee" };
+  etat.argent += prix;
+  etat.fortune += prix;
+  etat.prixRachat = prix;
+  etat.fin = "rachat";
+  etat.terminee = true;
+  noterHistorique(etat); // le dernier point de la courbe
+  return { ok: true, message: "rachatAccepte", valeurs: { prix: prix } };
 }
 
 // Prochain agrandissement de la grille : { taille: 7, prix: 500 }, ou

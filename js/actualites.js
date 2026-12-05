@@ -181,6 +181,8 @@ function nouveauTour() {
   // (Sponsor de la COP : des brèves rassurantes, quel que soit le monde.)
   const breves = (achatFait("brevesRassurantes") ? A.brevesRassurantes // monde.js
     : A.breves[etatPourPollution(pollution, 0)]).slice();
+  // (Influenceurs : une de leurs brèves à chaque tour.)
+  if (achatFait("brevesInfluenceurs")) titres.push(choisir(A.brevesInfluenceurs)); // conseiller.js
   while (titres.length < A.titresParTour && breves.length > 0) {
     // Une brève au hasard, retirée de la liste pour ne pas la répéter.
     titres.push(breves.splice(Math.floor(Math.random() * breves.length), 1)[0]);

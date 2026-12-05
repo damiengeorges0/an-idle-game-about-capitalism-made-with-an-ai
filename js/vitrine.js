@@ -53,6 +53,19 @@ function construireVitrine() {
       definirInfobulle(objet, function () {
         return "<p><strong>" + achat.nom + "</strong></p><p>" + T.aideRapport + "</p>" + effetsAchat(achat); // panneaux.js
       });
+    } else if (achat.compteurArbres) {
+      // Le compteur d'arbres promis : un badge, comme le compte à rebours.
+      objet = document.createElement("span");
+      objet.className = "objet-vitrine compte-a-rebours";
+      objet.tabIndex = 0;
+      objet.setAttribute("role", "group");
+      objet.setAttribute("aria-label", achat.nom);
+      objet.innerHTML = '<span class="icone" aria-hidden="true">' + achat.icone + "</span>" +
+        '<span class="nombre" id="arbres-' + idAchat + '"></span>';
+      definirInfobulle(objet, function () {
+        return "<p><strong>" + achat.nom + "</strong></p><p>" +
+          remplir(T.aideCompteurArbres, { n: etatJeu.produitsVendus }) + "</p>" + effetsAchat(achat); // panneaux.js
+      });
     } else if (achat.compteARebours) {
       // Le compte à rebours : un badge (on ne clique pas dessus, mais il
       // est atteignable au clavier pour lire son infobulle).
@@ -109,12 +122,14 @@ function construireVitrine() {
 // cachés, nombre de jours du compte à rebours.
 function mettreAJourVitrine() {
   let logoVert = false;
+  let label = false;
   let objetsVisibles = 0;
 
   for (const idAchat in DONNEES.greenwashing) {
     const achat = DONNEES.greenwashing[idAchat];
     const achete = etatJeu.greenwashing[idAchat] === true;
     if (achete && achat.logoVert) logoVert = true;
+    if (achete && achat.labelProduits) label = true;
 
     const objet = document.getElementById("vitrine-" + idAchat);
     if (objet.hidden === achete) objet.hidden = !achete; // (seulement si ça change)
@@ -125,9 +140,14 @@ function mettreAJourVitrine() {
       const jours = joursAvant(achat.compteARebours);
       ecrire("jours-" + idAchat, remplir(T.compteARebours, { n: jours }));
     }
+    if (achat.compteurArbres) {
+      ecrire("arbres-" + idAchat, remplir(T.compteurArbres, { n: etatJeu.produitsVendus }));
+    }
   }
 
   document.body.classList.toggle("logo-vert", logoVert);
+  // Le label vert : un badge à côté des produits finis (tableau Vente).
+  document.body.classList.toggle("label-vert", label);
   // (seulement si ça change : rien à réécrire à chaque tick)
   const vitrine = document.getElementById("vitrine");
   if (vitrine.hidden !== (objetsVisibles === 0)) vitrine.hidden = objetsVisibles === 0;

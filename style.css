@@ -1026,6 +1026,8 @@ button:disabled { cursor: default; }
 .ligne-vente.eteinte .icone-produit { opacity: 0.6; }
 .ligne-vente.choisi { background: rgba(31, 42, 46, 0.08); }
 .ligne-vente.type-fini .nom-produit { font-weight: 600; }
+/* Achat « Label vert » : un petit label à côté de chaque produit fini. */
+.label-vert .ligne-vente.type-fini .nom-produit::after { content: " 🏷️"; font-size: 0.85em; }
 .ligne-vente.nouvelle-version { animation: nouvelle-version 1.2s ease-out; }
 @keyframes nouvelle-version {
   0%   { background: rgba(255, 214, 102, 0.9); }

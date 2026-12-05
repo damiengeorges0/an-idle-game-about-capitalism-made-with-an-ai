@@ -42,6 +42,18 @@ const DONNEES = {
     ticksParPointHistorique: 60,  // un point (fortune, pollution) par minute de jeu
     pointsHistoriqueMax: 240,     // au-delà, on garde un point sur deux
     tauxDonsFin: 0.0001,          // « dons aux associations » du bilan : 0,01 % de la fortune
+    // Rachat par un fonds : une offre arrive quand la fortune passe chacun
+    // de ces seuils (une fois par seuil). Prix proposé : cette part de la
+    // fortune. Accepter termine la partie (fin « Rachat »).
+    rachatSeuils: [300000, 800000],
+    rachatPart: 0.2,
+    // La une de la fin « pollution » change selon la partie (textes.fins) :
+    // « rapide » si elle a duré moins que ça, sinon « maquillee » avec au
+    // moins tant d'achats de Communication, sinon « riche » au-delà de
+    // cette fortune, sinon la une normale.
+    uneRapideMinutes: 25,
+    uneMaquilleeAchats: 5,
+    uneRicheFortune: 500000,
     // Le lien du jeu, ajouté au bilan qu'on copie à la fin pour le partager.
     lienJeu: "https://damiengeorges0.github.io/an-idle-game-about-capitalism-made-with-an-ai/",
 
@@ -78,7 +90,8 @@ const DONNEES = {
   paliers: [
     { id: 1, nom: "Palier 1", fortuneCible: 0,     messageDeblocage: "" },
     { id: 2, nom: "Palier 2", fortuneCible: 15000,  messageDeblocage: "Palier 2 : expansion internationale ! Cuivre, pétrole, silicium, et un bureau marketing pour créer des besoins. Nouveaux bâtiments disponibles." },
-    { id: 3, nom: "Palier 3", fortuneCible: 120000, messageDeblocage: "Palier 3 : l'électronique ! Des produits conçus pour durer exactement jusqu'à la version suivante. Nouveaux bâtiments disponibles." }
+    { id: 3, nom: "Palier 3", fortuneCible: 120000, messageDeblocage: "Palier 3 : l'électronique ! Des produits conçus pour durer exactement jusqu'à la version suivante. Nouveaux bâtiments disponibles." },
+    { id: 4, nom: "Palier 4", fortuneCible: 180000, messageDeblocage: "Palier 4 : l'intelligence artificielle ! Elle consomme l'électricité d'un pays pour écrire des poèmes. Nouveaux bâtiments disponibles, et un billet pour Mars." }
   ],
 
   // --- Produits --------------------------------------------------------
@@ -144,7 +157,18 @@ const DONNEES = {
     smartphone:   { nom: "Smartphone", icone: "📱",         palier: 3, type: "fini",      prixVente: 180, demande: 0.5, venduParDefaut: true,
                     versions: [{ nom: "Smartphone 2", prix: 20000 },
                                { nom: "Smartphone 2S (le même)", prix: 50000 },
-                               { nom: "Smartphone Pro Max Ultra", prix: 100000 }] }
+                               { nom: "Smartphone Pro Max Ultra", prix: 100000 }] },
+    electricite:  { nom: "Électricité", icone: "⚡",        palier: 4, type: "composant", prixVente: 15,  demande: 3,   venduParDefaut: false },
+    assistant_ia: { nom: "Assistant IA", icone: "🤖",       palier: 4, type: "fini",      prixVente: 400, demande: 0.4, venduParDefaut: true,
+                    versions: [{ nom: "Assistant IA 2", prix: 40000 },
+                               { nom: "Assistant IA Pro (hallucine moins)", prix: 120000 },
+                               { nom: "Assistant IA Ultra (bêta permanente)", prix: 300000 }] },
+    abonnement:   { nom: "Abonnement premium", icone: "💳", palier: 4, type: "fini",      prixVente: 60,  demande: 2,   venduParDefaut: true,
+                    versions: [{ nom: "Abonnement premium+", prix: 30000 },
+                               { nom: "Abonnement premium+ sans pub (avec pub)", prix: 90000 }] },
+    enceinte:     { nom: "Enceinte connectée", icone: "🔊", palier: 4, type: "fini",      prixVente: 220, demande: 0.5, venduParDefaut: true,
+                    versions: [{ nom: "Enceinte connectée 2 (écoute mieux)", prix: 50000 },
+                               { nom: "Enceinte connectée 3 (répond avant la question)", prix: 150000 }] }
   },
 
   // --- Recettes --------------------------------------------------------
@@ -177,7 +201,12 @@ const DONNEES = {
     ecran:             { nom: "Écran",                entrees: { verre: 1, puce: 1 },                  sorties: { ecran: 1 },       dureeTicks: 4 },
     batterie:          { nom: "Batterie",             entrees: { cuivre: 2, plastique: 1 },            sorties: { batterie: 1 },    dureeTicks: 3 },
     ordinateur:        { nom: "Ordinateur",           entrees: { boitier: 1, ecran: 1, puce: 2, cable: 4 }, sorties: { ordinateur: 1 }, dureeTicks: 6 },
-    smartphone:        { nom: "Smartphone",           entrees: { ecran: 1, batterie: 1, puce: 1 },     sorties: { smartphone: 1 },  dureeTicks: 5 }
+    smartphone:        { nom: "Smartphone",           entrees: { ecran: 1, batterie: 1, puce: 1 },     sorties: { smartphone: 1 },  dureeTicks: 5 },
+
+    electricite:       { nom: "Électricité",          entrees: { petrole: 1 },                         sorties: { electricite: 3 }, dureeTicks: 2 },
+    assistant_ia:      { nom: "Assistant IA",         entrees: { puce: 2, electricite: 4 },            sorties: { assistant_ia: 1 }, dureeTicks: 6 },
+    abonnement:        { nom: "Abonnement premium",   entrees: { electricite: 2 },                     sorties: { abonnement: 1 },  dureeTicks: 2 },
+    enceinte:          { nom: "Enceinte connectée",   entrees: { plastique: 2, puce: 1, cable: 2 },    sorties: { enceinte: 1 },    dureeTicks: 5 }
   },
 
   // --- Bâtiments -------------------------------------------------------
@@ -274,7 +303,14 @@ const DONNEES = {
                          sigle: "Batt.",  type: "atelier",    palier: 3, prix: 2000, couleur: "#6a994e", recettes: ["batterie"], pollutionMondiale: 0.004,
                          pollutionLocale: 0.1 },
     chaine_hightech:   { nom: "Chaîne high-tech", description: "Le progrès, en série, en couleurs et bientôt en version 2.",
-                         sigle: "Hi-tech", type: "atelier",   palier: 3, prix: 3200, couleur: "#7b2cbf", recettes: ["ordinateur", "smartphone"], pollutionMondiale: 0.0048 }
+                         sigle: "Hi-tech", type: "atelier",   palier: 3, prix: 3200, couleur: "#7b2cbf", recettes: ["ordinateur", "smartphone"], pollutionMondiale: 0.0048 },
+    centrale_gaz:      { nom: "Centrale à gaz", description: "Une énergie de transition. Vers quoi, on ne sait pas encore.",
+                         sigle: "Centr.", type: "atelier",    palier: 4, prix: 6000, couleur: "#8d99ae", recettes: ["electricite"], pollutionMondiale: 0.006,
+                         bonusVoisins: [{ batiments: ["data_center"], bonus: 0.2 }] },
+    data_center:       { nom: "Data center", description: "Il refroidit nos serveurs. Et réchauffe tout le reste.",
+                         sigle: "Data", type: "atelier",      palier: 4, prix: 9000, couleur: "#2b4c7e", recettes: ["assistant_ia", "abonnement"], pollutionMondiale: 0.005 },
+    usine_objets:      { nom: "Usine d'objets connectés", description: "Des objets qui vous écoutent. Pour mieux vous comprendre, et vous vendre.",
+                         sigle: "Objets", type: "atelier",    palier: 4, prix: 7000, couleur: "#e07a2f", recettes: ["enceinte"], pollutionMondiale: 0.0045 }
   },
 
   // --- Greenwashing ----------------------------------------------------
@@ -302,6 +338,15 @@ const DONNEES = {
   //   passent à cette part de la fortune (au lieu de partie.tauxDonsFin).
   // brevesRassurantes : le bandeau TDN ne parle plus du climat (il prend
   //   ses brèves dans actualites.brevesRassurantes).
+  // brevesInfluenceurs : chaque tour du bandeau TDN ajoute une brève prise
+  //   dans actualites.brevesInfluenceurs.
+  // reductionElasticite : les prix hauts font moins fuir les clients
+  //   (l'élasticité, partie.elasticite, baisse d'autant).
+  // labelProduits : un petit label vert à côté des produits finis, dans
+  //   le tableau Vente.
+  // compteurArbres : un badge dans la vitrine compte les arbres « promis »
+  //   (un par produit vendu depuis le début de la partie).
+  // finMars : l'acheter termine la partie (fin « Mars », textes.fins.mars).
   // Chaque achat a aussi son badge dans la vitrine (sous la maquette), et
   // peut avoir une réplique de Benji et un titre TDN (même id).
   // L'ORDRE de cette liste est l'ordre d'affichage.
@@ -314,19 +359,34 @@ const DONNEES = {
                        description: "Personne ne le lira. C'est le but.",
                        reductionAffichee: 0.4, bonusDemande: 0.05,
                        ouvreRapport: true },
+    influenceurs:    { nom: "Influenceurs green", icone: "🤳",          palier: 2, prix: 15000,
+                       description: "Des influenceurs vantent nos produits « écoresponsables ». Depuis leur jet privé.",
+                       bonusDemande: 0.1, brevesInfluenceurs: true },
     compensation_carbone: { nom: "Compensation carbone", icone: "🌱", palier: 2, prix: 20000,
                        description: "Nous plantons des arbres. Ailleurs. Sur un terrain qui n'existe pas encore.",
                        reductionAffichee: 0.2, arbreEnPot: true },
     fondation:       { nom: "Fondation philanthropique", icone: "🎗️", palier: 2, prix: 25000,
                        description: "Une fondation à ton nom. Défiscalisée, évidemment.",
                        bonusDemande: 0.1, tauxDons: 0.001 },
+    label_vert:      { nom: "Label « Vert certifié »", icone: "🏷️",     palier: 2, prix: 30000,
+                       description: "Certifié vert par un organisme indépendant : nous. Collé sur chaque produit.",
+                       reductionElasticite: 0.5, labelProduits: true },
     sponsor_cop:     { nom: "Sponsor de la COP", icone: "🎤", palier: 3, prix: 40000,
                        description: "Le sommet sur le climat, présenté par toi. Climatisé, évidemment.",
                        bonusDemande: 0.15, brevesRassurantes: true },
+    arbre_par_vente: { nom: "Un arbre par produit vendu", icone: "🌳",  palier: 3, prix: 50000,
+                       description: "Pour chaque produit vendu, nous promettons un arbre. Les promesses poussent très vite.",
+                       bonusDemande: 0.05, compteurArbres: true },
     neutralite_2090: { nom: "« Neutralité carbone 2090 »", icone: "🌍", palier: 3, prix: 60000,
                        description: "Un engagement ferme, pour dans très longtemps.",
                        masqueJauge: true, bonusDemande: 0.1,
-                       compteARebours: "2090-01-01", arbresPlastique: true }
+                       compteARebours: "2090-01-01", arbresPlastique: true },
+    lobbying:        { nom: "Lobbying", icone: "🤝",                    palier: 3, prix: 80000,
+                       description: "Un lobbyiste a fait relever le seuil légal de pollution. Ce qui était grave est devenu réglementaire.",
+                       reductionAffichee: 0.25 },
+    billet_mars:     { nom: "Billet pour Mars", icone: "🚀",            palier: 4, prix: 250000,
+                       description: "Un aller simple, pour toi seul. La planète, elle, reste ici.",
+                       finMars: true }
   },
 
   // --- Le monde autour de la maquette -----------------------------------
@@ -428,7 +488,12 @@ const DONNEES = {
       neutralite_2090: "2090 ! D'ici là, on aura tous des voitures volantes. Le problème se réglera tout seul, c'est le marché qui le dit.",
       compensation_carbone: "Un arbre en pot ! Il compense tout. Ne lui demande pas comment, c'est un secret industriel.",
       fondation: "Ta propre fondation ! Tu donnes un peu, l'État te rembourse beaucoup. La générosité, c'est rentable.",
-      sponsor_cop: "Sponsor du sommet sur le climat ! Si tu ne peux pas battre les écolos, achète-leur un micro."
+      sponsor_cop: "Sponsor du sommet sur le climat ! Si tu ne peux pas battre les écolos, achète-leur un micro.",
+      influenceurs: "Des influenceurs ! Ils ne savent pas ce qu'on fabrique, mais ils l'adorent. C'est ça, l'authenticité.",
+      label_vert: "Notre propre label ! On s'est audités nous-mêmes : résultat excellent. Quelle surprise.",
+      arbre_par_vente: "Un arbre par produit vendu ! Promettre ne coûte rien. Planter, si. Donc on promet.",
+      lobbying: "Le seuil légal a été relevé ! On ne pollue pas plus qu'avant : c'est la loi qui pollue moins.",
+      billet_mars: "Mars ! Pas d'air, pas d'eau, pas de syndicats. Le paradis."
     },
     // Quand la VRAIE pollution franchit un seuil (en % de la jauge).
     pollution: [
@@ -524,6 +589,14 @@ const DONNEES = {
       "Le sommet s'achève sur un accord ambitieux : se revoir l'an prochain.",
       "Selon nos sources, le ciel brun serait une tendance déco."
     ],
+    // Achat « brevesInfluenceurs » : une de ces brèves à chaque tour.
+    brevesInfluenceurs: [
+      "Une influenceuse déballe 40 produits {entreprise} en direct : « Tellement écoresponsable. »",
+      "Routine du matin : se lever à 5 h, méditer, commander un nouveau produit {entreprise}.",
+      "« J'ai réduit mon empreinte carbone en achetant la version Pro », confie un influenceur.",
+      "Vlog : 24 h dans la vie d'un produit {entreprise}. Spoiler : il finit à la décharge.",
+      "Un influenceur plante un arbre en story. L'arbre a été retiré après le tournage."
+    ],
 
     // Un titre sur la partie du joueur, à chaque tour (vrais chiffres :
     // {entreprise} {fortune} {vendus} {batiments} {monnaie}).
@@ -581,7 +654,12 @@ const DONNEES = {
       neutralite_2090: "{entreprise} promet la neutralité carbone pour 2090. Les arbres sont priés de patienter.",
       compensation_carbone: "{entreprise} compense ses émissions en plantant un arbre. En pot. Il va très bien, merci.",
       fondation: "La Fondation {entreprise} remet un chèque géant à une association. Le chèque a coûté plus cher que le don.",
-      sponsor_cop: "Le sommet sur le climat, présenté par {entreprise} : « une avancée historique », selon {entreprise}."
+      sponsor_cop: "Le sommet sur le climat, présenté par {entreprise} : « une avancée historique », selon {entreprise}.",
+      influenceurs: "Tendance : les influenceurs adoptent le mode de vie {entreprise}. Code promo PLANETE10.",
+      label_vert: "{entreprise} obtient le label « Vert certifié ». Le jury, composé de {entreprise}, salue un travail exemplaire.",
+      arbre_par_vente: "{entreprise} promet un arbre par produit vendu. Les pépiniéristes attendent toujours le bon de commande.",
+      lobbying: "Le seuil légal de pollution relevé « pour simplifier la vie des entreprises ». {entreprise} salue une loi de bon sens.",
+      billet_mars: "Le patron de {entreprise} s'envole pour Mars. « Je reviendrai quand ce sera réparé. »"
     },
     // Quand la fortune du joueur franchit un seuil.
     fortune: [
@@ -792,6 +870,9 @@ const DONNEES = {
       mine_fer:          { haut: 0.305, cheminee: null },
       entrepot:          { haut: 0.483, cheminee: null },
       chaine_hightech:   { haut: 0.209, cheminee: [0.720, 0.212] },
+      centrale_gaz:      { haut: 0.310, cheminee: [0.500, 0.263] },
+      data_center:       { haut: 0.373, cheminee: [0.689, 0.479] },
+      usine_objets:      { haut: 0.315, cheminee: [0.720, 0.318] },
       puits_petrole:     { haut: 0.483, cheminee: null },
       carriere_sable:    { haut: 0.507, cheminee: null },
       bureau_marketing:  { haut: 0.233, cheminee: null },
@@ -859,6 +940,10 @@ const DONNEES = {
     pageSuivante: "Page suivante",
     fermerRapport: "Refermer (soulagé)",
     compteARebours: "J−{n}",
+    // Le rachat par un fonds d'investissement (voir partie.rachatSeuils).
+    offreRachat: "Le fonds Vulture Capital Partners propose de racheter {entreprise} pour {prix} {monnaie}. Accepter termine la partie : ton score sera ta fortune, plus le prix de vente. Refuser : tu continues, et l'offre ne reviendra pas avant longtemps.",
+    boutonVendreUsine: "Vendre l'usine",
+    boutonRefuser: "Refuser",
     aideCompteARebours: "Neutralité carbone le {date}. Engagement ferme. Encore {n} jours à tenir.",
     compteAReboursFini: "Neutralité carbone : on y est presque.",
     // Le bandeau d'actualités (ses titres sont plus haut, dans « actualites »).
@@ -933,6 +1018,15 @@ const DONNEES = {
     effetArbreEnPot: "Un jeune arbre en pot, bien en vue",
     effetDons: "Dons aux associations : {n} % de la fortune",
     effetBreves: "Le bandeau TDN n'annonce plus que des bonnes nouvelles",
+    effetBrevesInfluenceurs: "Des influenceurs s'invitent dans le bandeau TDN",
+    effetElasticite: "Les prix hauts font moins fuir les clients",
+    effetLabel: "Un label vert sur chaque produit fini (tableau Vente)",
+    effetCompteurArbres: "Un compteur d'arbres promis dans la vitrine",
+    effetFinMars: "Termine la partie : tu pars avant la fin du monde",
+    confirmerMars: "Acheter « {nom} » pour {cout} {monnaie} ? La partie se termine : tu quittes la Terre avec ta fortune.",
+    boutonPartir: "Partir",
+    compteurArbres: "{n} promis",
+    aideCompteurArbres: "Arbres promis : {n}. Arbres plantés : 0. Livraison prévue : bientôt.",
     greenwashingFait: "« {nom} » : l'opinion publique est rassurée.",
     dejaAchete: "Déjà acquis.",
     pasEncoreDisponible: "Pas encore disponible.",
@@ -941,25 +1035,62 @@ const DONNEES = {
     // avec la courbe de la partie et le bilan (« bilanFin », plus haut).
     finJournal: "Trickle Down News",
     finEdition: "Édition spéciale du {date}. Prix : tout.",
-    finTitre: "Fin du monde : {entreprise} annonce des résultats record",
-    finTexte: "La pollution mondiale a atteint 100 %. Tu es la personne la plus riche d'une planète inhabitable.",
+    // La une de l'écran de fin, selon la fin (voir partie.une… et fin.js).
+    // Mots à remplacer : {entreprise} {fortune} {duree} {pollutionAffichee}
+    // {pollutionReelle} {prixRachat} {monnaie}, et dans « partage »
+    // (le texte copié pour partager son score) {lien} = partie.lienJeu.
+    fins: {
+      pollution: {
+        titre: "Fin du monde : {entreprise} annonce des résultats record",
+        texte: "La pollution mondiale a atteint 100 %. Tu es la personne la plus riche d'une planète inhabitable.",
+        message: "Félicitations, vos actionnaires sont ravis. Il n'en reste aucun.",
+        partage: "J'ai mené {entreprise} jusqu'à {fortune} {monnaie} de fortune en {duree}. La planète, elle, est finie tout court. {lien}"
+      },
+      rapide: {
+        titre: "Record de vitesse : {entreprise} achève la planète en {duree}",
+        texte: "La pollution mondiale a atteint 100 % en un temps record. Les analystes saluent une efficacité « sans précédent, et sans suite ».",
+        message: "Félicitations : il fallait des millénaires, tu l'as fait pendant une pause café.",
+        partage: "J'ai fini la planète en {duree} avec {entreprise} ({fortune} {monnaie} de fortune). Qui dit mieux ? {lien}"
+      },
+      maquillee: {
+        titre: "Fin du monde : selon {entreprise}, la pollution « reste maîtrisée »",
+        texte: "La jauge officielle affichait {pollutionAffichee}. La vraie a atteint 100 %. La planète, elle, n'a pas lu le rapport RSE.",
+        message: "Félicitations pour cette communication exemplaire. Il ne reste personne pour la lire.",
+        partage: "J'ai mené {entreprise} jusqu'à {fortune} {monnaie} en {duree}. Pollution officielle : {pollutionAffichee}. Réelle : 100 %. {lien}"
+      },
+      riche: {
+        titre: "{entreprise}, première fortune d'une planète inhabitable",
+        texte: "La pollution mondiale a atteint 100 %, mais ta fortune atteint {fortune} {monnaie}. Il n'y a plus rien à acheter, mais quel chiffre.",
+        message: "Félicitations : tu es riche. Dans une monnaie qui ne vaut plus rien.",
+        partage: "J'ai mené {entreprise} jusqu'à {fortune} {monnaie} de fortune en {duree}. Il n'y a plus de planète pour les dépenser. {lien}"
+      },
+      mars: {
+        titre: "Le patron de {entreprise} quitte la Terre : « Je reviendrai quand ce sera réparé »",
+        texte: "Tu as pris un aller simple pour Mars avec ta fortune de {fortune} {monnaie}. Pollution laissée derrière toi : {pollutionReelle}. Quelqu'un d'autre s'en occupera.",
+        message: "Félicitations : tu as gagné. Au sens où tu es le seul à partir.",
+        partage: "J'ai mené {entreprise} jusqu'à {fortune} {monnaie} en {duree}, puis je suis parti sur Mars. La Terre ? Pas mon problème. {lien}"
+      },
+      rachat: {
+        titre: "{entreprise} rachetée par Vulture Capital : « des synergies »",
+        texte: "Tu as vendu l'usine pour {prixRachat} {monnaie} et tu t'es retiré à temps. Les cheminées fument toujours, mais ce n'est plus ton problème.",
+        message: "Félicitations : tu as vendu au plus haut. Les acheteurs hériteront du reste.",
+        partage: "J'ai revendu {entreprise} pour {prixRachat} {monnaie} ({fortune} {monnaie} de fortune) en {duree}. La pollution est livrée avec. {lien}"
+      }
+    },
     finAbsence: "C'est arrivé pendant ton absence : ton usine a fini le travail sans toi.",
     finLegende: "Notre graphique préféré : tout monte.",
     finCourbeFortune: "Fortune",
     finCourbePollution: "Pollution",
     finCourbeDebut: "Début",
-    finCourbeDescription: "Courbe de la partie : la fortune monte jusqu'à {fortune} {monnaie} pendant que la pollution monte jusqu'à 100 %, en {duree}.",
+    finCourbeDescription: "Courbe de la partie : la fortune monte jusqu'à {fortune} {monnaie} pendant que la pollution monte jusqu'à {pollutionReelle}, en {duree}.",
     finBilanTitre: "Le bilan en chiffres",
     finCopier: "Copier mon bilan",
     finCopie: "Bilan copié !",
     finCopieRatee: "Copie impossible ici : sélectionne le texte ci-dessus pour le copier.",
-    // Le texte copié pour partager son score ({lien} = partie.lienJeu).
-    finPartage: "J'ai mené {entreprise} jusqu'à {fortune} {monnaie} de fortune en {duree}. La planète, elle, est finie tout court. {lien}",
     finRecord: "Meilleur score : {montant} {monnaie}",
     finNouveauRecord: "Nouveau record ! (ancien : {montant} {monnaie})",
     finPremierRecord: "Premier record enregistré.",
     finAnnexe: "Les chiffres réels étaient en annexe, page 187.",
-    finMessage: "Félicitations, vos actionnaires sont ravis. Il n'en reste aucun.",
     nouvellePlanete: "Nouvelle planète",
     partieTerminee: "La partie est terminée.",
 
