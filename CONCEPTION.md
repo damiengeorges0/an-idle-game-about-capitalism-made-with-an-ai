@@ -7,7 +7,7 @@ Tu es le patron d'une usine et ton seul but est de devenir le plus riche possibl
 - **Genre** : idle / incrémental avec grille et chaînes de production.
 - **Ton** : satire du capitalisme et de la surproduction, portée par les mécaniques plutôt que par les textes seuls.
 - **Objectif du projet** : sortir une v1 complète et jouable du début à la fin. Le contenu en plus viendra en mises à jour.
-- **Durée d'une partie v1** : environ 45 minutes (mesurée avec un joueur simulé : palier 2 vers 7 min, palier 3 vers 23 min, fin vers 45 min).
+- **Durée d'une partie v1** : environ 45 minutes (mesurée avec un joueur simulé : palier 2 vers 7 min, palier 3 vers 19 min, palier 4 vers 31 min, fin vers 45 min).
 - **Nom du jeu** : An idle game about capitalism made with an AI.
 
 ## Boucle de jeu

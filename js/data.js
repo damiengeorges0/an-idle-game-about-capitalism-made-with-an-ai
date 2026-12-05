@@ -56,7 +56,7 @@ const DONNEES = {
     // cette fortune, sinon la une normale.
     uneRapideMinutes: 25,
     uneMaquilleeAchats: 5,
-    uneRicheFortune: 500000,
+    uneRicheFortune: 650000,
     // Le lien du jeu, ajouté au bilan qu'on copie à la fin pour le partager.
     lienJeu: "https://damiengeorges0.github.io/an-idle-game-about-capitalism-made-with-an-ai/",
 
@@ -93,8 +93,8 @@ const DONNEES = {
   paliers: [
     { id: 1, nom: "Palier 1", fortuneCible: 0,     messageDeblocage: "" },
     { id: 2, nom: "Palier 2", fortuneCible: 15000,  messageDeblocage: "Palier 2 : expansion internationale ! Cuivre, pétrole, silicium, et un bureau marketing pour créer des besoins. Nouveaux bâtiments disponibles." },
-    { id: 3, nom: "Palier 3", fortuneCible: 120000, messageDeblocage: "Palier 3 : l'électronique ! Des produits conçus pour durer exactement jusqu'à la version suivante. Nouveaux bâtiments disponibles." },
-    { id: 4, nom: "Palier 4", fortuneCible: 180000, messageDeblocage: "Palier 4 : l'intelligence artificielle ! Elle consomme l'électricité d'un pays pour écrire des poèmes. Nouveaux bâtiments disponibles, et un billet pour Mars." }
+    { id: 3, nom: "Palier 3", fortuneCible: 80000,  messageDeblocage: "Palier 3 : l'électronique ! Des produits conçus pour durer exactement jusqu'à la version suivante. Nouveaux bâtiments disponibles." },
+    { id: 4, nom: "Palier 4", fortuneCible: 220000, messageDeblocage: "Palier 4 : l'intelligence artificielle ! Elle consomme l'électricité d'un pays pour écrire des poèmes. Nouveaux bâtiments disponibles, et un billet pour Mars." }
   ],
 
   // --- Produits --------------------------------------------------------
@@ -761,8 +761,8 @@ const DONNEES = {
           "degaiah.",
           "........"
         ] },
-      { id: "palier3", nom: "Palier 3 tout juste", description: "24 min : l'électronique arrive, pollution 35 %.",
-        argent: 27469, fortune: 127849, pollution: 35, ticksJoues: 1441, produitsVendus: 9296, batimentsConstruits: 100,
+      { id: "palier3", nom: "Palier 3 tout juste", description: "19 min : l'électronique arrive, pollution 22 %.",
+        argent: 35813, fortune: 80193, pollution: 22.5, ticksJoues: 1126, produitsVendus: 6241, batimentsConstruits: 100,
         greenwashing: ["logo_vert"],
         grille: [
           "abcdefggdj",
@@ -776,8 +776,8 @@ const DONNEES = {
           "kciqjiincn",
           "kjjimqnoiq"
         ] },
-      { id: "milieu", nom: "Mi-partie", description: "30 min : pollution 50 %, la grille fait 11 × 11.",
-        argent: 4660, fortune: 186560, pollution: 50.3, ticksJoues: 1801, produitsVendus: 12736, batimentsConstruits: 107,
+      { id: "milieu", nom: "Mi-partie", description: "31 min : le palier 4 vient de s'ouvrir, pollution 52 %, la grille fait 11 × 11.",
+        argent: 3805, fortune: 220365, pollution: 51.8, ticksJoues: 1835, produitsVendus: 12529, batimentsConstruits: 107,
         greenwashing: ["logo_vert"],
         grille: [
           "abcdefggdjl",

@@ -55,6 +55,18 @@ Sauter l'électronique ne coûte donc rien, alors que sauter l'IA coûte cher. (
 
 **Pistes :** rapprocher le palier 3 et éloigner le palier 4, et/ou rendre l'électronique plus rentable (demande des ordinateurs et smartphones plus forte, chaînes plus courtes). Essai au bot avec les seuils 70 000 et 250 000 : palier 3 à 17 min, palier 4 à 32-33 min ; le bot normal construit enfin de l'électronique et finit à 500 000 (au lieu de 415 000), le bot greenwashing ne change pas (763 000). À affiner avec le bot.
 
+**Traité (seuils).** Seuils retenus : 80 000 pour le palier 3 et 220 000 pour le palier 4 (au lieu de 120 000 et 180 000). Mesures au bot :
+
+| Moment | Bot normal | Bot greenwashing | Bot marketing |
+|---|---|---|---|
+| Palier 2 (15 000) | 7 min | 7 min | 7 min |
+| Palier 3 (80 000) | 19 min | 18 min | 18 min |
+| Palier 4 (220 000) | 31 min | 30 min | 30 min |
+| 1re offre de rachat (300 000) | 35 min | 36 min | 36 min |
+| Fin (pollution 100 %) | 44 min, 513 000 | 51 min, 761 000 | 54 min, 683 000 |
+
+Chaque palier dure maintenant 11 à 12 minutes, et il reste 13 à 24 minutes après le palier 4. Le bot normal construit enfin de l'électronique (smartphones, ordinateurs, puces, écrans). La rentabilité de l'électronique par case n'a pas changé : l'autre piste reste ouverte.
+
 ### 3. Le rachat et Mars sont toujours de mauvaises affaires
 
 Le score est la fortune. Accepter le rachat ajoute 20 % de la fortune du moment (l'offre est arrondie au millier), puis arrête la partie. La première offre arrive quand la fortune passe 300 000 : accepter donne donc environ 360 000. Ce que rapporte la partie si on refuse :

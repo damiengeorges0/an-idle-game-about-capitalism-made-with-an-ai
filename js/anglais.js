@@ -383,8 +383,8 @@ const DONNEES_EN = {
     scenarios: [
       { nom: "New game", description: "A fresh game, empty grid." },
       { nom: "Tier 2 just unlocked", description: "7 min: Tier 2 has just unlocked." },
-      { nom: "Tier 3 just unlocked", description: "24 min: electronics arrive, pollution at 35%." },
-      { nom: "Mid-game", description: "30 min: pollution at 50%, the grid is 11 × 11." },
+      { nom: "Tier 3 just unlocked", description: "19 min: electronics arrive, pollution at 22%." },
+      { nom: "Mid-game", description: "31 min: tier 4 just unlocked, pollution at 52%, the grid is 11 × 11." },
       { nom: "Near the end", description: "43 min: pollution at 90%, full grid." },
       { nom: "Final seconds", description: "45 min: pollution at 99.5%. The end comes in about ten seconds." }
     ]
