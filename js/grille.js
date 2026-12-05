@@ -493,7 +493,7 @@ function proposerConstruction(cases, idBatiment) {
   });
   demanderConfirmation(texte, function () {
     construireEtReposerOutil(cases, idBatiment);
-  });
+  }, T.boutonConstruire);
 }
 
 // Construit, puis quitte le mode construction si ça a marché (on n'a
@@ -629,7 +629,7 @@ function proposerDemolition(cases) {
     afficherResultat(resultat);
     if (resultat.ok) { secouer(Math.min(0.6, 0.25 + nombre * 0.05)); jouerSon("demolir"); } // effets.js, sons.js
     afficherDetails(); // le bâtiment affiché a peut-être disparu
-  });
+  }, T.boutonDemolir);
 }
 
 function terminerDeplacement(depart, arrivee) {
@@ -794,9 +794,14 @@ function dessinerCase(x, y, zone, budget) {
     }
     // Hauteur du bâtiment de la case : l'étiquette de vitesse se pose au-dessus.
     emplacement.style.setProperty("--hcase", idBatiment ? hauteurImage(idBatiment) : 0);
-    // Nom lu par les lecteurs d'écran (la case ne montre qu'une icône).
-    if (idBatiment) div.setAttribute("aria-label", DONNEES.batiments[idBatiment].nom);
-    else div.removeAttribute("aria-label");
+    // Nom lu par les lecteurs d'écran (la case ne montre qu'une image).
+    if (idBatiment) {
+      div.setAttribute("role", "img");
+      div.setAttribute("aria-label", DONNEES.batiments[idBatiment].nom);
+    } else {
+      div.removeAttribute("role");
+      div.removeAttribute("aria-label");
+    }
     if (idBatiment) {
       const volume = creerVolume(idBatiment);
       emplacement.appendChild(volume);
@@ -992,7 +997,8 @@ function clicAgrandir() {
       const resultat = agrandirGrille(etatJeu);
       if (resultat.ok) jouerSon("agrandir"); // sons.js
       afficherResultat(resultat);
-    }
+    },
+    T.boutonAgrandir
   );
 }
 

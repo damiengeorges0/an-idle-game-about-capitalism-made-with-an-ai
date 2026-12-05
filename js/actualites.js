@@ -39,6 +39,9 @@ function construireActualites() {
   // L'étiquette sert aussi de bouton pause, qui tient jusqu'au clic
   // suivant (utile au doigt, où il n'y a pas de survol).
   const etiquette = document.getElementById("etiquette-chaine");
+  // Nom pour les lecteurs d'écran : « TDN, pause du bandeau d'actualités »
+  // (aria-pressed dit si la pause est active).
+  etiquette.setAttribute("aria-label", T.chaine + ", " + T.pauseBandeau);
   etiquette.onclick = basculerPauseActualites;
   definirInfobulle(etiquette, function () {
     return "<p>" + T.aideChaine + "</p><p class=\"aide\">" + T.aidePauseActualites + "</p>";

@@ -59,6 +59,9 @@ function construireVitrine() {
       objet = document.createElement("span");
       objet.className = "objet-vitrine compte-a-rebours";
       objet.tabIndex = 0;
+      // Lu « Neutralité carbone 2090, J−23 000 » : le nom, puis le nombre.
+      objet.setAttribute("role", "group");
+      objet.setAttribute("aria-label", achat.nom);
       objet.innerHTML = '<span class="icone" aria-hidden="true">' + achat.icone + "</span>" +
         '<span class="nombre" id="jours-' + idAchat + '"></span>';
       definirInfobulle(objet, function () {

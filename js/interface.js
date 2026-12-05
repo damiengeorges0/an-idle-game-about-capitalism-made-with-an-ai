@@ -287,7 +287,23 @@ function installerInfobulles() {
     if (geste) { cacher(); return; }
     if (bulle.classList.contains("visible")) placer(evenement.clientX, evenement.clientY);
   });
-  document.addEventListener("pointerdown", cacher);
+  // Un appui cache la bulle… sauf au doigt sur l'élément qui vient de
+  // l'ouvrir : au toucher, « pointerover » arrive juste avant
+  // « pointerdown », et la bulle n'apparaîtrait jamais. Elle reste alors
+  // jusqu'au prochain appui ailleurs (ou 6 secondes).
+  document.addEventListener("pointerdown", function (evenement) {
+    if (evenement.pointerType === "touch" && porteurActuel &&
+        porteurInfobulle(evenement.target) === porteurActuel) {
+      clearTimeout(minuterieInfobulle);
+      const porteur = porteurActuel;
+      montrer(porteur, evenement.clientX, evenement.clientY);
+      minuterieInfobulle = setTimeout(function () { if (porteurActuel === porteur) cacher(); }, 6000);
+      return;
+    }
+    cacher();
+  });
+  // Au doigt, la page défile : la bulle s'en va.
+  document.addEventListener("pointercancel", cacher);
 
   // Au clavier : la bulle s'ouvre sous l'élément qui reçoit le focus.
   document.addEventListener("focusin", function (evenement) {
@@ -307,15 +323,17 @@ function installerInfobulles() {
 // ---------------------------------------------------------------------
 // Fenêtre de confirmation
 // ---------------------------------------------------------------------
-// demanderConfirmation("Construire 3 mines ?", function () { ... });
-// La fonction n'est appelée que si le joueur clique sur « Valider ».
+// demanderConfirmation("Construire 3 mines ?", function () { ... }, T.boutonConstruire);
+// La fonction n'est appelée que si le joueur clique sur le bouton
+// d'action, qui dit ce qu'il fait (« Construire »…, sinon « Valider »).
 // Échap ou « Annuler » ferment la fenêtre sans rien faire.
 
-function demanderConfirmation(texte, siOui) {
+function demanderConfirmation(texte, siOui, libelleOui) {
   if (etatJeu.terminee) return; // rien à confirmer après la fin de partie
 
   const fenetre = document.getElementById("confirmation");
   document.getElementById("confirmation-texte").textContent = texte;
+  document.getElementById("confirmation-oui").textContent = libelleOui || T.oui;
 
   document.getElementById("confirmation-oui").onclick = function () {
     fenetre.close();
@@ -385,6 +403,12 @@ function initialiserInterface(etat, palierDejaAnnonce) {
   document.getElementById("confirmation-non").textContent = T.non;
   document.getElementById("dock").setAttribute("aria-label", T.boutique);
   document.getElementById("vente").setAttribute("aria-label", T.vente);
+  document.getElementById("tableau-vente").setAttribute("aria-label", T.vente);
+  document.getElementById("txt-vendre").textContent = T.vendreAuto;
+  document.getElementById("txt-baisser").textContent = T.baisserPrix;
+  document.getElementById("txt-monter").textContent = T.monterPrix;
+  document.getElementById("grille").setAttribute("aria-label", T.maquette);
+  document.getElementById("lien-evitement").textContent = T.allerAuJeu;
   document.getElementById("details").setAttribute("aria-label", T.infoTitre);
 
   // Les textes d'aide de la barre du haut passent dans les infobulles.

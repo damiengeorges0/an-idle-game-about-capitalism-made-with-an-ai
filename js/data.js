@@ -840,8 +840,9 @@ const DONNEES = {
     // « 5 décembre 2026 »), les deux-points (espace avant en français),
     // et l'ordre du montant et de la monnaie (« 120 $ » ; « $120 » en anglais).
     locale: "fr-FR",
-    deuxPoints: " : ",
-    formatArgent: "{n} {monnaie}",
+    // \u00A0 : une espace insécable (« 120 $ » ne se coupe jamais en fin de ligne).
+    deuxPoints: "\u00A0: ",
+    formatArgent: "{n}\u00A0{monnaie}",
     // Le bouton de langue (barre du haut) propose l'AUTRE langue.
     boutonLangue: "EN",
     aideLangue: "Play in English",
@@ -880,7 +881,7 @@ const DONNEES = {
     tousPaliers: "Tous les paliers sont débloqués",
     // Voisinage (bonus et pollution)
     vitesse: "Vitesse",
-    pourcent: "{n} %",
+    pourcent: "{n}\u00A0%",
     // Bouton des animations (barre du haut). « auto » suit le réglage
     // « moins d'animations » du système.
     iconeAnimations: "✨",
@@ -981,9 +982,9 @@ const DONNEES = {
     bilanTexte: "Ton usine a tourné toute seule pendant {duree}. Gain : {montant} {monnaie}.",
     bilanPollution: "Pollution mondiale : +{n} %.",
     bilanPlafond: "(Les gains hors ligne sont limités à {duree}.)",
-    bilanOk: "Continuer",
+    bilanOk: "Reprendre la partie",
     sauvegardeIllisible: "Sauvegarde illisible : une nouvelle partie commence. (Une copie de l'ancienne a été gardée.)",
-    sauvegardeImpossible: "Impossible de sauvegarder dans ce navigateur (mode privé ?).",
+    sauvegardeImpossible: "Impossible de sauvegarder dans ce navigateur : quitte la navigation privée, sinon la partie sera perdue à la fermeture de l'onglet.",
     autreOnglet: "Le jeu est ouvert dans un autre onglet : cet onglet ne sauvegarde plus. Ferme-le.",
 
     // Boutique
@@ -1019,7 +1020,7 @@ const DONNEES = {
     vendre: "Vendre",
     prix: "Prix",
     demande: "Demande",
-    parSeconde: "{n} /s",
+    parSeconde: "{n}\u00A0/s",
     prixMoins: "−",
     prixPlus: "+",
     baisserPrix: "Baisser le prix",
@@ -1035,7 +1036,7 @@ const DONNEES = {
     prixMax: "Prix maximum atteint.",
 
     // Agrandissement de la grille
-    agrandir: "Agrandir : {n} × {n}",
+    agrandir: "Agrandir\u00A0: {n}\u00A0×\u00A0{n}",
     iconeAgrandir: "⤢",
     grilleMaximale: "Taille maximale atteinte",
     confirmerAgrandissement: "Agrandir la grille à {n} × {n} pour {cout} {monnaie} ?",
@@ -1048,6 +1049,16 @@ const DONNEES = {
     confirmerConstruction: "Construire {n} × {nom} pour {cout} {monnaie} ?",
     confirmerDemolition: "Démolir {n} bâtiment(s) ? Remboursement : {montant} {monnaie}. Les fabrications en cours seront perdues.",
     oui: "Valider",
+    // Le bouton de confirmation dit l'action (au lieu de « Valider »).
+    boutonConstruire: "Construire",
+    boutonDemolir: "Démolir",
+    boutonAgrandir: "Agrandir",
+    boutonAcheter: "Acheter",
+    boutonNouvelleVersion: "Lancer la version",
+    // Lecteurs d'écran.
+    allerAuJeu: "Aller au jeu",
+    maquette: "Maquette de l'usine",
+    pauseBandeau: "pause du bandeau d'actualités",
     non: "Annuler",
     batimentsConstruits: "{n} bâtiment(s) construit(s).",
     batimentsDemolis: "{n} bâtiment(s) démoli(s). Remboursé : {montant} {monnaie}.",
@@ -1055,8 +1066,8 @@ const DONNEES = {
     recetteChangee: "Recette changée. (Les ingrédients de la fabrication en cours sont perdus.)",
     recetteInvalide: "Ce bâtiment ne sait pas faire cette recette.",
     pasAssezArgent: "Pas assez d'argent : il faut {cout} {monnaie}.",
-    aucuneCaseVide: "Aucune case vide dans cette zone.",
-    aucunBatiment: "Aucun bâtiment dans cette zone.",
+    aucuneCaseVide: "Aucune case vide dans cette zone : glisse sur des cases libres.",
+    aucunBatiment: "Aucun bâtiment dans cette zone : glisse sur des bâtiments à démolir.",
 
     // Mode admin (voir admin.js)
     adminOuvrir: "🛠 Admin",

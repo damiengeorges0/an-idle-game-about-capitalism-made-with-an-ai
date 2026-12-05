@@ -3,18 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Couleur de la barre du navigateur sur téléphone : le ciel du jeu. -->
+  <meta name="theme-color" content="#bcd6dc">
   <title>An idle game about capitalism made with an AI</title>
-  <!-- « ?v=32 » : numéro de version. À augmenter à chaque mise à jour du jeu,
+  <!-- « ?v=34 » : numéro de version. À augmenter à chaque mise à jour du jeu,
        pour que les navigateurs reprennent les nouveaux fichiers au lieu de
        garder les anciens en mémoire (sinon un vieux style.css avec un
        nouveau JavaScript peut casser l'affichage). -->
-  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="stylesheet" href="style.css?v=34">
   <!-- L'icône du site : Benji, le conseiller (img/logo.svg ; la version
        PNG pour l'écran d'accueil des téléphones). -->
-  <link rel="icon" href="img/logo.svg?v=32" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="img/logo-180.png?v=32">
+  <link rel="icon" href="img/logo.svg?v=34" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/logo-180.png?v=34">
 </head>
 <body>
+  <!-- Lien d'évitement : au clavier, le premier Tab propose d'aller
+       directement au jeu (caché tant qu'il n'a pas le focus). -->
+  <a id="lien-evitement" href="#jeu"></a>
 
   <!-- Le ciel, derrière tout : il jaunit avec la VRAIE pollution
        (le greenwashing maquille la jauge, pas le ciel). -->
@@ -41,7 +46,7 @@
         <!-- la feuille, montrée seulement avec le logo vert -->
         <path class="feuille" d="M22.5 6.5c1-4 5-5.5 8.5-5.5c0 3.5-1.5 7.5-5.5 8.5c-1.5.4-3-.5-3-3z"/>
       </svg>
-      <span id="nom-entreprise"></span>
+      <span id="nom-entreprise" translate="no"></span>
     </div>
 
     <div id="bloc-argent" class="compteur">
@@ -80,12 +85,12 @@
     </div>
   </header>
 
-  <main id="jeu">
+  <main id="jeu" tabindex="-1">
     <!-- Gauche : le dock des bâtiments, puis la Communication -->
-    <nav id="dock">
+    <section id="dock">
       <div id="boutique"></div>
       <div id="communication"></div>
-    </nav>
+    </section>
 
     <!-- Centre : la maquette en 3D, puis le menu Vente -->
     <section id="centre">
@@ -95,7 +100,7 @@
           <div id="berge"></div>
           <div id="riviere"></div>
         </div>
-        <div id="grille"></div>
+        <div id="grille" role="group"></div>
         <!-- Les arbres, dessinés à plat comme les bâtiments, mais derrière. -->
         <div id="nature" aria-hidden="true"></div>
         <!-- Les bâtiments, dessinés à plat par-dessus la grille (voir grille.js). -->
@@ -106,7 +111,12 @@
       <button id="agrandir"></button>
 
       <div id="vente" role="region">
-        <div role="table" aria-labelledby="entete-vente">
+        <div id="tableau-vente" role="table">
+          <!-- Textes lus par les lecteurs d'écran avec le nom du produit
+               (« Vendre automatiquement Fer »), voir panneaux.js. -->
+          <span id="txt-vendre" class="sr-only"></span>
+          <span id="txt-baisser" class="sr-only"></span>
+          <span id="txt-monter" class="sr-only"></span>
           <div id="entete-vente" class="ligne-vente entete" role="row"></div>
           <div id="lignes-vente" role="rowgroup"></div>
         </div>
@@ -124,7 +134,7 @@
        les lecteurs d'écran ne lisent pas chaque changement tout seuls. -->
   <div id="actualites" role="marquee">
     <!-- L'étiquette de la chaîne est aussi le bouton pause du bandeau. -->
-    <button id="etiquette-chaine" aria-pressed="false"><strong id="chaine"></strong><span id="en-direct"></span></button>
+    <button id="etiquette-chaine" aria-pressed="false"><strong id="chaine" translate="no"></strong><span id="en-direct"></span></button>
     <div id="fenetre-actualites"><div id="piste-actualites"></div></div>
   </div>
 
@@ -184,7 +194,7 @@
   <div id="infobulle" role="tooltip"></div>
 
   <!-- Fenêtre de confirmation (construire / démolir) -->
-  <dialog id="confirmation">
+  <dialog id="confirmation" aria-labelledby="confirmation-texte">
     <p id="confirmation-texte"></p>
     <div class="boutons">
       <button id="confirmation-non"></button>
@@ -193,7 +203,7 @@
   </dialog>
 
   <!-- Bilan affiché au retour après une absence -->
-  <dialog id="bilan">
+  <dialog id="bilan" aria-labelledby="bilan-titre" aria-describedby="bilan-texte">
     <h2 id="bilan-titre"></h2>
     <p id="bilan-texte"></p>
     <div class="boutons"><button id="bilan-ok" class="principal"></button></div>
@@ -244,23 +254,23 @@
   </dialog>
 
   <!-- Les scripts, dans cet ordre : chacun utilise ceux d'avant. -->
-  <script src="js/data.js?v=32"></script>
-  <script src="js/anglais.js?v=32"></script> <!-- les textes en anglais -->
-  <script src="js/langue.js?v=32"></script>  <!-- choisit la langue (avant tout le reste) -->
-  <script src="js/etat.js?v=32"></script>
-  <script src="js/moteur.js?v=32"></script>
-  <script src="js/sauvegarde.js?v=32"></script>
-  <script src="js/interface.js?v=32"></script>
-  <script src="js/effets.js?v=32"></script>
-  <script src="js/sons.js?v=32"></script>
-  <script src="js/grille.js?v=32"></script>
-  <script src="js/panneaux.js?v=32"></script>
-  <script src="js/vitrine.js?v=32"></script>
-  <script src="js/conseiller.js?v=32"></script>
-  <script src="js/monde.js?v=32"></script>
-  <script src="js/actualites.js?v=32"></script>
-  <script src="js/fin.js?v=32"></script>
-  <script src="js/main.js?v=32"></script>
-  <script src="js/admin.js?v=32"></script> <!-- seulement avec « ?admin » dans l'adresse -->
+  <script src="js/data.js?v=34"></script>
+  <script src="js/anglais.js?v=34"></script> <!-- les textes en anglais -->
+  <script src="js/langue.js?v=34"></script>  <!-- choisit la langue (avant tout le reste) -->
+  <script src="js/etat.js?v=34"></script>
+  <script src="js/moteur.js?v=34"></script>
+  <script src="js/sauvegarde.js?v=34"></script>
+  <script src="js/interface.js?v=34"></script>
+  <script src="js/effets.js?v=34"></script>
+  <script src="js/sons.js?v=34"></script>
+  <script src="js/grille.js?v=34"></script>
+  <script src="js/panneaux.js?v=34"></script>
+  <script src="js/vitrine.js?v=34"></script>
+  <script src="js/conseiller.js?v=34"></script>
+  <script src="js/monde.js?v=34"></script>
+  <script src="js/actualites.js?v=34"></script>
+  <script src="js/fin.js?v=34"></script>
+  <script src="js/main.js?v=34"></script>
+  <script src="js/admin.js?v=34"></script> <!-- seulement avec « ?admin » dans l'adresse -->
 </body>
 </html>

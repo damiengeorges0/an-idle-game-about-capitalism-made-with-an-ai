@@ -27,6 +27,7 @@
   --encre: #1f2a2e;       /* textes et sélection */
   --encre-douce: #4d5a5f; /* aides : contraste > 4.5:1 sur les panneaux clairs */
   --billet: #2f8f5b;      /* l'argent, les bonus */
+  --billet-texte: #22704a; /* le même vert, plus foncé : lisible en petit texte (contraste > 4.5:1) */
   --alarme: #c2412d;      /* erreurs, pollution, marges négatives */
   --verre: rgba(255, 255, 255, 0.74); /* fond des panneaux */
   --focus: #1d6fd8;
@@ -57,6 +58,30 @@ button, input, select {
 }
 
 button { cursor: pointer; }
+/* Au doigt : pas d'attente du double-tap (zoom), et un reflet discret. */
+button, a, label, input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(29, 111, 216, 0.15);
+}
+/* La barre du haut reste collée en haut : un élément atteint au clavier
+   ne doit pas passer dessous. */
+html { scroll-padding-top: 90px; }
+h1, h2, h3 { text-wrap: balance; }
+
+/* Le lien d'évitement (« Aller au jeu ») : visible seulement au clavier. */
+#lien-evitement {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 50;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--encre);
+  color: #fff;
+  font-weight: 600;
+}
+#lien-evitement:focus { top: 12px; }
+#jeu:focus { outline: none; } /* le focus y arrive par le lien d'évitement, sans cadre */
 button:disabled { cursor: default; }
 
 /* Focus clavier : un cadre bleu bien visible sur tout ce qui se clique. */
@@ -116,6 +141,7 @@ button:disabled { cursor: default; }
   transition: color 0.8s;
 }
 .logo-vert #logo-entreprise { --couleur-logo: #2f8f5b; }
+.logo-vert #nom-entreprise { color: var(--billet-texte); }
 #logo-entreprise svg { width: 40px; height: 40px; flex: none; overflow: visible; }
 #logo-entreprise .piece { fill: currentColor; }
 #logo-entreprise text { font: 700 11px var(--chiffres); fill: #fff; }
@@ -124,6 +150,8 @@ button:disabled { cursor: default; }
 .logo-vert #logo-entreprise .feuille { opacity: 1; scale: 1; }
 #nom-entreprise {
   max-width: 120px;
+  /* Plus foncé que le logo : lisible sur le ciel (or, puis vert). */
+  color: #5f470e;
   font: 700 15px/1.05 var(--chiffres);
   letter-spacing: 0.02em;
 }
@@ -172,7 +200,7 @@ button:disabled { cursor: default; }
   font: 600 14px/1 var(--chiffres);
   animation: envol 1.4s ease-out forwards;
 }
-.texte-volant.gain { color: var(--billet); }
+.texte-volant.gain { color: var(--billet-texte); }
 .texte-volant.perte { color: var(--alarme); left: 70px; }
 @keyframes envol {
   0%   { transform: translateY(14px) scale(0.8); opacity: 0; }
@@ -823,7 +851,7 @@ button:disabled { cursor: default; }
 }
 .etiquette.vitesse-case { padding: 1px 4px; font-size: 9px; }
 .petites-cases .etiquette { font-size: 9px; padding: 1px 4px; }
-.rapide { color: var(--billet); }
+.rapide { color: var(--billet-texte); }
 .lent { color: var(--alarme); }
 
 /* Aperçu en transparence du bâtiment à poser. */
@@ -948,7 +976,7 @@ button:disabled { cursor: default; }
   transition: transform 0.15s, background 0.15s;
 }
 #agrandir:hover { background: #fff; transform: translateY(-1px); }
-#agrandir .prix { font-family: var(--chiffres); color: var(--billet); margin-left: 6px; }
+#agrandir .prix { font-family: var(--chiffres); color: var(--billet-texte); margin-left: 6px; }
 #agrandir.trop-cher { border-style: dashed; border-color: rgba(31, 42, 46, 0.3); color: var(--encre-douce); }
 #agrandir.trop-cher .prix { color: var(--alarme); }
 
@@ -957,7 +985,12 @@ button:disabled { cursor: default; }
 #vente {
   width: 100%;
   max-width: 740px;
+  min-width: 0;
   box-sizing: border-box;
+  /* Sur un écran étroit, le tableau défile dans son panneau (au lieu
+     d'élargir toute la page). */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
   padding: 8px;
   border-radius: 16px;
   background: var(--verre);
@@ -991,7 +1024,12 @@ button:disabled { cursor: default; }
   100% { background: transparent; }
 }
 
+.cellule-produit { min-width: 0; }
 .lien-produit {
+  /* Toute la largeur de sa cellule, comme avant l'enveloppe : on peut
+     cliquer à côté du nom. */
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1011,7 +1049,7 @@ button:disabled { cursor: default; }
   white-space: nowrap;
 }
 .negatif { color: var(--alarme); }
-.positif { color: var(--billet); }
+.positif { color: var(--billet-texte); }
 
 /* Interrupteur « Vendre » : une case à cocher habillée en glissière. */
 .interrupteur {
@@ -1022,6 +1060,15 @@ button:disabled { cursor: default; }
   height: 20px;
   cursor: pointer;
 }
+/* Zone de clic agrandie autour des petits boutons (au doigt, il faut
+   au moins 40 px environ), sans changer leur dessin. */
+.interrupteur::before, .bouton-prix::before {
+  content: "";
+  position: absolute;
+  inset: -8px -5px;
+}
+.interrupteur:hover .glissiere { background: rgba(31, 42, 46, 0.38); }
+.interrupteur:hover input:checked + .glissiere { background: #2a8052; }
 .interrupteur input {
   position: absolute;
   inset: 0;
@@ -1062,6 +1109,7 @@ button:disabled { cursor: default; }
   gap: 4px;
 }
 .bouton-prix {
+  position: relative;
   width: 24px;
   height: 24px;
   flex: none;
@@ -1102,7 +1150,7 @@ button:disabled { cursor: default; }
 #bonus-demande {
   margin: 6px 8px 2px;
   font-size: 12px;
-  color: var(--billet);
+  color: var(--billet-texte);
 }
 #bonus-demande:empty { display: none; }
 
@@ -1151,7 +1199,7 @@ button:disabled { cursor: default; }
 
 .description { font-style: italic; color: var(--encre-douce); }
 .aide { font-size: 12.5px; color: var(--encre-douce); }
-.effet-bonus { color: var(--billet); }
+.effet-bonus { color: var(--billet-texte); }
 .effet-pollution { color: var(--alarme); }
 
 /* Recettes en icônes : « 2 🪨 → 1 🔲 2 s ». */
@@ -1476,7 +1524,7 @@ button:disabled { cursor: default; }
 }
 .actions-bulle button:hover { background: #f1f3f2; color: var(--encre); }
 #bulle-taire[hidden] { display: none; }
-#bulle-fermer { margin-left: auto; font-size: 18px; line-height: 1; text-decoration: none; }
+#bulle-fermer { margin-left: auto; min-width: 36px; min-height: 36px; font-size: 18px; line-height: 1; text-decoration: none; }
 
 /* Le bandeau d'actualités : une chaîne d'info en continu, tout en bas.
    L'étiquette de la chaîne à gauche, les titres qui défilent à droite
@@ -1510,6 +1558,7 @@ button:disabled { cursor: default; }
 }
 /* Le bord en biais (clip-path) couperait le cadre bleu du focus : on le
    dessine à l'intérieur, en blanc (le bleu se verrait mal sur le rouge). */
+#etiquette-chaine:hover { background: #a8341f; }
 #etiquette-chaine:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 #chaine { font-size: 16px; letter-spacing: 0.04em; }
 #en-direct { font-size: 12px; font-weight: 600; }
@@ -1591,7 +1640,7 @@ button:disabled { cursor: default; }
 .choix-menu:hover, .choix-menu:focus-visible { background: rgba(31, 42, 46, 0.08); }
 /* La recette en cours : cochée. */
 .choix-menu.choisie { background: rgba(47, 143, 91, 0.14); }
-.choix-menu.choisie::after { content: "✓"; margin-left: auto; color: var(--billet); font-weight: 700; }
+.choix-menu.choisie::after { content: "✓"; margin-left: auto; color: var(--billet-texte); font-weight: 700; }
 .choix-menu.danger { margin-top: 4px; color: var(--alarme); }
 .choix-menu.danger:hover, .choix-menu.danger:focus-visible { background: rgba(194, 65, 45, 0.1); }
 
@@ -1731,6 +1780,7 @@ dialog button.principal:hover { background: #33444a; }
 /* La une d'une édition spéciale : papier journal, titres en serif,
    filets doubles sous le nom du journal, bilan sur deux colonnes. */
 #fin {
+  overscroll-behavior: contain; /* le défilement ne passe pas à la page derrière */
   width: min(760px, 94vw);
   max-width: none;
   max-height: 92vh;
@@ -1856,6 +1906,7 @@ dialog button.principal:hover { background: #33444a; }
   font-size: 17px;
   cursor: pointer;
 }
+#bouton-son:hover, #bouton-animations:hover, #bouton-langue:hover { background: #fff; }
 #bouton-son.barre, #bouton-animations.barre { opacity: 0.55; text-decoration: line-through; }
 /* Bouton de langue : même pastille ronde, avec deux lettres. */
 #bouton-langue {

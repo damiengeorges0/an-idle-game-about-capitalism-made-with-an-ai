@@ -272,7 +272,7 @@ function construireCommunication() {
           rejouerAnimation(document.getElementById("bloc-pollution"), "repeinte");
           jouerSon("greenwashing"); // sons.js
         }
-      });
+      }, T.boutonAcheter);
     };
     groupe.appendChild(bouton);
   }
@@ -364,16 +364,21 @@ function construireVente() {
     ligne.id = "ligne-" + idProduit;
     ligne.setAttribute("role", "row");
     ligne.innerHTML =
-      '<button class="lien-produit" id="lien-' + idProduit + '">' +
+      // (Le bouton du nom est dans une cellule : le rôle « cell » posé
+      // plus bas ne doit pas lui faire perdre son rôle de bouton.)
+      '<span class="cellule-produit"><button class="lien-produit" id="lien-' + idProduit + '">' +
         '<span class="icone-produit" aria-hidden="true">' + (produit.icone || "") + "</span>" +
-        '<span class="nom-produit" id="nom-' + idProduit + '"></span></button>' +
+        '<span class="nom-produit" id="nom-' + idProduit + '"></span></button></span>' +
       '<span class="nombre" id="stock-' + idProduit + '"></span>' +
+      // aria-labelledby : « Vendre automatiquement Fer », « Baisser le prix Fer »…
+      // (textes cachés dans index.html + le nom du produit, qui change
+      // avec les nouvelles versions).
       '<label class="interrupteur"><input type="checkbox" id="vendre-' + idProduit + '"' +
-        ' aria-label="' + T.vendreAuto + '"><span class="glissiere"></span></label>' +
+        ' aria-labelledby="txt-vendre nom-' + idProduit + '"><span class="glissiere"></span></label>' +
       '<span class="reglage-prix">' +
-        '<button class="bouton-prix" id="moins-' + idProduit + '" aria-label="' + T.baisserPrix + '">' + T.prixMoins + "</button>" +
+        '<button class="bouton-prix" id="moins-' + idProduit + '" aria-labelledby="txt-baisser nom-' + idProduit + '">' + T.prixMoins + "</button>" +
         '<span class="nombre" id="prix-' + idProduit + '"></span>' +
-        '<button class="bouton-prix" id="plus-' + idProduit + '" aria-label="' + T.monterPrix + '">' + T.prixPlus + "</button>" +
+        '<button class="bouton-prix" id="plus-' + idProduit + '" aria-labelledby="txt-monter nom-' + idProduit + '">' + T.prixPlus + "</button>" +
       "</span>" +
       '<span class="demande"><span class="barre-demande"><span id="barre-demande-' + idProduit + '"></span></span>' +
         '<span class="nombre" id="demande-' + idProduit + '"></span></span>' +
@@ -683,7 +688,7 @@ function afficherVersions(zone, idProduit) {
       afficherDetails(); // nouveau nom, bouton de la version d'après
       const ligne = document.getElementById("ligne-" + idProduit);
       if (ligne) rejouerAnimation(ligne, "nouvelle-version");
-    });
+    }, T.boutonNouvelleVersion);
   };
   zone.appendChild(bouton);
 }
