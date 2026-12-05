@@ -152,6 +152,7 @@ function reparerEtat(sauve) {
     etat.offresRachat = borner(Math.floor(sauve.offresRachat), 0, DONNEES.partie.rachatSeuils.length);
   }
   if (estUnNombre(sauve.prixRachat)) etat.prixRachat = Math.max(0, sauve.prixRachat);
+  if (estUnNombre(sauve.bonusMars)) etat.bonusMars = Math.max(0, sauve.bonusMars);
   if (estUnNombre(sauve.ticksJoues)) etat.ticksJoues = Math.max(0, Math.floor(sauve.ticksJoues));
   if (estUnNombre(sauve.produitsVendus)) etat.produitsVendus = Math.max(0, Math.floor(sauve.produitsVendus));
   if (estUnNombre(sauve.batimentsConstruits)) etat.batimentsConstruits = Math.max(0, Math.floor(sauve.batimentsConstruits));

@@ -266,7 +266,7 @@ function construireCommunication() {
     bouton.onclick = function () {
       // (Le billet pour Mars prévient qu'il termine la partie.)
       const texte = achat.finMars ? T.confirmerMars : T.confirmerAchat;
-      demanderConfirmation(remplir(texte, { nom: achat.nom, cout: achat.prix }), function () {
+      demanderConfirmation(remplir(texte, { nom: achat.nom, cout: achat.prix, n: achat.multiplicateurFortune }), function () {
         const resultat = acheterGreenwashing(etatJeu, idAchat);
         if (resultat.ok && etatJeu.terminee) {
           terminerPartie(false); // main.js : départ pour Mars
@@ -309,7 +309,7 @@ function effetsAchat(achat) {
   if (achat.reductionElasticite) html += "<p>" + T.effetElasticite + "</p>";
   if (achat.labelProduits) html += "<p>" + T.effetLabel + "</p>";
   if (achat.compteurArbres) html += "<p>" + T.effetCompteurArbres + "</p>";
-  if (achat.finMars) html += "<p>" + T.effetFinMars + "</p>";
+  if (achat.finMars) html += "<p>" + remplir(T.effetFinMars, { n: achat.multiplicateurFortune }) + "</p>";
   if (achat.bonusDemande) {
     html += '<p class="effet-bonus">' + remplir(T.effetDemande, { n: Math.round(achat.bonusDemande * 100) }) + "</p>";
   }

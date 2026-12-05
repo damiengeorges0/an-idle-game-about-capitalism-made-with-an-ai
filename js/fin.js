@@ -112,6 +112,7 @@ function chiffresDeFin() {
     entreprise: T.entreprise,
     fortune: Math.floor(etatJeu.fortune),
     prixRachat: etatJeu.prixRachat,
+    bonusMars: Math.floor(etatJeu.bonusMars),
     duree: formaterDuree(etatJeu.ticksJoues * DONNEES.partie.dureeTickMs),
     vendus: etatJeu.produitsVendus,
     batiments: etatJeu.batimentsConstruits,

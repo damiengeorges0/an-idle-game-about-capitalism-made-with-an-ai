@@ -673,8 +673,14 @@ function acheterGreenwashing(etat, idAchat) {
 
   etat.argent -= achat.prix;
   etat.greenwashing[idAchat] = true;
-  // Billet pour Mars : la partie se termine (fin « Mars »).
+  // Billet pour Mars : la fortune est convertie en « crypto martienne »
+  // (multipliée), puis la partie se termine (fin « Mars »).
   if (achat.finMars) {
+    const multiplicateur = Number(achat.multiplicateurFortune) || 1;
+    const bonus = Math.max(0, Math.round(etat.fortune * (multiplicateur - 1))); // arrondi : pas de centimes
+    etat.fortune += bonus;
+    etat.argent += bonus;
+    etat.bonusMars = bonus;
     etat.fin = "mars";
     etat.terminee = true;
     noterHistorique(etat); // le dernier point de la courbe
@@ -690,11 +696,16 @@ function acheterGreenwashing(etat, idAchat) {
 // seuil : etat.offresRachat compte les seuils déjà proposés.
 
 // L'offre en attente : { prix: 125000 }, ou null s'il n'y en a pas.
+// Si la fortune a passé plusieurs seuils d'un coup, c'est la part du
+// dernier seuil passé qui compte.
 function offreRachat(etat) {
   if (etat.terminee) return null;
-  const seuil = DONNEES.partie.rachatSeuils[etat.offresRachat];
-  if (!(etat.fortune >= seuil)) return null;
-  return { prix: Math.round(etat.fortune * DONNEES.partie.rachatPart / 1000) * 1000 };
+  const seuils = DONNEES.partie.rachatSeuils;
+  let rang = etat.offresRachat;
+  if (!(etat.fortune >= seuils[rang])) return null;
+  while (rang + 1 < seuils.length && etat.fortune >= seuils[rang + 1]) rang++;
+  const part = Number(DONNEES.partie.rachatParts[rang]) || 0;
+  return { prix: Math.round(etat.fortune * part / 1000) * 1000 };
 }
 
 // L'offre a été montrée : elle ne reviendra pas. (Si la fortune a passé

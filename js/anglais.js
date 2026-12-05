@@ -508,8 +508,8 @@ const DONNEES_EN = {
     effetElasticite: "High prices scare fewer customers away",
     effetLabel: "A green label on every finished product (Sales table)",
     effetCompteurArbres: "A promised-trees counter in the display case",
-    effetFinMars: "Ends the game: you leave before the end of the world",
-    confirmerMars: "Buy “{nom}” for {monnaie}{cout}? The game ends: you leave Earth with your fortune.",
+    effetFinMars: "Ends the game: you leave before the end of the world, and your fortune is converted into Martian crypto (×{n})",
+    confirmerMars: "Buy “{nom}” for {monnaie}{cout}? The game ends: you leave Earth, and your fortune is converted into Martian crypto (×{n}).",
     boutonPartir: "Leave",
     compteurArbres: "{n} promised",
     aideCompteurArbres: "Trees promised: {n}. Trees planted: 0. Delivery expected: soon.",
@@ -546,7 +546,7 @@ const DONNEES_EN = {
       },
       mars: {
         titre: "{entreprise}'s CEO leaves Earth: “I'll be back once it's fixed”",
-        texte: "You took a one-way trip to Mars with your {monnaie}{fortune} fortune. Pollution left behind: {pollutionReelle}. Someone else will deal with it.",
+        texte: "You took a one-way trip to Mars. Converted into Martian crypto, your fortune is now worth {monnaie}{fortune} (+{monnaie}{bonusMars} at liftoff). Pollution left behind: {pollutionReelle}. Someone else will deal with it.",
         message: "Congratulations: you won. In the sense that you're the only one leaving.",
         partage: "I grew {entreprise} to {monnaie}{fortune} in {duree}, then left for Mars. Earth? Not my problem. {lien}"
       },

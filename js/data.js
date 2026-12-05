@@ -46,10 +46,12 @@ const DONNEES = {
     pointsHistoriqueMax: 240,     // au-delà, on garde un point sur deux
     tauxDonsFin: 0.0001,          // « dons aux associations » du bilan : 0,01 % de la fortune
     // Rachat par un fonds : une offre arrive quand la fortune passe chacun
-    // de ces seuils (une fois par seuil). Prix proposé : cette part de la
-    // fortune. Accepter termine la partie (fin « Rachat »).
-    rachatSeuils: [300000, 800000],
-    rachatPart: 0.2,
+    // de ces seuils (une fois par seuil). Prix proposé : une part de la
+    // fortune, donnée pour chaque seuil dans rachatParts (même ordre).
+    // La 2e est plus basse : en fin de partie, il reste peu à gagner, et
+    // vendre doit rester un pari. Accepter termine la partie (fin « Rachat »).
+    rachatSeuils: [300000, 600000],
+    rachatParts: [0.6, 0.3],
     // La une de la fin « pollution » change selon la partie (textes.fins) :
     // « rapide » si elle a duré moins que ça, sinon « maquillee » avec au
     // moins tant d'achats de Communication, sinon « riche » au-delà de
@@ -350,6 +352,8 @@ const DONNEES = {
   // compteurArbres : un badge dans la vitrine compte les arbres « promis »
   //   (un par produit vendu depuis le début de la partie).
   // finMars : l'acheter termine la partie (fin « Mars », textes.fins.mars).
+  // multiplicateurFortune : au départ, la fortune est multipliée par ce
+  //   nombre (« crypto martienne »). Elle compte dans le score.
   // Chaque achat a aussi son badge dans la vitrine (sous la maquette), et
   // peut avoir une réplique de Benji et un titre TDN (même id).
   // L'ORDRE de cette liste est l'ordre d'affichage.
@@ -387,9 +391,9 @@ const DONNEES = {
     lobbying:        { nom: "Lobbying", icone: "🤝",                    palier: 3, prix: 80000,
                        description: "Un lobbyiste a fait relever le seuil légal de pollution. Ce qui était grave est devenu réglementaire.",
                        reductionAffichee: 0.25 },
-    billet_mars:     { nom: "Billet pour Mars", icone: "🚀",            palier: 4, prix: 250000,
+    billet_mars:     { nom: "Billet pour Mars", icone: "🚀",            palier: 4, prix: 150000,
                        description: "Un aller simple, pour toi seul. La planète, elle, reste ici.",
-                       finMars: true }
+                       finMars: true, multiplicateurFortune: 1.5 }
   },
 
   // --- Le monde autour de la maquette -----------------------------------
@@ -1025,8 +1029,8 @@ const DONNEES = {
     effetElasticite: "Les prix hauts font moins fuir les clients",
     effetLabel: "Un label vert sur chaque produit fini (tableau Vente)",
     effetCompteurArbres: "Un compteur d'arbres promis dans la vitrine",
-    effetFinMars: "Termine la partie : tu pars avant la fin du monde",
-    confirmerMars: "Acheter « {nom} » pour {cout} {monnaie} ? La partie se termine : tu quittes la Terre avec ta fortune.",
+    effetFinMars: "Termine la partie : tu pars avant la fin du monde, et ta fortune est convertie en crypto martienne (×{n})",
+    confirmerMars: "Acheter « {nom} » pour {cout} {monnaie} ? La partie se termine : tu quittes la Terre, et ta fortune est convertie en crypto martienne (×{n}).",
     boutonPartir: "Partir",
     compteurArbres: "{n} promis",
     aideCompteurArbres: "Arbres promis : {n}. Arbres plantés : 0. Livraison prévue : bientôt.",
@@ -1040,7 +1044,7 @@ const DONNEES = {
     finEdition: "Édition spéciale du {date}. Prix : tout.",
     // La une de l'écran de fin, selon la fin (voir partie.une… et fin.js).
     // Mots à remplacer : {entreprise} {fortune} {duree} {pollutionAffichee}
-    // {pollutionReelle} {prixRachat} {monnaie}, et dans « partage »
+    // {pollutionReelle} {prixRachat} {bonusMars} {monnaie}, et dans « partage »
     // (le texte copié pour partager son score) {lien} = partie.lienJeu.
     fins: {
       pollution: {
@@ -1069,7 +1073,7 @@ const DONNEES = {
       },
       mars: {
         titre: "Le patron de {entreprise} quitte la Terre : « Je reviendrai quand ce sera réparé »",
-        texte: "Tu as pris un aller simple pour Mars avec ta fortune de {fortune} {monnaie}. Pollution laissée derrière toi : {pollutionReelle}. Quelqu'un d'autre s'en occupera.",
+        texte: "Tu as pris un aller simple pour Mars. Convertie en crypto martienne, ta fortune vaut maintenant {fortune} {monnaie} (+{bonusMars} {monnaie} au décollage). Pollution laissée derrière toi : {pollutionReelle}. Quelqu'un d'autre s'en occupera.",
         message: "Félicitations : tu as gagné. Au sens où tu es le seul à partir.",
         partage: "J'ai mené {entreprise} jusqu'à {fortune} {monnaie} en {duree}, puis je suis parti sur Mars. La Terre ? Pas mon problème. {lien}"
       },

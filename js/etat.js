@@ -106,6 +106,7 @@ function creerEtatInitial() {
     fin: "pollution",  // quelle fin : "pollution", "rachat" ou "mars"
     offresRachat: 0,   // seuils de partie.rachatSeuils déjà proposés
     prixRachat: 0,     // prix touché à la fin « Rachat »
+    bonusMars: 0,      // fortune gagnée au départ pour Mars (fin « Mars »)
     finEnregistree: false, // score déjà comparé au record ? (voir main.js)
     finPendantAbsence: false, // fin arrivée pendant une absence ?
     ancienRecord: 0,   // record d'avant cette partie, affiché à la fin

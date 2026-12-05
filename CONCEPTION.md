@@ -86,7 +86,7 @@ Pas de morale assénée : le jeu laisse le joueur constater lui-même où mène 
 
 ## Fin de partie
 
-La partie se termine quand la jauge de pollution atteint 100 % : tu es l'homme le plus riche d'une planète inhabitable. La fin peut arriver pendant une absence : l'usine s'arrête au moment exact des 100 %, et l'écran de fin s'affiche au retour.
+La partie se termine quand la jauge de pollution atteint 100 % : tu es l'homme le plus riche d'une planète inhabitable. La fin ne peut pas arriver pendant une absence : l'usine se met en pause à 95 % de pollution, et la fin se joue devant le joueur à son retour. On peut aussi finir autrement : accepter l'offre de rachat d'un fonds (60 % de la fortune en plus vers 300 000, puis 30 % vers 600 000) ou s'acheter un billet pour Mars (fortune ×1,5).
 
 - **Écran de fin** : fortune finale, temps de jeu, nombre de produits vendus, record, et un dernier message ironique (« Félicitations, vos actionnaires sont ravis. Il n'en reste aucun. »). On ne peut pas le fermer : la seule issue est une nouvelle planète.
 - **Score** = fortune atteinte. Plus tu as été efficace, plus tu as pollué vite : la tension entre les deux fait le sel du jeu.

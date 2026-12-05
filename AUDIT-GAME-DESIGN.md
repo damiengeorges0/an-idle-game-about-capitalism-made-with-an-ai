@@ -88,6 +88,15 @@ Le billet pour Mars coûte 250 000 **en caisse**, et il arrête la partie sans r
 - rendre le rachat tentant : un prix qui tient compte de ce qu'il reste à gagner (par exemple 60 % de la fortune : à 300 000, accepter donnerait 480 000, mieux que le bot normal et moins bien que le bot greenwashing), pour qu'accepter soit un vrai pari ;
 - donner à Mars un intérêt de score (par exemple : le record de la fin Mars est compté à part, ou la fortune emportée est doublée « en crypto martienne »), et baisser son prix.
 
+**Traité.** Le fonds propose maintenant 60 % de la fortune à sa 1re offre (au lieu de 20 %), et sa 2e offre arrive à 600 000 (au lieu de 800 000) avec 30 % de la fortune. Le billet pour Mars coûte 150 000 (au lieu de 250 000) et, au départ, la fortune est multipliée par 1,5 (« crypto martienne ») : ce gain compte dans le score. Mesures au bot :
+
+- sans Mars ni rachat : le bot normal finit à 513 000, le bot greenwashing à 761 000 ;
+- en économisant pour Mars : le bot normal part à 38 min avec 551 000 ; le bot greenwashing obtient de 518 000 (épargne dès 31 min) à 911 000 (épargne dès 45 min) ;
+- accepter la 1re offre de rachat (vers 35 min) donne environ 480 000 ;
+- la 2e offre (600 000, vers 47 min pour le profil greenwashing) donne environ 780 000, à peu près autant que continuer (761 000).
+
+Les deux fins sont donc de vrais choix : Mars rapporte plus que continuer si on part assez tard, et la 1re offre est un pari. La 2e offre a d'abord été essayée à 60 % (environ 960 000 : accepter battait toujours le fait de continuer), d'où les 30 %.
+
 ### 4. La fin de partie manque de nouveautés
 
 Après le palier 4 (vers 27-29 min), il reste 16 à 24 minutes de jeu sans nouveau bâtiment. Il ne se passe plus rien de neuf à part l'offre de rachat (vers 36-38 min) : il reste les versions, le greenwashing et les derniers agrandissements. La pollution passe de 50 % à 100 % sans que le joueur puisse agir dessus : la jauge ne baisse jamais, aucun achat ne baisse la vraie pollution (ils baissent seulement la jauge affichée), on ne peut pas mettre un bâtiment en pause, et rien ne la ralentit à part démolir.
