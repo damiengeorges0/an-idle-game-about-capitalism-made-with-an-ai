@@ -560,7 +560,11 @@ button:disabled { cursor: default; }
 /* Étiquette au-dessus d'une case : vitesse prévue (case vide) ou vitesse
    anormale (bâtiment). Comme les bâtiments, elle est accrochée au coin
    avant de la case et tournée vers nous ; --hcase est la hauteur du
-   sommet du bâtiment à l'écran (en cases), l'icône (0,3 case) est au-dessus. */
+   sommet du bâtiment à l'écran (en cases), l'icône (0,3 case) est au-dessus.
+   Elle est avancée vers nous de 0,5 case, nettement plus que l'image du
+   bâtiment (0,35) : à la même profondeur, le navigateur hésite entre les
+   deux et l'aperçu clignote. (Moins de 0,96 case : elle reste derrière
+   les bâtiments des cases de devant.) */
 .etiquette {
   position: absolute;
   left: 100%;
@@ -570,7 +574,7 @@ button:disabled { cursor: default; }
   background: rgba(255, 255, 255, 0.92);
   font: 600 11px/1.2 var(--chiffres);
   white-space: nowrap;
-  transform: var(--face-camera) translateZ(calc(var(--taille-case) * 0.36))
+  transform: var(--face-camera) translateZ(calc(var(--taille-case) * 0.5))
     translate(-50%, calc(-100% - (var(--hcase, 0) + 0.32) * var(--taille-case)));
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   pointer-events: none;
@@ -578,7 +582,7 @@ button:disabled { cursor: default; }
 .etiquette.apercu-vitesse {
   /* Case vide : au centre de la case, qui est à 0,354 case au-dessus
      du coin avant, à l'écran. */
-  transform: var(--face-camera) translateZ(calc(var(--taille-case) * 0.36))
+  transform: var(--face-camera) translateZ(calc(var(--taille-case) * 0.5))
     translate(-50%, calc(-50% - 0.354 * var(--taille-case)));
   background: rgba(255, 255, 255, 0.78);
 }
