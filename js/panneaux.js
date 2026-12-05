@@ -281,9 +281,21 @@ function infobulleAchat(idAchat) {
   let html = '<p class="ib-titre"><strong>' + achat.nom + '</strong> <span class="ib-prix">' +
     formaterArgent(achat.prix) + "</span></p>" +
     '<p class="ib-description">' + achat.description + "</p>";
+  return html + effetsAchat(achat);
+}
+
+// Les effets en jeu d'un achat de Communication, en paragraphes HTML
+// (servent aussi aux infobulles de la vitrine, vitrine.js).
+function effetsAchat(achat) {
+  let html = "";
   if (achat.reductionAffichee) html += "<p>" + remplir(T.effetAffichage, { n: Math.round(achat.reductionAffichee * 100) }) + "</p>";
   if (achat.jaugeVerte) html += "<p>" + T.effetJaugeVerte + "</p>";
   if (achat.masqueJauge) html += "<p>" + T.effetMasque + "</p>";
+  if (achat.repeintArbres) html += "<p>" + T.effetRepeint + "</p>";
+  if (achat.arbresPlastique) html += "<p>" + T.effetPlastique + "</p>";
+  if (achat.arbreEnPot) html += "<p>" + T.effetArbreEnPot + "</p>";
+  if (achat.tauxDons) html += "<p>" + remplir(T.effetDons, { n: achat.tauxDons * 100 }) + "</p>";
+  if (achat.brevesRassurantes) html += "<p>" + T.effetBreves + "</p>";
   if (achat.bonusDemande) {
     html += '<p class="effet-bonus">' + remplir(T.effetDemande, { n: Math.round(achat.bonusDemande * 100) }) + "</p>";
   }

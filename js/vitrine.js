@@ -4,9 +4,11 @@
 // - le logo de l'entreprise, dans la barre du haut : il devient vert
 //   avec un achat « logoVert », et la fumée des cheminées aussi
 //   (classe « logo-vert » sur la page, voir style.css) ;
-// - la vitrine, en bas à gauche de la maquette : le rapport RSE
-//   (achat « ouvreRapport »), qu'on peut ouvrir et feuilleter, et le
-//   compte à rebours (achat « compteARebours »).
+// - la vitrine, en bas à gauche de la maquette : un objet par achat fait.
+//   Le rapport RSE (achat « ouvreRapport ») s'ouvre et se feuillette ;
+//   le compte à rebours (achat « compteARebours ») compte les jours ; les
+//   autres achats (le logo vert…) sont un simple badge. Au survol, chaque
+//   objet rappelle ce que l'achat change en jeu.
 // Tous les textes et les pages du rapport sont dans data.js.
 // =====================================================================
 
@@ -30,25 +32,26 @@ function construireVitrine() {
       (vert ? T.aideLogoVert : T.aideLogo) + "</p>";
   });
 
-  // La vitrine : un objet par achat qui se voit. Ils restent cachés
-  // tant que l'achat n'est pas fait (voir mettreAJourVitrine).
+  // La vitrine : un objet par achat. Ils restent cachés tant que
+  // l'achat n'est pas fait (voir mettreAJourVitrine).
   const vitrine = document.getElementById("vitrine");
   vitrine.setAttribute("aria-label", T.vitrine);
   vitrine.innerHTML = "";
 
   for (const idAchat in DONNEES.greenwashing) {
     const achat = DONNEES.greenwashing[idAchat];
-    let objet = null;
+    let objet;
 
     if (achat.ouvreRapport) {
       // Le rapport : un bouton qui ouvre la fenêtre de lecture.
       objet = document.createElement("button");
       objet.className = "objet-vitrine rapport";
       objet.innerHTML = '<span class="icone" aria-hidden="true">' + achat.icone + "</span>" +
-        "<span>" + T.etiquetteRapport + "</span>";
+        '<span class="nom-vitrine">' + T.etiquetteRapport + "</span>";
       objet.onclick = ouvrirRapport;
+      objet.setAttribute("aria-label", T.etiquetteRapport); // (sur petit écran, seule l'icône se voit)
       definirInfobulle(objet, function () {
-        return "<p><strong>" + achat.nom + "</strong></p><p>" + T.aideRapport + "</p>";
+        return "<p><strong>" + achat.nom + "</strong></p><p>" + T.aideRapport + "</p>" + effetsAchat(achat); // panneaux.js
       });
     } else if (achat.compteARebours) {
       // Le compte à rebours : un badge (on ne clique pas dessus, mais il
@@ -63,11 +66,23 @@ function construireVitrine() {
         return "<p><strong>" + achat.nom + "</strong></p><p>" +
           (jours > 0
             ? remplir(T.aideCompteARebours, { date: dateEnToutesLettres(achat.compteARebours), n: jours })
-            : T.compteAReboursFini) + "</p>";
+            : T.compteAReboursFini) + "</p>" + effetsAchat(achat); // panneaux.js
+      });
+    } else {
+      // Les autres achats : un badge avec l'icône et le nom (pas de clic,
+      // mais atteignable au clavier pour lire son infobulle).
+      objet = document.createElement("span");
+      objet.className = "objet-vitrine";
+      objet.tabIndex = 0;
+      objet.setAttribute("role", "img"); // un badge avec un nom, même si seule l'icône se voit
+      objet.setAttribute("aria-label", achat.nom);
+      objet.innerHTML = '<span class="icone" aria-hidden="true">' + achat.icone + "</span>" +
+        '<span class="nom-vitrine">' + achat.nom + "</span>";
+      definirInfobulle(objet, function () {
+        return "<p><strong>" + achat.nom + "</strong></p><p>" + achat.description + "</p>" + effetsAchat(achat); // panneaux.js
       });
     }
 
-    if (objet === null) continue; // cet achat ne se voit pas dans la vitrine
     objet.id = "vitrine-" + idAchat;
     objet.hidden = true;
     vitrine.appendChild(objet);
@@ -99,7 +114,6 @@ function mettreAJourVitrine() {
     if (achete && achat.logoVert) logoVert = true;
 
     const objet = document.getElementById("vitrine-" + idAchat);
-    if (!objet) continue; // cet achat n'a rien dans la vitrine
     if (objet.hidden === achete) objet.hidden = !achete; // (seulement si ça change)
     if (!achete) continue;
     objetsVisibles++;
@@ -180,7 +194,8 @@ function chiffresDuRapport() {
     duree: formaterDuree(etatJeu.ticksJoues * DONNEES.partie.dureeTickMs),
     pollutionAffichee: formaterPollution(pollutionAffichee(etatJeu).valeur),
     pollutionReelle: formaterPollution(etatJeu.pollution),
-    dons: Math.floor(etatJeu.fortune * 0.0001), // 0,01 % de la fortune
+    dons: Math.floor(etatJeu.fortune * tauxDons(etatJeu)), // moteur.js
+    tauxDons: remplir(T.pourcent, { n: tauxDons(etatJeu) * 100 }), // « 0,01 % »
     monnaie: T.monnaie
   };
 }

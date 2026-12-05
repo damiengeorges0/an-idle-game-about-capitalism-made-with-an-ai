@@ -8,7 +8,8 @@
 //
 // Tout suit la VRAIE pollution (etatJeu.pollution) : le greenwashing
 // maquille la jauge, pas le monde. Seule exception, voulue : les arbres
-// morts peuvent être repeints en vert, ou remplacés par du plastique.
+// morts peuvent être repeints en vert, ou remplacés par du plastique,
+// et un arbre en pot (« Compensation carbone ») ne craint rien.
 //
 // L'état du monde (0 = intact … 4 = fini) est mis sur <body> dans
 // l'attribut data-monde : les couleurs de l'herbe et de l'eau, la pluie,
@@ -82,6 +83,11 @@ function mettreAJourMonde() {
     document.getElementById("pluie").hidden = etat < M.etatPluie;
   }
 
+  // L'arbre en pot (achat « arbreEnPot »).
+  const pot = document.getElementById("arbre-en-pot");
+  const potVisible = achatFait("arbreEnPot");
+  if (pot.hidden === potVisible) pot.hidden = !potVisible; // (seulement si ça change)
+
   // Chaque arbre, avec ses seuils à lui, et le maquillage acheté.
   for (let i = 0; i < taille; i++) {
     const image = imageArbre(i, pollution);
@@ -123,6 +129,22 @@ function placerArbres(taille) {
     emplacement.appendChild(arbre);
     calque.appendChild(emplacement);
   }
+
+  // L'arbre en pot de la « Compensation carbone » : au bout de la rangée,
+  // côté joueur. Caché tant que l'achat n'est pas fait (mettreAJourMonde).
+  const emplacementPot = document.createElement("div");
+  emplacementPot.className = "emplacement";
+  emplacementPot.style.setProperty("--x", -1);
+  emplacementPot.style.setProperty("--y", taille);
+  emplacementPot.style.zIndex = taille - 1;
+  const pot = document.createElement("div");
+  pot.className = "arbre-en-pot";
+  pot.id = "arbre-en-pot";
+  pot.textContent = DONNEES.monde.arbreEnPot;
+  pot.hidden = !achatFait("arbreEnPot");
+  emplacementPot.appendChild(pot);
+  calque.appendChild(emplacementPot);
+
   tailleMondeConstruit = taille;
 }
 

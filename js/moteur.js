@@ -118,6 +118,17 @@ function ajouterPollution(etat, quantite) {
   etat.pollution = Math.min(DONNEES.partie.pollutionMax, etat.pollution + quantite);
 }
 
+// La part de la fortune donnée aux associations (bilan de fin, rapport
+// RSE) : partie.tauxDonsFin, ou plus avec un achat « tauxDons ».
+function tauxDons(etat) {
+  let taux = DONNEES.partie.tauxDonsFin;
+  for (const idAchat in DONNEES.greenwashing) {
+    const achat = DONNEES.greenwashing[idAchat];
+    if (etat.greenwashing[idAchat] && achat.tauxDons > taux) taux = achat.tauxDons;
+  }
+  return taux;
+}
+
 // Ce que la jauge de pollution doit AFFICHER, après greenwashing.
 // Renvoie { valeur: 12.6, verte: true, masquee: false }.
 // La vraie valeur, elle, reste etat.pollution.

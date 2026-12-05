@@ -98,7 +98,8 @@ function chiffresDeFin() {
     vendus: etatJeu.produitsVendus,
     batiments: etatJeu.batimentsConstruits,
     communication: communication,
-    dons: Math.floor(etatJeu.fortune * DONNEES.partie.tauxDonsFin),
+    dons: Math.floor(etatJeu.fortune * tauxDons(etatJeu)), // moteur.js
+    tauxDons: remplir(T.pourcent, { n: tauxDons(etatJeu) * 100 }), // « 0,01 % »
     arbres: taille,
     arbresVivants: arbresVivants,
     plastique: plastique,

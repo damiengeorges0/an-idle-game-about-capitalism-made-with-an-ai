@@ -133,6 +133,9 @@ const DONNEES_EN = {
   greenwashing: {
     logo_vert:       { nom: "Green logo", description: "The same logo, but green." },
     rapport_rse:     { nom: "200-page CSR report", description: "Nobody will read it. That's the point." },
+    compensation_carbone: { nom: "Carbon offsetting", description: "We plant trees. Somewhere else. On land that doesn't exist yet." },
+    fondation:       { nom: "Philanthropic foundation", description: "A foundation with your name on it. Tax-deductible, of course." },
+    sponsor_cop:     { nom: "Climate summit sponsor", description: "The climate summit, brought to you by you. Air-conditioned, of course." },
     neutralite_2090: { nom: "“Net zero by 2090”", description: "A firm commitment, for a very distant future." }
   },
 
@@ -152,7 +155,7 @@ const DONNEES_EN = {
                "Measured pollution: {pollutionAffichee} (measured by us).",
                "Trees planted: 3 (see cover photo)."] },
     { titre: "Our social commitment",
-      lignes: ["Charitable donations: {monnaie}{dons}, or 0.01% of our fortune. Every cent counts.",
+      lignes: ["Charitable donations: {monnaie}{dons}, or {tauxDons} of our fortune. Every cent counts.",
                "Employee satisfaction: 100% (survey conducted by management).",
                "{duree} of operations without a single strike, thanks to the absence of a union."] },
     { numero: "5–186", titre: "Pages 5 to 186",
@@ -175,7 +178,10 @@ const DONNEES_EN = {
     greenwashing: {
       logo_vert: "Gorgeous green logo! Nothing has changed, but everyone feels better. That's the magic of marketing.",
       rapport_rse: "200 pages! Nobody will read them, but everyone will say they did. You can flip through it: it's at the bottom left of the model.",
-      neutralite_2090: "2090! By then we'll all have flying cars. The problem will solve itself, the market says so."
+      neutralite_2090: "2090! By then we'll all have flying cars. The problem will solve itself, the market says so.",
+      compensation_carbone: "A potted tree! It offsets everything. Don't ask how, it's a trade secret.",
+      fondation: "Your very own foundation! You give a little, the IRS gives you back a lot. Generosity pays.",
+      sponsor_cop: "Climate summit sponsor! If you can't beat the environmentalists, buy them a microphone."
     },
     pollution: [
       { texte: "A little smoke? That's the smell of prosperity." },
@@ -242,6 +248,14 @@ const DONNEES_EN = {
         "Stocks hit an all-time high. Nobody is outside to celebrate.",
         "Weather: brown, then dark brown. A billionaire's rocket lifts off for Mars (limited seats)." ]
     ],
+    brevesRassurantes: [
+      "Climate: everything is fine, says the industry-sponsored summit.",
+      "Weather: seasonal conditions. The season is new, but it's seasonal.",
+      "The scientists invited to the summit have been replaced by more optimistic experts.",
+      "A report concludes the planet has been through worse. Before humans, admittedly.",
+      "The summit ends with an ambitious agreement: to meet again next year.",
+      "Sources say the brown sky is this year's hottest decor trend."
+    ],
     partie: [
       "{entreprise} is now worth {monnaie}{fortune}. Analysts call it “a model”.",
       "{vendus} products sold by {entreprise}: growth is solid, according to growth.",
@@ -288,7 +302,10 @@ const DONNEES_EN = {
     greenwashing: {
       logo_vert:       "{entreprise} goes green. Experts hail a historic logo change.",
       rapport_rse:     "{entreprise}'s 200-page CSR report praised by everyone who hasn't read it.",
-      neutralite_2090: "{entreprise} pledges net zero by 2090. Trees are asked to be patient."
+      neutralite_2090: "{entreprise} pledges net zero by 2090. Trees are asked to be patient.",
+      compensation_carbone: "{entreprise} offsets its emissions by planting a tree. In a pot. It's doing fine, thanks.",
+      fondation: "The {entreprise} Foundation hands a giant check to a charity. The check cost more than the donation.",
+      sponsor_cop: "The climate summit, presented by {entreprise}: “a historic breakthrough”, according to {entreprise}."
     },
     fortune: [
       { texte: "{entreprise} passes {monnaie}10,000: a success, according to {entreprise}." },
@@ -310,7 +327,7 @@ const DONNEES_EN = {
     { libelle: "Communications budget", valeur: "{monnaie}{communication}",
       note: "Cleanup budget: {monnaie}0. Perfectly balanced." },
     { libelle: "Charitable donations", valeur: "{monnaie}{dons}",
-      note: "0.01% of the fortune. Every cent was counted." },
+      note: "{tauxDons} of the fortune. Every cent was counted." },
     { libelle: "Trees still standing", valeur: "{arbresVivants} of {arbres}",
       note: "The survivors are under observation.",
       noteSiPlastique: "Not counting the {plastique} plastic trees, guaranteed for two years." },
@@ -432,6 +449,11 @@ const DONNEES_EN = {
     effetAffichage: "Displayed gauge: −{n}%",
     effetJaugeVerte: "Gauge painted green",
     effetMasque: "Replaces the gauge with a slogan",
+    effetRepeint: "Dry and dead trees are painted green",
+    effetPlastique: "Stumps become plastic trees",
+    effetArbreEnPot: "A young potted tree, in plain sight",
+    effetDons: "Charitable donations: {n}% of the fortune",
+    effetBreves: "The TDN ticker only runs good news",
     greenwashingFait: "“{nom}”: public opinion is reassured.",
     dejaAchete: "Already acquired.",
     pasEncoreDisponible: "Not available yet.",

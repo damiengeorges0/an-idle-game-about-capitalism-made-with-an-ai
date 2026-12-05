@@ -175,7 +175,9 @@ function nouveauTour() {
   if (etatJeu.produitsVendus > 0) titres.push(choisir(A.partie)); // conseiller.js
   titres.push(choisir(A.propagande));
   const pollution = etatJeu.pollution / DONNEES.partie.pollutionMax * 100;
-  const breves = A.breves[etatPourPollution(pollution, 0)].slice(); // monde.js
+  // (Sponsor de la COP : des brèves rassurantes, quel que soit le monde.)
+  const breves = (achatFait("brevesRassurantes") ? A.brevesRassurantes // monde.js
+    : A.breves[etatPourPollution(pollution, 0)]).slice();
   while (titres.length < A.titresParTour && breves.length > 0) {
     // Une brève au hasard, retirée de la liste pour ne pas la répéter.
     titres.push(breves.splice(Math.floor(Math.random() * breves.length), 1)[0]);

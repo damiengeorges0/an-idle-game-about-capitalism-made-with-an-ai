@@ -297,6 +297,13 @@ const DONNEES = {
   // repeintArbres : les arbres secs et morts autour de la maquette sont
   //   repeints en vert fluo (voir « monde » plus bas).
   // arbresPlastique : les souches sont remplacées par des arbres en plastique.
+  // arbreEnPot : un jeune arbre en pot apparaît au bord de la maquette.
+  // tauxDons : les « dons aux associations » (bilan de fin, rapport RSE)
+  //   passent à cette part de la fortune (au lieu de partie.tauxDonsFin).
+  // brevesRassurantes : le bandeau TDN ne parle plus du climat (il prend
+  //   ses brèves dans actualites.brevesRassurantes).
+  // Chaque achat a aussi son badge dans la vitrine (sous la maquette), et
+  // peut avoir une réplique de Benji et un titre TDN (même id).
   // L'ORDRE de cette liste est l'ordre d'affichage.
   greenwashing: {
     logo_vert:       { nom: "Logo vert", icone: "🌿",                   palier: 1, prix: 1000,
@@ -307,6 +314,15 @@ const DONNEES = {
                        description: "Personne ne le lira. C'est le but.",
                        reductionAffichee: 0.4, bonusDemande: 0.05,
                        ouvreRapport: true },
+    compensation_carbone: { nom: "Compensation carbone", icone: "🌱", palier: 2, prix: 20000,
+                       description: "Nous plantons des arbres. Ailleurs. Sur un terrain qui n'existe pas encore.",
+                       reductionAffichee: 0.2, arbreEnPot: true },
+    fondation:       { nom: "Fondation philanthropique", icone: "🎗️", palier: 2, prix: 25000,
+                       description: "Une fondation à ton nom. Défiscalisée, évidemment.",
+                       bonusDemande: 0.1, tauxDons: 0.001 },
+    sponsor_cop:     { nom: "Sponsor de la COP", icone: "🎤", palier: 3, prix: 40000,
+                       description: "Le sommet sur le climat, présenté par toi. Climatisé, évidemment.",
+                       bonusDemande: 0.15, brevesRassurantes: true },
     neutralite_2090: { nom: "« Neutralité carbone 2090 »", icone: "🌍", palier: 3, prix: 60000,
                        description: "Un engagement ferme, pour dans très longtemps.",
                        masqueJauge: true, bonusDemande: 0.1,
@@ -331,6 +347,8 @@ const DONNEES = {
     arbrePeint: "peint",
     // Avec un achat « arbresPlastique », les souches deviennent :
     arbrePlastique: "plastique",
+    // L'arbre en pot de l'achat « arbreEnPot » (un dessin, emoji).
+    arbreEnPot: "🪴",
     // Nombre d'oiseaux dans le ciel, à chaque état.
     oiseaux: [5, 3, 1, 0, 0],
     // Nombre de poissons morts qui flottent sur la rivière, à chaque état.
@@ -344,7 +362,7 @@ const DONNEES = {
   // Une page = son numéro (affiché en bas), un titre et des lignes. Les mots entre accolades sont
   // remplacés par les VRAIS chiffres de la partie :
   //   {entreprise} {annee} {fortune} {vendus} {batiments} {cheminees}
-  //   {duree} {pollutionAffichee} {pollutionReelle} {dons} {monnaie}
+  //   {duree} {pollutionAffichee} {pollutionReelle} {dons} {tauxDons} {monnaie}
   // image (facultatif) : quelques émojis en grand, comme une illustration.
   // annexe: true : la page est imprimée « en blanc sur blanc » (texte
   //   très pâle, il faut le sélectionner pour bien le lire).
@@ -364,7 +382,7 @@ const DONNEES = {
                "Pollution mesurée : {pollutionAffichee} (mesurée par nos soins).",
                "Arbres plantés : 3 (photo en couverture)."] },
     { numero: 4, titre: "Notre engagement social",
-      lignes: ["Dons aux associations : {dons} {monnaie}, soit 0,01 % de la fortune. Chaque centime compte.",
+      lignes: ["Dons aux associations : {dons} {monnaie}, soit {tauxDons} de la fortune. Chaque centime compte.",
                "Satisfaction des salariés : 100 % (sondage réalisé par la direction).",
                "{duree} d'activité sans un seul jour de grève, faute de syndicat."] },
     { numero: "5 à 186", titre: "Pages 5 à 186",
@@ -407,7 +425,10 @@ const DONNEES = {
     greenwashing: {
       logo_vert:       "Superbe, ce logo vert ! Rien n'a changé, mais tout le monde se sent mieux. C'est ça, la magie du marketing.",
       rapport_rse:     "200 pages ! Personne ne les lira, mais tout le monde dira qu'il les a lues. Tu peux le feuilleter, il est en bas à gauche de la maquette.",
-      neutralite_2090: "2090 ! D'ici là, on aura tous des voitures volantes. Le problème se réglera tout seul, c'est le marché qui le dit."
+      neutralite_2090: "2090 ! D'ici là, on aura tous des voitures volantes. Le problème se réglera tout seul, c'est le marché qui le dit.",
+      compensation_carbone: "Un arbre en pot ! Il compense tout. Ne lui demande pas comment, c'est un secret industriel.",
+      fondation: "Ta propre fondation ! Tu donnes un peu, l'État te rembourse beaucoup. La générosité, c'est rentable.",
+      sponsor_cop: "Sponsor du sommet sur le climat ! Si tu ne peux pas battre les écolos, achète-leur un micro."
     },
     // Quand la VRAIE pollution franchit un seuil (en % de la jauge).
     pollution: [
@@ -493,6 +514,17 @@ const DONNEES = {
         "Météo : brun, puis brun foncé. Une fusée de milliardaire décolle vers Mars (places limitées)." ]
     ],
 
+    // Achat « brevesRassurantes » (Sponsor de la COP) : ces brèves
+    // remplacent celles du monde, quel que soit son état.
+    brevesRassurantes: [
+      "Climat : tout va bien, rappelle le sommet sponsorisé par l'industrie.",
+      "Météo : temps de saison. La saison est nouvelle, mais elle est de saison.",
+      "Les scientifiques invités au sommet ont été remplacés par des experts plus optimistes.",
+      "Un rapport conclut que la planète a déjà connu pire. Avant les humains, certes.",
+      "Le sommet s'achève sur un accord ambitieux : se revoir l'an prochain.",
+      "Selon nos sources, le ciel brun serait une tendance déco."
+    ],
+
     // Un titre sur la partie du joueur, à chaque tour (vrais chiffres :
     // {entreprise} {fortune} {vendus} {batiments} {monnaie}).
     partie: [
@@ -546,7 +578,10 @@ const DONNEES = {
     greenwashing: {
       logo_vert:       "{entreprise} passe au vert. Les experts saluent un changement de logo historique.",
       rapport_rse:     "Le rapport RSE de {entreprise} (200 pages) salué par tous ceux qui ne l'ont pas lu.",
-      neutralite_2090: "{entreprise} promet la neutralité carbone pour 2090. Les arbres sont priés de patienter."
+      neutralite_2090: "{entreprise} promet la neutralité carbone pour 2090. Les arbres sont priés de patienter.",
+      compensation_carbone: "{entreprise} compense ses émissions en plantant un arbre. En pot. Il va très bien, merci.",
+      fondation: "La Fondation {entreprise} remet un chèque géant à une association. Le chèque a coûté plus cher que le don.",
+      sponsor_cop: "Le sommet sur le climat, présenté par {entreprise} : « une avancée historique », selon {entreprise}."
     },
     // Quand la fortune du joueur franchit un seuil.
     fortune: [
@@ -559,7 +594,7 @@ const DONNEES = {
   // --- Le bilan de fin de partie ---------------------------------------
   // Une ligne par statistique de l'écran de fin (voir fin.js) : un
   // libellé, une valeur et une petite note ironique. Mots remplacés :
-  //   {fortune} {duree} {vendus} {batiments} {communication} {dons}
+  //   {fortune} {duree} {vendus} {batiments} {communication} {dons} {tauxDons}
   //   {arbresVivants} {arbres} {plastique} {oiseaux} {pollutionReelle}
   //   {pollutionAffichee} {monnaie}
   // noteSiPlastique / noteSiMaquille : remplacent la note si le joueur a
@@ -576,7 +611,7 @@ const DONNEES = {
     { libelle: "Budget communication", valeur: "{communication} {monnaie}",
       note: "Budget dépollution : 0 {monnaie}. Un équilibre parfait." },
     { libelle: "Dons aux associations", valeur: "{dons} {monnaie}",
-      note: "0,01 % de la fortune. Chaque centime a été compté." },
+      note: "{tauxDons} de la fortune. Chaque centime a été compté." },
     { libelle: "Arbres encore debout", valeur: "{arbresVivants} sur {arbres}",
       note: "Les survivants sont en observation.",
       noteSiPlastique: "Sans compter les {plastique} arbres en plastique, garantis deux ans." },
@@ -882,6 +917,11 @@ const DONNEES = {
     effetAffichage: "Jauge affichée : −{n} %",
     effetJaugeVerte: "Jauge repeinte en vert",
     effetMasque: "Remplace la jauge par un slogan",
+    effetRepeint: "Les arbres secs et morts sont repeints en vert",
+    effetPlastique: "Les souches deviennent des arbres en plastique",
+    effetArbreEnPot: "Un jeune arbre en pot, bien en vue",
+    effetDons: "Dons aux associations : {n} % de la fortune",
+    effetBreves: "Le bandeau TDN n'annonce plus que des bonnes nouvelles",
     greenwashingFait: "« {nom} » : l'opinion publique est rassurée.",
     dejaAchete: "Déjà acquis.",
     pasEncoreDisponible: "Pas encore disponible.",
