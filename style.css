@@ -349,6 +349,44 @@ button:disabled { cursor: default; }
   color: var(--encre-douce);
 }
 .separateur:first-child { margin-top: 2px; }
+/* Titre de palier du dock : un bouton qui replie ses vignettes. */
+.separateur.repliable {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: calc(100% - 8px);
+  padding: 2px 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.separateur.repliable::before {
+  content: "▾";
+  content: "▾" / ""; /* (texte vide pour les lecteurs d'écran : aria-expanded suffit) */
+  display: inline-block;
+  width: 10px;
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+.separateur.repliable[aria-expanded="false"]::before { transform: rotate(-90deg); }
+.separateur.repliable:hover { color: var(--encre); }
+.tuiles[hidden] { display: none; } /* (sinon « display: grid » l'emporterait) */
+/* Pastille « achats à ta portée » du titre Communication. */
+.separateur .compte {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 4px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: var(--billet);
+  color: #fff;
+  font-size: 11px;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.separateur .compte[hidden] { display: none; }
 
 .tuiles {
   display: grid;

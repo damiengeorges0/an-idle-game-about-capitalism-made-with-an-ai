@@ -12,33 +12,73 @@
 // Dock : les bâtiments
 // ---------------------------------------------------------------------
 
+// Les paliers repliés dans le dock (leurs id). Quand un palier s'ouvre,
+// ceux d'au moins deux paliers plus tôt se replient tout seuls (au
+// palier 4, on construit rarement des mines de fer) : la Communication,
+// en bas du dock, remonte dans l'écran. Un clic sur le titre d'un palier
+// le rouvre ou le replie. (Pas sauvegardé : un réglage d'affichage.)
+const paliersReplies = new Set();
+let palierDuRepli = null; // le palier pour lequel le repli automatique a été fait
+
+function replierVieuxPaliers() {
+  if (palierDuRepli === etatJeu.palier) return;
+  // Nouvelle partie (le palier a baissé) : tout est rouvert.
+  const position = DONNEES.paliers.findIndex(function (p) { return p.id === etatJeu.palier; });
+  const avant = DONNEES.paliers.findIndex(function (p) { return p.id === palierDuRepli; });
+  if (palierDuRepli === null || position < avant) paliersReplies.clear();
+  palierDuRepli = etatJeu.palier;
+  // (Sauf le palier du bâtiment choisi comme outil : sa vignette
+  // sélectionnée resterait cachée.)
+  const palierOutil = (outilChoisi && DONNEES.batiments[outilChoisi]) ? DONNEES.batiments[outilChoisi].palier : null;
+  DONNEES.paliers.forEach(function (palier, i) {
+    if (i <= position - 2 && palier.id !== palierOutil) paliersReplies.add(palier.id);
+  });
+}
+
 // Une vignette par bâtiment disponible, rangées par palier, puis les
 // outils « Démolir » et « Annuler ».
 function construireBoutique() {
   const zone = document.getElementById("boutique");
   zone.innerHTML = "";
+  replierVieuxPaliers();
 
   let palierPrecedent = null;
   let groupe = null;
   for (const idBatiment of batimentsDisponibles(etatJeu)) {
     const batiment = DONNEES.batiments[idBatiment];
 
-    // Un petit séparateur au début de chaque palier.
+    // Au début de chaque palier, son titre : un bouton qui replie ou
+    // rouvre ses vignettes (▾ ouvert, ▸ replié, voir style.css).
     if (batiment.palier !== palierPrecedent) {
-      palierPrecedent = batiment.palier;
-      const titre = document.createElement("p");
-      titre.className = "separateur";
-      titre.textContent = nomPalier(batiment.palier);
+      const idPalier = batiment.palier;
+      palierPrecedent = idPalier;
+      const titre = document.createElement("button");
+      titre.className = "separateur repliable avec-aide";
+      titre.textContent = nomPalier(idPalier);
+      titre.setAttribute("aria-controls", "tuiles-palier-" + idPalier);
       // L'aide du dock (construire, voisinage) est dans son infobulle.
-      titre.tabIndex = 0;
-      titre.classList.add("avec-aide");
       definirInfobulle(titre, function () {
-        return "<p>" + T.aideBoutique + "</p><p class=\"aide\">" + T.aideVoisinage + "</p>";
+        return "<p>" + T.aideBoutique + "</p><p class=\"aide\">" + T.aideVoisinage + "</p>" +
+          "<p class=\"aide\">" + T.aideRepliPalier + "</p>";
       });
       zone.appendChild(titre);
       groupe = document.createElement("div");
       groupe.className = "tuiles";
+      groupe.id = "tuiles-palier-" + idPalier;
       zone.appendChild(groupe);
+
+      const vignettes = groupe;
+      const montrer = function () {
+        const replie = paliersReplies.has(idPalier);
+        vignettes.hidden = replie;
+        titre.setAttribute("aria-expanded", String(!replie));
+      };
+      titre.onclick = function () {
+        if (paliersReplies.has(idPalier)) paliersReplies.delete(idPalier);
+        else paliersReplies.add(idPalier);
+        montrer();
+      };
+      montrer();
     }
 
     const bouton = document.createElement("button");
@@ -244,6 +284,11 @@ function construireCommunication() {
   const titre = document.createElement("p");
   titre.className = "separateur";
   titre.textContent = T.communication;
+  // Le nombre d'achats payables, en pastille (voir mettreAJourCommunication) ;
+  // les lecteurs d'écran lisent la phrase cachée à côté.
+  titre.insertAdjacentHTML("beforeend",
+    ' <span class="compte" id="compte-communication" aria-hidden="true" hidden></span>' +
+    '<span class="sr-only" id="compte-communication-lu"></span>');
   definirInfobulle(titre, function () { return T.aideCommunication; });
   titre.tabIndex = 0;
   titre.classList.add("avec-aide");
@@ -325,6 +370,7 @@ function effetsAchat(achat) {
 // Achats faits : vignette désactivée, « Acquis ✓ » à la place du prix.
 // Trop chers : grisés, comme dans le dock.
 function mettreAJourCommunication() {
+  let payables = 0;
   for (const idAchat of greenwashingDisponibles(etatJeu)) {
     const bouton = document.getElementById("achat-" + idAchat);
     if (!bouton) continue; // sécurité : vignette absente
@@ -334,9 +380,17 @@ function mettreAJourCommunication() {
     bouton.disabled = achete;
     bouton.classList.toggle("achete", achete);
     bouton.classList.toggle("trop-cher", !achete && etatJeu.argent < achat.prix);
+    if (!achete && etatJeu.argent >= achat.prix) payables++;
     document.getElementById("prix-achat-" + idAchat).textContent =
       achete ? T.greenwashingAchete : formaterArgent(achat.prix);
   }
+
+  // La pastille du titre : combien d'achats le joueur peut payer.
+  const compte = document.getElementById("compte-communication");
+  if (!compte) return; // (pas encore de Communication)
+  if (compte.hidden !== (payables === 0)) compte.hidden = payables === 0;
+  ecrire("compte-communication", String(payables));
+  ecrire("compte-communication-lu", payables > 0 ? remplir(T.achatsPayables, { n: payables }) : "");
 }
 
 

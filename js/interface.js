@@ -494,6 +494,9 @@ function verifierNouveauPalier() {
     for (const idBatiment of batimentsDisponibles(etatJeu)) {
       if (DONNEES.batiments[idBatiment].palier <= ancien) continue;
       const tuile = document.getElementById("outil-" + idBatiment);
+      // (Pas pour un palier replié d'office, s'il en est venu plusieurs
+      // d'un coup : l'animation attendrait sa réouverture.)
+      if (tuile.closest(".tuiles[hidden]")) continue;
       tuile.style.animationDelay = delai + "ms";
       tuile.classList.add("nouveaute");
       tuile.addEventListener("animationend", function () { tuile.classList.remove("nouveaute"); }, { once: true });

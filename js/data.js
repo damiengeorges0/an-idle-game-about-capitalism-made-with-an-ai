@@ -1067,6 +1067,8 @@ const DONNEES = {
     jaugeMasquee: "Neutralité carbone 2090 : en bonne voie ✓",
     communication: "Communication",
     aideCommunication: "Pour une image plus verte. La pollution, elle, ne change pas.",
+    achatsPayables: "Achats à ta portée : {n}",
+    aideRepliPalier: "Clique sur le titre d'un palier pour replier ou rouvrir ses bâtiments.",
     greenwashingAchete: "Acquis ✓",
     effetAffichage: "Jauge affichée : −{n} %",
     effetSeuil: "La fin arrive à {n} % de pollution au lieu de 100 %",

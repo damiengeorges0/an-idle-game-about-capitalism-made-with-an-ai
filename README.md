@@ -8,7 +8,7 @@ Une partie dure environ 45 minutes. Elle se termine quand la jauge de pollution 
 
 ## Comment jouer
 
-- **Construire :** choisis un bâtiment à gauche, puis clique sur une case de la grille. Garde le bouton appuyé pour couvrir une zone. Glisse un bâtiment posé pour le déplacer. Clic droit ou Échap pour reposer l'outil. Sans glisser : clic droit sur un bâtiment, « Déplacer », puis clic sur la case d'arrivée.
+- **Construire :** choisis un bâtiment à gauche, puis clique sur une case de la grille. Garde le bouton appuyé pour couvrir une zone. Glisse un bâtiment posé pour le déplacer. Clic droit ou Échap pour reposer l'outil. Sans glisser : clic droit sur un bâtiment, « Déplacer », puis clic sur la case d'arrivée. Un clic sur le titre d'un palier replie ses bâtiments (les vieux paliers se replient tout seuls).
 - **Au clavier :** Tab jusqu'à la grille, les flèches promènent le curseur, Entrée construit ou choisit, Suppr démolit, la touche Menu (ou Maj+F10) ouvre le menu du bâtiment.
 - **Infos :** survole n'importe quoi pour une infobulle ; clique sur un bâtiment ou un produit pour tous les détails.
 - **Voisinage :** certains bâtiments accélèrent leurs voisins (▲), d'autres les polluent (▼). Quand un bâtiment est choisi, les cases vides montrent la vitesse qu'il y aurait.

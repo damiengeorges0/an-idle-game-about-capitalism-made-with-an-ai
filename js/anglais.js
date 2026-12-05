@@ -513,6 +513,8 @@ const DONNEES_EN = {
     jaugeMasquee: "Net zero by 2090: on track ✓",
     communication: "Communications",
     aideCommunication: "For a greener image. The pollution, however, stays the same.",
+    achatsPayables: "Purchases you can afford: {n}",
+    aideRepliPalier: "Click a tier's title to collapse or expand its buildings.",
     greenwashingAchete: "Acquired ✓",
     effetAffichage: "Displayed gauge: −{n}%",
     effetSeuil: "The end comes at {n}% pollution instead of 100%",
