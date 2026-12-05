@@ -279,18 +279,64 @@ const DONNEES = {
   // masqueJauge : la jauge est remplacée par un slogan (textes.jaugeMasquee).
   // bonusDemande : les clients aiment le vert (0.05 = +5 % de demande
   //   pour tous les produits).
+  // Ce qu'on VOIT à l'écran une fois l'achat fait (facultatif) :
+  // logoVert : le logo de l'entreprise (barre du haut) et la fumée des
+  //   cheminées deviennent verts. La pollution, elle, ne change pas.
+  // ouvreRapport : ajoute à côté de la maquette un rapport qu'on peut
+  //   ouvrir et lire (pages dans « rapportRSE » plus bas).
+  // compteARebours : ajoute à côté de la maquette un badge qui compte
+  //   les jours jusqu'à cette date (année-mois-jour).
   // L'ORDRE de cette liste est l'ordre d'affichage.
   greenwashing: {
     logo_vert:       { nom: "Logo vert", icone: "🌿",                   palier: 1, prix: 1000,
                        description: "Le même logo, mais en vert.",
-                       reductionAffichee: 0.3, jaugeVerte: true, bonusDemande: 0.05 },
+                       reductionAffichee: 0.3, jaugeVerte: true, bonusDemande: 0.05,
+                       logoVert: true },
     rapport_rse:     { nom: "Rapport RSE de 200 pages", icone: "📘",    palier: 2, prix: 10000,
                        description: "Personne ne le lira. C'est le but.",
-                       reductionAffichee: 0.4, bonusDemande: 0.05 },
+                       reductionAffichee: 0.4, bonusDemande: 0.05,
+                       ouvreRapport: true },
     neutralite_2090: { nom: "« Neutralité carbone 2090 »", icone: "🌍", palier: 3, prix: 60000,
                        description: "Un engagement ferme, pour dans très longtemps.",
-                       masqueJauge: true, bonusDemande: 0.1 }
+                       masqueJauge: true, bonusDemande: 0.1,
+                       compteARebours: "2090-01-01" }
   },
+
+  // --- Le rapport RSE ---------------------------------------------------
+  // Les pages du rapport qu'on ouvre depuis la vitrine (achat « ouvreRapport »).
+  // Une page = son numéro (affiché en bas), un titre et des lignes. Les mots entre accolades sont
+  // remplacés par les VRAIS chiffres de la partie :
+  //   {entreprise} {annee} {fortune} {vendus} {batiments} {cheminees}
+  //   {duree} {pollutionAffichee} {pollutionReelle} {dons} {monnaie}
+  // image (facultatif) : quelques émojis en grand, comme une illustration.
+  // annexe: true : la page est imprimée « en blanc sur blanc » (texte
+  //   très pâle, il faut le sélectionner pour bien le lire).
+  rapportRSE: [
+    { numero: 1, titre: "Rapport de responsabilité sociétale {annee}",
+      image: "🌳 🌳 🌳",
+      lignes: ["{entreprise}",
+               "200 pages d'engagements sincères.",
+               "Imprimé sur papier recyclé à 3 %."] },
+    { numero: 2, titre: "Le mot du Président",
+      lignes: ["Chères parties prenantes,",
+               "Cette année encore, nous avons placé la planète au cœur de notre stratégie. Juste à côté de la fortune, qui atteint {fortune} {monnaie}.",
+               "La richesse ruisselle. Patience : elle finira bien par arriver en bas."] },
+    { numero: 3, titre: "Nos chiffres clés",
+      lignes: ["{vendus} produits vendus : autant de sourires.",
+               "{batiments} sites industriels, dont {cheminees} équipés de cheminées dernier cri.",
+               "Pollution mesurée : {pollutionAffichee} (mesurée par nos soins).",
+               "Arbres plantés : 3 (photo en couverture)."] },
+    { numero: 4, titre: "Notre engagement social",
+      lignes: ["Dons aux associations : {dons} {monnaie}, soit 0,01 % de la fortune. Chaque centime compte.",
+               "Satisfaction des salariés : 100 % (sondage réalisé par la direction).",
+               "{duree} d'activité sans un seul jour de grève, faute de syndicat."] },
+    { numero: "5 à 186", titre: "Pages 5 à 186",
+      lignes: ["Laissées blanches pour économiser le papier."] },
+    { numero: 187, titre: "Annexe, page 187",
+      annexe: true,
+      lignes: ["Pollution réelle : {pollutionReelle}.",
+               "Cette page n'existe pas."] }
+  ],
 
   // --- Annonces --------------------------------------------------------
   // Messages affichés une seule fois, quand la pollution mondiale (en
@@ -380,6 +426,21 @@ const DONNEES = {
   // par le texte « monnaie » ci-dessous.
   textes: {
     titre: "An idle game about capitalism made with an AI",
+    // L'entreprise du joueur, et son logo dans la barre du haut.
+    entreprise: "Trickle Down Industries",
+    aideLogo: "La richesse ruisselle. Un jour.",
+    aideLogoVert: "Le même logo, mais en vert. Les cheminées aussi, d'ailleurs.",
+    // La vitrine des communications, à côté de la maquette.
+    vitrine: "Communication de l'entreprise",
+    etiquetteRapport: "Rapport RSE",
+    aideRapport: "200 pages. Clique pour le lire, personne ne le saura.",
+    pageRapport: "p. {n} / 200",
+    pagePrecedente: "Page précédente",
+    pageSuivante: "Page suivante",
+    fermerRapport: "Refermer (soulagé)",
+    compteARebours: "J−{n}",
+    aideCompteARebours: "Neutralité carbone le {date}. Engagement ferme. Encore {n} jours à tenir.",
+    compteAReboursFini: "Neutralité carbone : on y est presque.",
     monnaie: "$",
     argent: "Argent",
     fortune: "Fortune",

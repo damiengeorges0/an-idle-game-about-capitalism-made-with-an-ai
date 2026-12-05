@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>An idle game about capitalism made with an AI</title>
-  <!-- « ?v=11 » : numéro de version. À augmenter à chaque mise à jour du jeu,
+  <!-- « ?v=12 » : numéro de version. À augmenter à chaque mise à jour du jeu,
        pour que les navigateurs reprennent les nouveaux fichiers au lieu de
        garder les anciens en mémoire (sinon un vieux style.css avec un
        nouveau JavaScript peut casser l'affichage). -->
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -18,7 +18,22 @@
 
   <!-- Barre du haut : argent, progression vers le prochain palier, pollution -->
   <header id="hud">
-    <h1 id="titre"></h1>
+    <!-- Le titre du jeu, pour les lecteurs d'écran ; à l'écran, c'est
+         le logo de l'entreprise du joueur (vitrine.js le passe au vert). -->
+    <h1 id="titre" class="sr-only"></h1>
+    <div id="logo-entreprise">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <!-- une pièce, et la richesse qui « ruisselle » en trois gouttes -->
+        <circle class="piece" cx="16" cy="11" r="8.5"/>
+        <text x="16" y="15" text-anchor="middle">$</text>
+        <path class="goutte" d="M10 21.5c-1.2 2-1.8 3-1.8 3.8a1.8 1.8 0 0 0 3.6 0c0-.8-.6-1.8-1.8-3.8z"/>
+        <path class="goutte" d="M16 22.5c-1.2 2-1.8 3-1.8 3.8a1.8 1.8 0 0 0 3.6 0c0-.8-.6-1.8-1.8-3.8z"/>
+        <path class="goutte" d="M22 21.5c-1.2 2-1.8 3-1.8 3.8a1.8 1.8 0 0 0 3.6 0c0-.8-.6-1.8-1.8-3.8z"/>
+        <!-- la feuille, montrée seulement avec le logo vert -->
+        <path class="feuille" d="M22.5 6.5c1-4 5-5.5 8.5-5.5c0 3.5-1.5 7.5-5.5 8.5c-1.5.4-3-.5-3-3z"/>
+      </svg>
+      <span id="nom-entreprise"></span>
+    </div>
 
     <div id="bloc-argent" class="compteur">
       <strong id="argent"></strong>
@@ -55,6 +70,8 @@
         <div id="grille"></div>
         <!-- Les bâtiments, dessinés à plat par-dessus la grille (voir grille.js). -->
         <div id="batiments" aria-hidden="true"></div>
+        <!-- La vitrine : ce que la Communication achetée montre (vitrine.js). -->
+        <div id="vitrine" role="group" hidden></div>
       </div>
       <button id="agrandir"></button>
 
@@ -95,6 +112,21 @@
     <div class="boutons"><button id="bilan-ok" class="principal"></button></div>
   </dialog>
 
+  <!-- Le rapport RSE, qu'on feuillette (vitrine.js) -->
+  <dialog id="rapport" aria-labelledby="rapport-titre">
+    <div id="rapport-feuille">
+      <p id="rapport-image" aria-hidden="true"></p>
+      <h2 id="rapport-titre"></h2>
+      <div id="rapport-lignes"></div>
+      <p id="rapport-numero"></p>
+    </div>
+    <div class="boutons">
+      <button id="rapport-precedent"></button>
+      <button id="rapport-suivant"></button>
+      <button id="rapport-fermer" class="principal"></button>
+    </div>
+  </dialog>
+
   <!-- Écran de fin (pollution à 100 %) : on ne peut pas le fermer -->
   <dialog id="fin">
     <h2 id="fin-titre"></h2>
@@ -107,14 +139,15 @@
   </dialog>
 
   <!-- Les scripts, dans cet ordre : chacun utilise ceux d'avant. -->
-  <script src="js/data.js?v=11"></script>
-  <script src="js/etat.js?v=11"></script>
-  <script src="js/moteur.js?v=11"></script>
-  <script src="js/sauvegarde.js?v=11"></script>
-  <script src="js/interface.js?v=11"></script>
-  <script src="js/effets.js?v=11"></script>
-  <script src="js/grille.js?v=11"></script>
-  <script src="js/panneaux.js?v=11"></script>
-  <script src="js/main.js?v=11"></script>
+  <script src="js/data.js?v=12"></script>
+  <script src="js/etat.js?v=12"></script>
+  <script src="js/moteur.js?v=12"></script>
+  <script src="js/sauvegarde.js?v=12"></script>
+  <script src="js/interface.js?v=12"></script>
+  <script src="js/effets.js?v=12"></script>
+  <script src="js/grille.js?v=12"></script>
+  <script src="js/panneaux.js?v=12"></script>
+  <script src="js/vitrine.js?v=12"></script>
+  <script src="js/main.js?v=12"></script>
 </body>
 </html>

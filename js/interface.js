@@ -371,8 +371,8 @@ function afficherBilan(bilan) {
 function afficherFin(pendantAbsence, siNouvellePlanete) {
   annulerGeste(); // grille.js : un glisser en cours est abandonné
 
-  // Les autres fenêtres (confirmation, bilan) n'ont plus de sens.
-  for (const id of ["confirmation", "bilan"]) {
+  // Les autres fenêtres (confirmation, bilan, rapport) n'ont plus de sens.
+  for (const id of ["confirmation", "bilan", "rapport"]) {
     const autre = document.getElementById(id);
     if (autre.open) autre.close();
   }
@@ -438,7 +438,7 @@ function initialiserInterface(etat, palierDejaAnnonce) {
 
   // Textes fixes de la page, lus dans la config.
   document.title = T.titre;
-  document.getElementById("titre").textContent = T.titre;
+  document.getElementById("titre").textContent = T.titre; // lu par les lecteurs d'écran
   document.getElementById("icone-pollution").textContent = T.iconePollution;
   document.getElementById("confirmation-oui").textContent = T.oui;
   document.getElementById("confirmation-non").textContent = T.non;
@@ -467,6 +467,7 @@ function initialiserInterface(etat, palierDejaAnnonce) {
   document.getElementById("agrandir").onclick = clicAgrandir; // grille.js
   construireBoutique(); // panneaux.js
   construireCommunication(); // panneaux.js
+  construireVitrine();  // vitrine.js
   construireVente();    // panneaux.js
   afficherDetails();    // panneaux.js
   afficherAide(T.aideDepart);
@@ -658,6 +659,7 @@ function mettreAJourAffichage() {
   mettreAJourGrille();       // grille.js
   mettreAJourBoutique();     // panneaux.js
   mettreAJourCommunication(); // panneaux.js
+  mettreAJourVitrine();      // vitrine.js
   mettreAJourVente();        // panneaux.js
   mettreAJourProgression();  // panneaux.js
 }

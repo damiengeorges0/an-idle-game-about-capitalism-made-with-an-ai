@@ -99,11 +99,38 @@ button:disabled { cursor: default; }
   padding: 10px 18px;
 }
 
-#titre {
-  margin: 0 8px 0 0;
-  max-width: 190px;
-  font: 600 13px/1.2 var(--chiffres);
-  color: var(--encre-douce);
+/* Le logo de l'entreprise du joueur : doré (la richesse qui ruisselle),
+   puis vert après l'achat « Logo vert » (classe .logo-vert sur la page,
+   voir vitrine.js). Seule la couleur change, comme dans la vraie vie. */
+#logo-entreprise {
+  --couleur-logo: #a7812a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 8px;
+  border-radius: 10px;
+  color: var(--couleur-logo);
+  transition: color 0.8s;
+}
+.logo-vert #logo-entreprise { --couleur-logo: #2f8f5b; }
+#logo-entreprise svg { width: 40px; height: 40px; flex: none; overflow: visible; }
+#logo-entreprise .piece { fill: currentColor; }
+#logo-entreprise text { font: 700 11px var(--chiffres); fill: #fff; }
+#logo-entreprise .goutte { fill: currentColor; opacity: 0.8; }
+#logo-entreprise .feuille { fill: #5cbf6e; opacity: 0; transform-origin: 23px 8px; scale: 0.3; transition: opacity 0.5s, scale 0.6s cubic-bezier(0.34, 1.6, 0.64, 1); }
+.logo-vert #logo-entreprise .feuille { opacity: 1; scale: 1; }
+#nom-entreprise {
+  max-width: 120px;
+  font: 700 15px/1.05 var(--chiffres);
+  letter-spacing: 0.02em;
+}
+/* Les gouttes tombent doucement, l'une après l'autre. */
+#logo-entreprise .goutte { animation: ruisseler 3s ease-in infinite; }
+#logo-entreprise .goutte:nth-of-type(2) { animation-delay: 1s; }
+#logo-entreprise .goutte:nth-of-type(3) { animation-delay: 2s; }
+@keyframes ruisseler {
+  0%, 60% { translate: 0 0; opacity: 0.8; }
+  100%    { translate: 0 5px; opacity: 0; }
 }
 
 .compteur {
@@ -657,6 +684,9 @@ button:disabled { cursor: default; }
   opacity: 0;
 }
 .fumee.sale { background: rgba(72, 64, 58, 0.75); }
+/* Avec le logo vert, la fumée aussi est verte. Elle pollue autant. */
+.logo-vert .fumee { background: rgba(176, 226, 170, 0.85); }
+.logo-vert .fumee.sale { background: rgba(64, 112, 58, 0.75); }
 .actif .fumee, .tuile.selectionne .fumee, .tuile:hover .fumee, .entete-details .fumee {
   animation: fumer 2.4s linear infinite;
 }
@@ -1147,6 +1177,70 @@ dialog button:hover { background: #f1f3f2; }
 dialog button.principal { background: var(--encre); border-color: var(--encre); color: #fff; }
 dialog button.principal:hover { background: #33444a; }
 
+/* La vitrine, en haut à gauche de la maquette : ce que la Communication
+   achetée montre (le rapport RSE à lire, le compte à rebours). */
+#vitrine {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2; /* devant le calque des bâtiments */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+#vitrine[hidden], .objet-vitrine[hidden] { display: none; }
+.objet-vitrine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: var(--verre);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(31, 42, 46, 0.12);
+  font: 600 14px var(--chiffres);
+  color: var(--encre);
+  animation: arriver-vitrine 0.5s cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+.objet-vitrine .icone { font-size: 24px; line-height: 1; }
+/* Le rapport : un livre qu'on a envie d'ouvrir (ou pas). */
+.objet-vitrine.rapport { cursor: pointer; transition: transform 0.15s, background 0.15s; }
+.objet-vitrine.rapport:hover { background: #fff; transform: translateY(-2px) rotate(-3deg); }
+@keyframes arriver-vitrine {
+  from { scale: 0.3; opacity: 0; }
+  to   { scale: 1; opacity: 1; }
+}
+
+/* Le rapport RSE : une feuille de papier glacé, très « corporate ». */
+#rapport { width: min(440px, 92vw); max-width: none; background: #fbfaf5; }
+#rapport-feuille {
+  min-height: 250px;
+  padding: 18px 20px 10px;
+  border-top: 6px solid #2f8f5b;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(31, 42, 46, 0.15);
+  font-family: Georgia, "Times New Roman", serif;
+  display: flex;
+  flex-direction: column;
+}
+#rapport-image { margin: 0 0 6px; font-size: 36px; text-align: center; letter-spacing: 6px; }
+#rapport-titre { font: 600 22px/1.2 Georgia, "Times New Roman", serif; color: #2f8f5b; }
+#rapport-lignes { flex: 1; }
+#rapport-lignes p { margin: 0 0 10px; }
+#rapport-numero { margin: 6px 0 0; text-align: right; font: 13px var(--chiffres); color: var(--encre-douce); }
+/* L'annexe « imprimée en blanc sur blanc » : il faut sélectionner le
+   texte pour le lire. C'est une blague, mais le texte reste lisible
+   une fois sélectionné et les lecteurs d'écran le lisent normalement. */
+#rapport-feuille.annexe #rapport-titre,
+#rapport-feuille.annexe #rapport-lignes { color: #f0efe8; }
+#rapport-feuille.annexe ::selection { background: var(--encre); color: #fff; }
+#rapport .boutons button:disabled, #rapport .boutons button:disabled:hover { opacity: 0.35; cursor: default; background: #fff; }
+#rapport-precedent, #rapport-suivant { font-size: 18px; padding: 4px 14px; }
+#rapport-suivant { margin-right: auto; }
+
 /* Écran de fin : un ciel brun, une planète finie. */
 #fin { max-width: 500px; text-align: center; }
 #fin::backdrop { background: rgba(70, 48, 25, 0.82); }
@@ -1166,7 +1260,7 @@ dialog button.principal:hover { background: #33444a; }
   /* La grille est sous le dock : glisser vers le bas emmène le bâtiment. */
   .tuiles:not(.outils) .tuile { touch-action: pan-x; }
   #hud { flex-wrap: wrap; }
-  #titre { display: none; }
+  #nom-entreprise { display: none; }
 }
 
 /* Moins d'animations (réglage du système, ou bouton ✨ de la barre du
