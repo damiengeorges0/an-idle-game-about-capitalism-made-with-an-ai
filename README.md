@@ -16,7 +16,7 @@ Une partie dure environ 45 minutes. Elle se termine quand la jauge de pollution 
 - **Progresser :** la fortune débloque les paliers 2, 3 et 4, avec de nouvelles matières, de nouveaux bâtiments, l'électronique puis l'intelligence artificielle.
 - **Finir :** la planète meurt quand la pollution atteint 100 % (la une du journal change selon ta façon de jouer). Tu peux aussi accepter l'offre de rachat d'un fonds d'investissement, ou t'acheter un billet pour Mars.
 - **Satire :** greenwashing pour maquiller la jauge, bureau marketing pour créer des besoins, nouvelles versions de produits pour rendre les anciennes invendables.
-- L'usine tourne aussi onglet fermé (jusqu'à 8 h), et la partie est sauvegardée dans le navigateur.
+- L'usine tourne aussi onglet fermé (jusqu'à 8 h), et la partie est sauvegardée dans le navigateur. Pendant ton absence, elle se met en pause à 95 % de pollution : la fin se joue toujours devant toi.
 - Le bouton 🔊 en haut à droite règle le volume de la musique d'ascenseur et des bruitages, ou coupe tout (sons fabriqués par le navigateur, sans fichier son).
 - Le bouton ✨ en haut à droite règle les animations (comme le système, activées ou désactivées).
 

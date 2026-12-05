@@ -254,9 +254,14 @@ function calculerVitesses(etat) {
 // - pendant le jeu, quand le navigateur a ralenti la page (onglet caché) ;
 // - au chargement, pour les gains hors ligne.
 // Le temps rattrapé est plafonné à DONNEES.partie.absenceMaxMs.
-// Renvoie un bilan : { dureeMs, ticks, plafonne, argentGagne, pollutionAjoutee }
-// ("ticks" compte les ticks écoulés, même ceux sautés après la fin de partie).
-function rattraperTemps(etat, maintenant) {
+// "enAbsence" : le joueur n'était pas là (onglet caché, page fermée,
+// ordinateur en veille). L'usine s'arrête alors quand la pollution
+// atteint DONNEES.partie.pollutionMaxAbsence : la fin du monde se joue
+// toujours devant le joueur, jamais pendant qu'il dort.
+// Renvoie un bilan : { dureeMs, ticks, plafonne, pause, argentGagne, pollutionAjoutee }
+// ("ticks" compte les ticks écoulés, même ceux sautés après la fin de
+// partie ou pendant la pause ; "pause" : l'usine s'est arrêtée en route).
+function rattraperTemps(etat, maintenant, enAbsence) {
   const dureeTick = DONNEES.partie.dureeTickMs;
   const argentAvant = etat.argent;
   const pollutionAvant = etat.pollution;
@@ -279,9 +284,17 @@ function rattraperTemps(etat, maintenant) {
   // Vitesses et demande sont calculées une fois pour toute la série.
   const ticks = Math.floor((maintenant - etat.dernierTick) / dureeTick);
   const conditions = preparerTicks(etat);
-  // On s'arrête au tick exact où la partie se termine (même pendant une
-  // absence) : la fortune est comptée jusqu'à ce moment-là.
+  // On s'arrête au tick exact où la partie se termine : la fortune est
+  // comptée jusqu'à ce moment-là. Pendant une absence, on s'arrête plus
+  // tôt, à la limite de pollution (le temps restant est perdu, comme
+  // au-delà de absenceMaxMs).
+  const limite = enAbsence === true ? DONNEES.partie.pollutionMaxAbsence : Infinity;
+  let pause = false;
   for (let i = 0; i < ticks && !etat.terminee; i++) {
+    if (etat.pollution >= limite) {
+      pause = true;
+      break;
+    }
     avancerUnTick(etat, conditions);
   }
 
@@ -294,6 +307,7 @@ function rattraperTemps(etat, maintenant) {
     dureeMs: ecart,
     ticks: ticks,
     plafonne: plafonne,
+    pause: pause,
     argentGagne: etat.argent - argentAvant,
     pollutionAjoutee: etat.pollution - pollutionAvant
   };

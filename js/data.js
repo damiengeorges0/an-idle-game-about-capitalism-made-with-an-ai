@@ -37,6 +37,9 @@ const DONNEES = {
     intervalleSauvegardeMs: 30000,      // sauvegarde automatique toutes les 30 s
     absenceMaxMs: 8 * 60 * 60 * 1000,   // gains hors ligne plafonnés à 8 h
     absenceMinBilanMs: 60 * 1000,       // bilan affiché seulement après 1 min d'absence
+    // Pendant une absence, l'usine s'arrête quand la pollution atteint
+    // ce niveau (sur pollutionMax) : la fin se joue devant le joueur.
+    pollutionMaxAbsence: 95,
 
     // Historique de la partie (la courbe de l'écran de fin)
     ticksParPointHistorique: 60,  // un point (fortune, pollution) par minute de jeu
@@ -1113,6 +1116,7 @@ const DONNEES = {
     bilanTexte: "Ton usine a tourné toute seule pendant {duree}. Gain : {montant} {monnaie}.",
     bilanPollution: "Pollution mondiale : +{n} %.",
     bilanPlafond: "(Les gains hors ligne sont limités à {duree}.)",
+    bilanPause: "À {n} % de pollution, l'usine s'est mise en pause : la fin du monde, ça se regarde en direct.",
     bilanOk: "Reprendre la partie",
     sauvegardeIllisible: "Sauvegarde illisible : une nouvelle partie commence. (Une copie de l'ancienne a été gardée.)",
     sauvegardeImpossible: "Impossible de sauvegarder dans ce navigateur : quitte la navigation privée, sinon la partie sera perdue à la fermeture de l'onglet.",

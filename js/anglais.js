@@ -591,6 +591,7 @@ const DONNEES_EN = {
     bilanTexte: "Your factory ran on its own for {duree}. Earnings: {monnaie}{montant}.",
     bilanPollution: "Global pollution: +{n}%.",
     bilanPlafond: "(Offline earnings are capped at {duree}.)",
+    bilanPause: "At {n}% pollution, the factory paused itself: the end of the world is best watched live.",
     boutonConstruire: "Build",
     boutonDemolir: "Demolish",
     boutonAgrandir: "Expand",

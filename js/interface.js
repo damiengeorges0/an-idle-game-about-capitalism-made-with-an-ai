@@ -369,7 +369,11 @@ function afficherBilan(bilan) {
       n: Math.floor(bilan.pollutionAjoutee / DONNEES.partie.pollutionMax * 1000) / 10
     });
   }
-  if (bilan.plafonne) {
+  if (bilan.pause) {
+    texte += " " + remplir(T.bilanPause, {
+      n: Math.round(DONNEES.partie.pollutionMaxAbsence / DONNEES.partie.pollutionMax * 100)
+    });
+  } else if (bilan.plafonne) {
     texte += " " + remplir(T.bilanPlafond, { duree: formaterDuree(DONNEES.partie.absenceMaxMs) });
   }
 

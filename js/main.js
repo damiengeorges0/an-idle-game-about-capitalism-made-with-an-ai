@@ -24,7 +24,7 @@ const etat = chargement.etat || creerEtatInitial();
 //    On note le palier d'avant, pour annoncer ceux débloqués entre-temps.
 const palierAvantAbsence = etat.palier;
 const dejaTerminee = etat.terminee; // partie finie lors d'une visite précédente
-const bilanDepart = rattraperTemps(etat, Date.now());
+const bilanDepart = rattraperTemps(etat, Date.now(), estUneAbsence());
 
 // 3. On construit la page, puis on prévient le joueur si besoin.
 initialiserInterface(etat, palierAvantAbsence);
@@ -94,7 +94,14 @@ function nouvellePlanete() {
 // Bilans d'absence
 // ---------------------------------------------------------------------
 // Un « bilan » est ce que renvoie rattraperTemps() :
-// { dureeMs, ticks, plafonne, argentGagne, pollutionAjoutee }.
+// { dureeMs, ticks, plafonne, pause, argentGagne, pollutionAjoutee }.
+
+// Le temps à rattraper est-il une absence (page fermée, ordinateur en
+// veille) et pas un simple rechargement ? Même seuil que pour le bilan.
+// (Une fonction déclarée avec « function » peut servir avant sa ligne.)
+function estUneAbsence() {
+  return Date.now() - etat.dernierTick >= DONNEES.partie.absenceMinBilanMs;
+}
 
 // Le bilan n'est montré que si l'absence a duré assez longtemps.
 function montrerBilanSiAbsenceLongue(bilan) {
@@ -109,7 +116,7 @@ function montrerBilanSiAbsenceLongue(bilan) {
 // absence (déclarée en haut du fichier) : null = l'onglet est visible.
 
 function bilanVide() {
-  return { dureeMs: 0, ticks: 0, plafonne: false, argentGagne: 0, pollutionAjoutee: 0 };
+  return { dureeMs: 0, ticks: 0, plafonne: false, pause: false, argentGagne: 0, pollutionAjoutee: 0 };
 }
 
 function ajouterAuBilan(total, bilan) {
@@ -118,6 +125,7 @@ function ajouterAuBilan(total, bilan) {
   total.argentGagne += bilan.argentGagne;
   total.pollutionAjoutee += bilan.pollutionAjoutee;
   total.plafonne = total.plafonne || bilan.plafonne;
+  total.pause = total.pause || bilan.pause;
 }
 
 
@@ -133,7 +141,7 @@ function ajouterAuBilan(total, bilan) {
 function boucle() {
   if (etat.terminee) return; // partie finie : plus rien ne bouge
 
-  const bilan = rattraperTemps(etat, Date.now());
+  const bilan = rattraperTemps(etat, Date.now(), absence !== null || estUneAbsence());
   if (bilan.ticks <= 0) return;
 
   // La partie vient de se terminer. Onglet caché ou longue mise en
@@ -172,6 +180,10 @@ document.addEventListener("visibilitychange", function () {
     if (total && !etat.terminee) montrerBilanSiAbsenceLongue(total);
   }
 });
+
+// Page ouverte dans un onglet déjà caché (onglet restauré en arrière-plan) :
+// le joueur n'est pas là, c'est une absence dès le départ.
+if (document.visibilityState === "hidden") absence = bilanVide();
 
 
 // ---------------------------------------------------------------------
