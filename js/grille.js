@@ -4,8 +4,8 @@
 // ---------------------------------------------------------------------
 // La 3D : la grille est une simple grille de div (une par case), que le
 // CSS incline (vue « isométrique », caméra fixe). Dans une case, un
-// bâtiment est un petit volume : un toit et deux murs (les deux côtés
-// qu'on voit), parfois une cheminée. Voir style.css, partie « 3D ».
+// bâtiment est une image rendue en 3D avec Blender (img/batiments/),
+// posée debout et tournée vers nous. Voir style.css, partie « 3D ».
 //
 // Un seul geste, « appuyer – glisser – relâcher », sert à tout :
 // - avec un bâtiment choisi dans le dock : on couvre une zone, puis
@@ -312,7 +312,7 @@ function terminerDeplacement(depart, arrivee) {
 // Un bâtiment en 3D (sert aussi aux vignettes du dock)
 // ---------------------------------------------------------------------
 
-// Icône affichée sur le toit : celle du bâtiment, sinon celle de ce
+// Icône affichée au-dessus du bâtiment : celle du bâtiment, sinon celle de ce
 // qu'il fabrique (recette donnée, ou sa première recette).
 function iconeBatiment(idBatiment, idRecette) {
   const batiment = DONNEES.batiments[idBatiment];
@@ -323,37 +323,49 @@ function iconeBatiment(idBatiment, idRecette) {
   return DONNEES.produits[premier] ? DONNEES.produits[premier].icone || "" : "";
 }
 
-// Hauteur d'un bâtiment (en part de la taille d'une case).
-function hauteurBatiment(batiment) {
-  if (batiment.hauteur) return batiment.hauteur;
-  const forme = DONNEES.formes[batiment.type];
-  return forme ? forme.hauteur : 0.4;
+// Repères de l'image d'un bâtiment (voir « images » dans data.js).
+// Valeurs par défaut si un bâtiment n'a pas encore ses repères.
+function reperesImage(idBatiment) {
+  return DONNEES.images.reperes[idBatiment] || { haut: 0.4, cheminee: null };
 }
 
-// Crée le volume d'un bâtiment :
-// <div class="bat">  toit, mur sud, mur est, (cheminée), enseigne  </div>
-// La couleur et la hauteur passent par des variables CSS (--c, --h).
+// Hauteur du sommet d'un bâtiment à l'écran, au-dessus du coin avant de
+// sa case, en part de la taille d'une case. (L'image fait 1,8 case de
+// large et le coin avant est à 89,64 % de sa hauteur.)
+function hauteurImage(idBatiment) {
+  return (0.8964 - reperesImage(idBatiment).haut) * 1.8;
+}
+
+// Crée un bâtiment. Son dessin est une image (rendue avec Blender), posée
+// debout sur le coin avant de la case et toujours tournée vers nous :
+// <div class="bat">                  occupe la case (garde le 3D)
+//   <div class="sprite">             point d'accroche : le coin avant
+//     <div class="corps">            l'image et ce qui bouge avec elle
+//       <img class="dessin">, barre de progression, fumée, icône
+// Les animations (pousser, s'écraser, respirer) se jouent sur « corps ».
 function creerVolume(idBatiment) {
   const batiment = DONNEES.batiments[idBatiment];
-  const forme = DONNEES.formes[batiment.type] || {};
+  const reperes = reperesImage(idBatiment);
 
   const bat = document.createElement("div");
   bat.className = "bat type-" + batiment.type;
-  bat.style.setProperty("--c", batiment.couleur);
-  bat.style.setProperty("--h", hauteurBatiment(batiment));
+  bat.style.setProperty("--haut", reperes.haut);
 
   let html =
-    '<div class="face toit"></div>' +
-    '<div class="face mur mur-s"><div class="progres"></div></div>' +
-    '<div class="face mur mur-e"></div>';
-  if (forme.cheminee) {
+    '<div class="sprite"><div class="corps">' +
+    '<img class="dessin" alt="" draggable="false" src="' + DONNEES.images.dossier + idBatiment + '.png">';
+  if (batiment.recettes.length > 0) {
+    html += '<span class="piste-progres"><span class="progres"></span></span>';
+  }
+  if (reperes.cheminee) {
     // Les bâtiments qui polluent leurs voisins crachent une fumée plus sombre.
-    html += '<div class="cheminee' + (batiment.pollutionLocale ? " sale" : "") + '">' +
-      '<div class="face toit"></div><div class="face mur mur-s"></div><div class="face mur mur-e"></div>' +
-      '<span class="fumee"></span><span class="fumee"></span>' +
-      "</div>";
+    const style = ' style="left:' + reperes.cheminee[0] * 100 + "%;top:" + reperes.cheminee[1] * 100 + '%"';
+    const classe = "fumee" + (batiment.pollutionLocale ? " sale" : "");
+    html += '<span class="' + classe + '"' + style + "></span>" +
+      '<span class="' + classe + '"' + style + "></span>";
   }
   html += '<span class="enseigne">' + iconeBatiment(idBatiment) + "</span>";
+  html += "</div></div>";
   bat.innerHTML = html;
   return bat;
 }
@@ -426,7 +438,7 @@ function dessinerCase(x, y, zone, budget) {
       }
     }
     // Hauteur du bâtiment de la case : l'étiquette de vitesse se pose au-dessus.
-    div.style.setProperty("--hcase", idBatiment ? hauteurBatiment(DONNEES.batiments[idBatiment]) : 0);
+    div.style.setProperty("--hcase", idBatiment ? hauteurImage(idBatiment) : 0);
     // Nom lu par les lecteurs d'écran (la case ne montre qu'une icône).
     if (idBatiment) div.setAttribute("aria-label", DONNEES.batiments[idBatiment].nom);
     else div.removeAttribute("aria-label");
@@ -462,7 +474,11 @@ function effondrer(div, volume) {
     return;
   }
   volume.classList.add("effondre");
-  volume.addEventListener("animationend", function () { volume.remove(); });
+  // L'animation se joue sur « corps », à l'intérieur : on attend la
+  // fin de « effondre » (et pas celle d'un objet qui s'envolait encore).
+  volume.addEventListener("animationend", function (evenement) {
+    if (evenement.animationName === "effondre") volume.remove();
+  });
   setTimeout(function () { volume.remove(); }, 1000);
   elementEphemere(div, "poussiere grosse");
 }
@@ -545,12 +561,12 @@ function dessinerBatiment(div, x, y, caseGrille, avant, budget) {
   div.classList.toggle("en-attente", caseGrille.enAttente);
   div.classList.toggle("actif", !caseGrille.enAttente);
 
-  // L'icône du toit suit la recette choisie (ex. verre ou bouteille).
+  // L'icône au-dessus du bâtiment suit la recette choisie (ex. verre ou bouteille).
   const enseigne = volume.querySelector(".enseigne");
   const icone = iconeBatiment(caseGrille.batiment, caseGrille.recette);
   if (enseigne.textContent !== icone) enseigne.textContent = icone;
 
-  // Barre de progression sur le mur : quand elle repart à zéro, pas de
+  // Barre de progression devant le socle : quand elle repart à zéro, pas de
   // transition (sinon on la verrait reculer).
   const pourcentage = Math.min(100, (caseGrille.progression / recette.dureeTicks) * 100);
   const progres = volume.querySelector(".progres");
@@ -560,19 +576,20 @@ function dessinerBatiment(div, x, y, caseGrille, avant, budget) {
   progres.style.width = pourcentage + "%";
 
   // Une ou plusieurs fabrications terminées depuis le dernier dessin :
-  // l'objet fabriqué sort du toit, et le bâtiment « respire ».
+  // l'objet fabriqué sort du sommet, et le bâtiment « respire ».
   const nouvelles = (caseGrille.fabrications || 0) - avant.fabrications;
   if (nouvelles > 0 && avant.batiment === caseGrille.batiment && budget.objets > 0 && !mouvementReduit()) {
     budget.objets--;
     const sortie = Object.keys(recette.sorties)[0];
-    const objet = elementEphemere(div, "objet", DONNEES.produits[sortie].icone);
-    objet.style.setProperty("--h", volume.style.getPropertyValue("--h"));
+    // L'objet part du sommet du bâtiment (dans le « sprite », pour qu'il
+    // ne suive pas l'écrasement du bâtiment qui respire).
+    const objet = elementEphemere(volume.querySelector(".sprite"), "objet", DONNEES.produits[sortie].icone);
     // Un léger décalage au hasard : les bâtiments ne battent pas tous en même temps.
     objet.style.animationDelay = Math.floor(Math.random() * 400) + "ms";
     // (animate() plutôt qu'une classe CSS : relancer une classe force le
     // navigateur à recalculer la page, ce qui coûte cher sur 144 cases.)
-    volume.animate(
-      [{ scale: "1 1 1" }, { scale: "1.06 1.06 0.86", offset: 0.35 }, { scale: "1 1 1" }],
+    volume.querySelector(".corps").animate(
+      [{ scale: "1 1" }, { scale: "1.05 0.9", offset: 0.35 }, { scale: "1 1" }],
       { duration: 350, easing: "ease-out" }
     );
   }

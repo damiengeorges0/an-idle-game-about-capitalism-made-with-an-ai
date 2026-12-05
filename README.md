@@ -36,8 +36,10 @@ JavaScript sans framework ni étape de build, commenté en français.
 | `js/grille.js` | La maquette en 3D (CSS, une div par case) et les gestes à la souris. |
 | `js/panneaux.js` | Dock des bâtiments, Communication, menu Vente, panneau Détails. |
 | `style.css` | L'habillage, la 3D et les animations. |
+| `img/batiments/` | Les dessins des bâtiments (une image par bâtiment, fond transparent). |
+| `outils/batiments_blender.py` | Le script Blender qui fabrique ces dessins (modèles, matières, rendu) et mesure leurs repères. |
 | `js/main.js` | Démarrage, boucle de jeu, sauvegarde automatique, fin de partie. |
 
-Pour ajouter un produit, une recette ou un bâtiment, ou pour réécrire un texte, il suffit de modifier `js/data.js` : le moteur ne contient aucune donnée.
+Pour ajouter un produit, une recette ou un bâtiment, ou pour réécrire un texte, il suffit de modifier `js/data.js` : le moteur ne contient aucune donnée. Un nouveau bâtiment a aussi besoin de son dessin : ajoute son modèle dans `outils/batiments_blender.py`, lance le script dans Blender (fonction `rendre`), puis recopie ses repères (`img/batiments/reperes.json`) dans la partie « images » de `js/data.js`.
 
 La conception complète du jeu est dans [CONCEPTION.md](CONCEPTION.md).

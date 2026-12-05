@@ -105,7 +105,7 @@ Règle d'or : rien de la colonne « Plus tard » n'entre dans le code avant que 
 | Pollution, greenwashing, marketing, obsolescence | Employés, grèves, lobbying, procès |
 | Une fin, un score, rejouer | Prestige avec contraintes, succès |
 | Sauvegarde locale + gains hors ligne | Classement en ligne |
-| Maquette 3D en CSS, icônes, animations | Sons, musique |
+| Maquette 3D en CSS, bâtiments dessinés avec Blender, icônes, animations | Sons, musique |
 
 La v1 est « finie » quand une personne qui ne connaît pas le jeu peut faire une partie complète jusqu'à l'écran de fin.
 
@@ -113,12 +113,12 @@ La v1 est « finie » quand une personne qui ne connaît pas le jeu peut faire u
 
 Jeu navigateur en HTML/CSS/JavaScript, sans framework lourd, pour aller vite et pouvoir l'emballer plus tard (Electron ou Tauri) si tu vises Steam.
 
-- **Rendu** : grille en HTML/CSS (une div par case), pas de canvas. Le CSS l'incline en vue isométrique (caméra fixe) ; chaque bâtiment est un petit volume (toit, deux murs, cheminée), sans bibliothèque 3D.
+- **Rendu** : grille en HTML/CSS (une div par case), pas de canvas. Le CSS l'incline en vue isométrique (caméra fixe) ; chaque bâtiment est une image rendue à l'avance avec Blender (style « industriel coloré » : brique, tôle, béton, cheminées rayées, chaque bâtiment garde sa couleur), posée debout sur sa case et tournée vers la caméra. Pas de bibliothèque 3D dans le jeu.
 - **Interface** : le moins de texte possible. Le dock montre des vignettes (bâtiment en 3D + prix), le menu Vente des lignes compactes avec icônes ; recettes, effets et descriptions sont dans les infobulles au survol, et en entier dans le panneau Détails au clic. Les messages passent dans un bandeau en bas de l'écran.
 - **Animations** : construction, démolition, déplacement, objets qui sortent des bâtiments, fumée, compteur d'argent, jauge de pollution ; le ciel jaunit avec la vraie pollution (le greenwashing ne maquille que la jauge). Un bouton règle les animations (comme le système, activées, désactivées).
 - **Données** : recettes, bâtiments et paliers dans un fichier de config, pour ajouter du contenu sans toucher au moteur.
 - **Boucle** : un tick par seconde ; sauvegarde dans le localStorage toutes les 30 secondes.
-- **Publication** : itch.io, lien sous les vidéos. Le fichier `jeu-pour-itch-io.zip` (index.html, style.css, js/) s'envoie comme projet HTML jouable dans le navigateur.
+- **Publication** : itch.io, lien sous les vidéos. Le fichier `jeu-pour-itch-io.zip` (index.html, style.css, js/, img/) s'envoie comme projet HTML jouable dans le navigateur.
 
 Étapes, une par session, chacune testée avant la suivante :
 
@@ -131,5 +131,6 @@ Jeu navigateur en HTML/CSS/JavaScript, sans framework lourd, pour aller vite et 
 7. Écran de fin et score.
 8. Équilibrage, textes ironiques, habillage, agrandissement de la grille. Puis sortie sur itch.io.
 9. Refonte visuelle : maquette 3D isométrique, interface épurée (icônes et infobulles), animations.
+10. Style « usine » : bâtiments modélisés et rendus avec Blender.
 
-État : les étapes 1 à 9 sont faites ; il reste la mise en ligne de la refonte (GitHub Pages) et sur itch.io.
+État : les étapes 1 à 10 sont faites ; il reste la mise en ligne du style « usine » (GitHub Pages) et sur itch.io.

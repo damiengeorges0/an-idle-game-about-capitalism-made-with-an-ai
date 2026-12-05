@@ -82,7 +82,7 @@ const DONNEES = {
   //           seconde, avec dureeTickMs à 1000) au prix de base. Ce qui
   //           n'est pas acheté reste en stock.
   // icone : petit dessin (emoji) qui représente le produit partout dans
-  //         l'interface (toit des bâtiments, menu Vente, recettes).
+  //         l'interface (au-dessus des bâtiments, menu Vente, recettes).
   // venduParDefaut : la case « Vendre » est-elle cochée au départ ?
   //   Un produit coché est vendu automatiquement à chaque tick.
   // versions (facultatif) : les nouvelles versions que le joueur peut
@@ -180,10 +180,12 @@ const DONNEES = {
   //          chaque changement de palier dans cette liste).
   // sigle : texte court (n'est plus affiché depuis la maquette 3D ; gardé
   //         pour ne pas casser une config existante).
-  // icone (facultatif) : dessin affiché sur le toit. Sans icône, on prend
-  //        celle du premier produit de sa première recette.
-  // hauteur (facultatif) : hauteur en 3D, en part de la taille d'une case
-  //        (sinon celle de son type, voir « formes » plus bas).
+  // couleur : couleur principale du dessin. Le jeu ne la lit plus (le
+  //           dessin est une image) ; outils/batiments_blender.py en
+  //           garde une copie : changer les deux, puis refaire l'image.
+  // icone (facultatif) : petite icône affichée au-dessus du bâtiment.
+  //        Sans icône, on prend celle du premier produit de sa première
+  //        recette. (Son dessin, lui, est une image : voir « images » plus bas.)
   // description : petite phrase « communication d'entreprise » (boutique
   //               et panneau Détails).
   // recettes : recettes possibles ; la première est choisie à la pose.
@@ -251,20 +253,20 @@ const DONNEES = {
     electromenager:    { nom: "Atelier d'électroménager", description: "L'innovation au service du pain grillé.",
                          sigle: "Élec.", type: "atelier",    palier: 2, prix: 800, couleur: "#c9a227", recettes: ["lampe", "grille_pain"], pollutionMondiale: 0.00192 },
     bureau_marketing:  { nom: "Bureau marketing", icone: "📣", description: "Vous ne saviez pas que vous en aviez besoin. Nous, si.",
-                         sigle: "Mark.",  type: "support",    palier: 2, hauteur: 0.7, prix: 1200, couleur: "#d36ba6", recettes: [],
+                         sigle: "Mark.",  type: "support",    palier: 2, prix: 1200, couleur: "#d36ba6", recettes: [],
                          bonusDemande: 0.15 },
 
     atelier_boitiers:  { nom: "Atelier de boîtiers", description: "Des boîtiers impossibles à ouvrir, pour votre sécurité. Surtout la nôtre.",
 
                          sigle: "Boît.",  type: "atelier",    palier: 3, prix: 1600, couleur: "#5f6b73", recettes: ["boitier"], pollutionMondiale: 0.0016 },
     usine_ecrans:      { nom: "Usine d'écrans", description: "Des écrans toujours plus grands, pour ne plus voir la fenêtre.",
-                         sigle: "Écran",  type: "atelier",    palier: 3, hauteur: 0.7, prix: 2400, couleur: "#1f8a8a", recettes: ["ecran"], pollutionMondiale: 0.0032,
+                         sigle: "Écran",  type: "atelier",    palier: 3, prix: 2400, couleur: "#1f8a8a", recettes: ["ecran"], pollutionMondiale: 0.0032,
                          bonusVoisins: [{ batiments: ["chaine_hightech"], bonus: 0.15 }] },
     usine_batteries:   { nom: "Usine de batteries", description: "Une autonomie record : 18 mois, puis plus rien.",
                          sigle: "Batt.",  type: "atelier",    palier: 3, prix: 2000, couleur: "#6a994e", recettes: ["batterie"], pollutionMondiale: 0.004,
                          pollutionLocale: 0.1 },
     chaine_hightech:   { nom: "Chaîne high-tech", description: "Le progrès, en série, en couleurs et bientôt en version 2.",
-                         sigle: "Hi-tech", type: "atelier",   palier: 3, hauteur: 0.85, prix: 3200, couleur: "#7b2cbf", recettes: ["ordinateur", "smartphone"], pollutionMondiale: 0.0048 }
+                         sigle: "Hi-tech", type: "atelier",   palier: 3, prix: 3200, couleur: "#7b2cbf", recettes: ["ordinateur", "smartphone"], pollutionMondiale: 0.0048 }
   },
 
   // --- Greenwashing ----------------------------------------------------
@@ -317,13 +319,40 @@ const DONNEES = {
     { seuil: 300000,  texte: "Votre fortune dépasse celle de votre arrière-grand-père, fondateur de l'entreprise. Comme lui, vous êtes parti de rien (et de {argentDepart} {monnaie})." }
   ],
 
-  // --- Apparence 3D des bâtiments, par type ----------------------------
-  // hauteur : hauteur du bâtiment, en part de la taille d'une case.
-  // cheminee : une cheminée sur le toit, qui fume quand le bâtiment tourne.
-  formes: {
-    extracteur: { hauteur: 0.25, cheminee: false },
-    atelier:    { hauteur: 0.5,  cheminee: true },
-    support:    { hauteur: 0.4,  cheminee: false }
+  // --- Images des bâtiments ---------------------------------------------
+  // Chaque bâtiment a son dessin : <dossier><id du bâtiment>.png (image
+  // carrée, fond transparent, rendue avec Blender par outils/batiments_blender.py).
+  // L'image fait 1,8 fois la largeur d'une case ; le coin avant de la case
+  // est au point (50 %, 89,64 %) de l'image.
+  // reperes : mesurés par le script Blender, en part de l'image (0 = bord
+  //   haut ou gauche, 1 = bord bas ou droit) :
+  //   haut : hauteur du point le plus haut du bâtiment (on y pose l'icône) ;
+  //   cheminee : [x, y] du haut de la cheminée, d'où sort la fumée quand le
+  //              bâtiment tourne (null : pas de cheminée, pas de fumée).
+  images: {
+    dossier: "img/batiments/",
+    reperes: {
+      fonderie:          { haut: 0.284, cheminee: [0.704, 0.284] },
+      mine_fer:          { haut: 0.305, cheminee: null },
+      entrepot:          { haut: 0.483, cheminee: null },
+      chaine_hightech:   { haut: 0.209, cheminee: [0.720, 0.212] },
+      puits_petrole:     { haut: 0.483, cheminee: null },
+      carriere_sable:    { haut: 0.507, cheminee: null },
+      bureau_marketing:  { haut: 0.233, cheminee: null },
+      mine_charbon:      { haut: 0.305, cheminee: null },
+      mine_cuivre:       { haut: 0.305, cheminee: null },
+      carriere_silicium: { haut: 0.507, cheminee: null },
+      visserie:          { haut: 0.337, cheminee: [0.704, 0.337] },
+      verrerie:          { haut: 0.297, cheminee: [0.704, 0.297] },
+      assemblage:        { haut: 0.284, cheminee: [0.704, 0.284] },
+      trefilerie:        { haut: 0.310, cheminee: [0.704, 0.310] },
+      plasturgie:        { haut: 0.284, cheminee: [0.704, 0.284] },
+      electromenager:    { haut: 0.284, cheminee: [0.704, 0.284] },
+      atelier_boitiers:  { haut: 0.284, cheminee: [0.704, 0.284] },
+      usine_batteries:   { haut: 0.271, cheminee: [0.704, 0.271] },
+      usine_puces:       { haut: 0.315, cheminee: [0.720, 0.318] },
+      usine_ecrans:      { haut: 0.257, cheminee: [0.720, 0.260] }
+    }
   },
 
   // Noms des types au pluriel (pour « Bonus pour tous les ateliers »).
