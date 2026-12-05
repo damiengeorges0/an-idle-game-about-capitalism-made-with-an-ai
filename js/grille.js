@@ -894,6 +894,20 @@ function terminerDeplacement(depart, arrivee) {
 }
 
 
+// Vitesse qu'aurait le bâtiment de la case « depart » une fois posé sur
+// « arrivee », ou null s'il ne produit rien. On la calcule sur une copie
+// de la grille où le déplacement est déjà fait : le bâtiment ne compte
+// plus à son ancienne place (et, en cas d'échange, l'autre y est).
+function vitesseApresDeplacement(depart, arrivee) {
+  const caseGrille = lireCase(etatJeu, depart.x, depart.y);
+  if (!caseGrille || !caseGrille.recette) return null;
+  const grille = etatJeu.grille.map(function (ligne) { return ligne.slice(); });
+  grille[depart.y][depart.x] = grille[arrivee.y][arrivee.x];
+  grille[arrivee.y][arrivee.x] = caseGrille;
+  return detailVitesse({ grille: grille }, arrivee.x, arrivee.y, caseGrille.batiment).vitesse; // moteur.js
+}
+
+
 // ---------------------------------------------------------------------
 // Un bâtiment (sert aussi aux vignettes du dock)
 // ---------------------------------------------------------------------
@@ -1054,6 +1068,16 @@ function dessinerCase(x, y, zone, budget) {
   } else {
     retirerFantome(emplacement);
     dessinerBatiment(div, emplacement, x, y, caseGrille, avant, budget);
+  }
+
+  // Case visée par un déplacement : la vitesse qu'aurait le bâtiment là
+  // (comme l'aperçu d'une construction), pour bien choisir où le poser.
+  if (div.classList.contains("cible")) {
+    const vitesse = vitesseApresDeplacement(geste.depart, { x: x, y: y });
+    // (Bâtiment de support : pas d'étiquette, pas même la flèche du
+    // bâtiment qui occupe la case, puisqu'il va en partir.)
+    etiquette(emplacement, vitesse === null ? "" : formaterPourcent(vitesse),
+      "apercu-vitesse " + classeVitesse(vitesse || 1));
   }
 
   // L'emplacement reprend les classes de la case dont le CSS des bâtiments
