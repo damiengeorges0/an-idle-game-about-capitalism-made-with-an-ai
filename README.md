@@ -15,7 +15,7 @@ Une partie dure environ 45 minutes. Elle se termine quand la jauge de pollution 
 - **Progresser :** la fortune débloque les paliers 2 et 3, avec de nouvelles matières, de nouveaux bâtiments et l'électronique.
 - **Satire :** greenwashing pour maquiller la jauge, bureau marketing pour créer des besoins, nouvelles versions de produits pour rendre les anciennes invendables.
 - L'usine tourne aussi onglet fermé (jusqu'à 8 h), et la partie est sauvegardée dans le navigateur.
-- Le bouton 🔊 en haut à droite coupe le son (bruitages et musique d'ascenseur, fabriqués par le navigateur, sans fichier son).
+- Le bouton 🔊 en haut à droite règle le volume de la musique d'ascenseur et des bruitages, ou coupe tout (sons fabriqués par le navigateur, sans fichier son).
 - Le bouton ✨ en haut à droite règle les animations (comme le système, activées ou désactivées).
 
 ## Lancer le jeu en local

@@ -895,7 +895,11 @@ const DONNEES = {
     iconeSonCoupe: "🔇",
     sonOui: "Son : activé",
     sonNon: "Son : coupé",
-    aideSon: "Bruitages et musique d'ascenseur. Clique pour changer.",
+    aideSon: "Clique pour régler la musique et les bruitages.",
+    reglagesSon: "Réglages du son",
+    volumeMusique: "Musique",
+    volumeBruitages: "Bruitages",
+    couperSon: "Couper tout le son",
     iconeRapide: "▲",  // sur un bâtiment plus rapide que la normale
     iconeLent: "▼",    // sur un bâtiment ralenti
     aideVoisinage: "Les voisins d'une case sont les 4 cases qui touchent un de ses côtés. Choisis un bâtiment : chaque case vide affiche la vitesse qu'il y aurait.",

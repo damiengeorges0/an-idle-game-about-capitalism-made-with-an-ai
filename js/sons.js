@@ -12,8 +12,10 @@
 // - La musique : une petite musique d'ascenseur tranquille, en boucle.
 //   Seul clin d'œil : avec la VRAIE pollution (comme le ciel, le
 //   greenwashing ne la maquille pas), elle se désaccorde un peu.
-// - Le bouton 🔊 de la barre du haut coupe tout. Réglage rangé avec les
-//   autres (« son » : "oui" ou "non"), activé par défaut.
+// - Le bouton 🔊 de la barre du haut ouvre un petit panneau : un curseur
+//   pour la musique, un pour les bruitages, et « Couper tout le son ».
+//   Réglages rangés avec les autres (« son » : "oui" ou "non", activé par
+//   défaut ; « volumeMusique » et « volumeBruitages » : de 0 à 100).
 //
 // Les navigateurs interdisent le son avant le premier geste du joueur :
 // rien ne joue avant son premier clic ou sa première touche.
@@ -24,6 +26,11 @@
 // =====================================================================
 
 let reglageSon = lireReglages().son === "non" ? "non" : "oui"; // effets.js
+// Les deux curseurs, de 0 à 100 (100 par défaut).
+const volumes = {
+  musique: volumeValide(lireReglages().volumeMusique),
+  bruitages: volumeValide(lireReglages().volumeBruitages)
+};
 
 let contexte = null;   // le moteur audio du navigateur (créé au premier geste)
 let volumeGeneral = null;
@@ -39,6 +46,18 @@ const DELAIS_SONS = { caisse: 8000, benji: 800, clic: 50, prixHaut: 50, prixBas:
 
 // Volume général (de 0 à 1) : de la marge, pour que tout reste doux.
 const VOLUME_GENERAL = 0.6;
+
+// Un volume enregistré, s'il est valable (sinon 100).
+function volumeValide(valeur) {
+  return typeof valeur === "number" && valeur >= 0 && valeur <= 100 ? valeur : 100;
+}
+
+// Un curseur (de 0 à 100) en gain (de 0 à 1). Au carré : l'oreille
+// entend alors le changement sur toute la course du curseur, et pas
+// seulement tout en bas.
+function gainCurseur(valeur) {
+  return (valeur / 100) * (valeur / 100);
+}
 
 
 // ---------------------------------------------------------------------
@@ -70,6 +89,7 @@ function demarrerAudio() {
   volumeGeneral.connect(limiteur);
 
   busBruitages = contexte.createGain();
+  busBruitages.gain.value = gainCurseur(volumes.bruitages);
   busBruitages.connect(volumeGeneral);
   busMusique = contexte.createGain();
   busMusique.gain.value = 0;
@@ -96,7 +116,8 @@ function reprendreAudio() {
   if (promesse) promesse.then(mettreAJourSon, function () {});
 }
 
-// Le bouton passe de « activé » à « coupé » et inversement.
+// La case « Couper tout le son » : le son passe de « activé » à « coupé »
+// et inversement.
 function changerReglageSon() {
   reglageSon = reglageSon === "oui" ? "non" : "oui";
   ecrireReglage("son", reglageSon); // effets.js
@@ -108,21 +129,91 @@ function changerReglageSon() {
   appliquerReglageSon();
 }
 
-// Le bouton affiche le réglage actuel (barré quand le son est coupé).
+// Le bouton affiche le réglage actuel : barré quand on n'entend rien
+// (son coupé, ou les deux curseurs à zéro). Le panneau suit.
 function appliquerReglageSon() {
+  const muet = reglageSon !== "oui" || (volumes.musique === 0 && volumes.bruitages === 0);
   const bouton = document.getElementById("bouton-son");
-  const texte = reglageSon === "oui" ? T.sonOui : T.sonNon;
-  bouton.textContent = reglageSon === "oui" ? T.iconeSon : T.iconeSonCoupe;
+  const texte = muet ? T.sonNon : T.sonOui;
+  bouton.textContent = muet ? T.iconeSonCoupe : T.iconeSon;
   bouton.setAttribute("aria-label", texte);
-  bouton.classList.toggle("barre", reglageSon !== "oui");
+  bouton.classList.toggle("barre", muet);
   definirInfobulle(bouton, function () { return "<strong>" + texte + "</strong><p class=\"aide\">" + T.aideSon + "</p>"; });
+  document.getElementById("son-coupe").checked = reglageSon !== "oui";
+}
+
+// Ouvre ou ferme le panneau du son, sous le bouton.
+function basculerPanneauSon(ouvrir) {
+  const panneau = document.getElementById("panneau-son");
+  const bouton = document.getElementById("bouton-son");
+  panneau.hidden = !ouvrir;
+  bouton.setAttribute("aria-expanded", String(ouvrir));
+  if (!ouvrir) return;
+  // Calé sous le bouton, à droite ; s'il dépasse de l'écran à gauche
+  // (petit écran, boutons à gauche), on le décale vers la droite.
+  panneau.style.right = "";
+  const gauche = panneau.getBoundingClientRect().left;
+  if (gauche < 8) panneau.style.right = (gauche - 8) + "px";
+}
+
+// Prépare le panneau du son : ses textes, ses curseurs et sa case.
+function construirePanneauSon() {
+  document.getElementById("panneau-son").setAttribute("aria-label", T.reglagesSon);
+  document.getElementById("etiquette-volume-musique").textContent = T.volumeMusique;
+  document.getElementById("etiquette-volume-bruitages").textContent = T.volumeBruitages;
+  document.getElementById("etiquette-son-coupe").textContent = T.couperSon;
+
+  for (const [cle, id, reglage] of [["musique", "volume-musique", "volumeMusique"], ["bruitages", "volume-bruitages", "volumeBruitages"]]) {
+    const curseur = document.getElementById(id);
+    curseur.value = volumes[cle];
+    // Pendant qu'on glisse : on entend tout de suite le nouveau volume.
+    curseur.addEventListener("input", function () {
+      volumes[cle] = Number(curseur.value);
+      mettreAJourSon(true);
+      appliquerReglageSon();
+    });
+    // Au lâcher : on l'enregistre (et un petit son pour juger des bruitages).
+    curseur.addEventListener("change", function () {
+      ecrireReglage(reglage, volumes[cle]); // effets.js
+      if (cle === "bruitages") jouerSon("construire");
+    });
+  }
+  document.getElementById("son-coupe").addEventListener("change", changerReglageSon);
 }
 
 // Installe le bouton et les écouteurs (une fois, au démarrage : appelée
 // par initialiserInterface).
 function installerReglageSon() {
-  document.getElementById("bouton-son").onclick = changerReglageSon;
+  const bouton = document.getElementById("bouton-son");
+  bouton.setAttribute("aria-controls", "panneau-son");
+  bouton.onclick = function () {
+    basculerPanneauSon(document.getElementById("panneau-son").hidden);
+  };
+  construirePanneauSon();
   appliquerReglageSon();
+  basculerPanneauSon(false);
+
+  // Le panneau se ferme d'un clic ailleurs (les autres boutons de
+  // réglage compris), quand le clavier en sort, ou avec Échap. Un clic sur
+  // le bouton 🔊 lui-même est laissé à son onclick, qui referme.
+  const panneau = document.getElementById("panneau-son");
+  function dehors(element) {
+    return !panneau.contains(element) && !bouton.contains(element);
+  }
+  document.addEventListener("pointerdown", function (evenement) {
+    if (dehors(evenement.target)) basculerPanneauSon(false);
+  });
+  document.addEventListener("focusin", function (evenement) {
+    if (dehors(evenement.target)) basculerPanneauSon(false);
+  });
+  document.addEventListener("keydown", function (evenement) {
+    if (evenement.key !== "Escape" || panneau.hidden) return;
+    // Le focus revient au bouton seulement s'il était dans le panneau
+    // (pas s'il est dans une fenêtre ouverte entre-temps).
+    const focusDedans = !dehors(document.activeElement);
+    basculerPanneauSon(false);
+    if (focusDedans) bouton.focus();
+  });
 
   // Le premier geste du joueur débloque le son. (« click » en plus : sur
   // iPhone, un simple appui sur l'écran ne suffit pas toujours.)
@@ -429,13 +520,16 @@ function jouerMesure(mesure, t) {
   }
 }
 
-// À chaque tick : la musique au bon volume. Partie finie : elle s'éteint.
-// Son coupé ou onglet caché : on n'y touche pas (le temps audio est
-// arrêté, les consignes s'empileraient sans être jouées) :
-// reprendreAudio() remet le bon niveau à la reprise.
-function mettreAJourSon() {
+// À chaque tick : la musique et les bruitages au volume des curseurs.
+// Partie finie : la musique s'éteint. Son coupé ou onglet caché : on n'y
+// touche pas (le temps audio est arrêté, les consignes s'empileraient
+// sans être jouées) : reprendreAudio() remet le bon niveau à la reprise.
+// "vite" : un curseur vient de bouger, on suit sans attendre.
+function mettreAJourSon(vite) {
   if (!musique || contexte.state !== "running") return;
-  const volume = etatJeu.terminee ? 0 : VOLUME_MUSIQUE;
+  const volume = etatJeu.terminee ? 0 : VOLUME_MUSIQUE * gainCurseur(volumes.musique);
   // setTargetAtTime : on glisse vers la nouvelle valeur (pas de saut audible).
-  busMusique.gain.setTargetAtTime(volume, contexte.currentTime, 1.5);
+  const delai = vite === true ? 0.05 : 1.5;
+  busMusique.gain.setTargetAtTime(volume, contexte.currentTime, delai);
+  busBruitages.gain.setTargetAtTime(gainCurseur(volumes.bruitages), contexte.currentTime, 0.05);
 }

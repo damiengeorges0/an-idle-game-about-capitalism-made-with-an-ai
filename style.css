@@ -1826,7 +1826,26 @@ dialog button.principal:hover { background: #33444a; }
 }
 
 /* Les boutons de réglage, côte à côte. */
-#reglages { display: flex; gap: 12px; }
+#reglages { position: relative; display: flex; gap: 12px; }
+/* Le panneau du son, sous son bouton (sons.js). */
+#panneau-son {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 4px;
+  width: 220px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(31, 42, 46, 0.18);
+  font-size: 13px;
+}
+#panneau-son[hidden] { display: none; }
+#panneau-son input[type="range"] { width: 100%; margin: 0 0 6px; accent-color: var(--billet); }
+#panneau-son .case-son { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 /* Boutons du son et des animations : barrés quand ils sont coupés. */
 #bouton-son, #bouton-animations {
   justify-content: center;
