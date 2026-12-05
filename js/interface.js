@@ -362,70 +362,7 @@ function afficherBilan(bilan) {
 }
 
 
-// ---------------------------------------------------------------------
-// Écran de fin (la pollution a atteint le maximum)
-// ---------------------------------------------------------------------
-// "pendantAbsence" : la fin est arrivée pendant que le joueur n'était pas là.
-// "siNouvellePlanete" : fonction appelée par le bouton « Nouvelle planète ».
-// Le record (etatJeu.ancienRecord) a déjà été mis à jour par main.js.
-
-function afficherFin(pendantAbsence, siNouvellePlanete) {
-  annulerGeste(); // grille.js : un glisser en cours est abandonné
-
-  // Les autres fenêtres (confirmation, bilan, rapport) n'ont plus de sens.
-  for (const id of ["confirmation", "bilan", "rapport"]) {
-    const autre = document.getElementById(id);
-    if (autre.open) autre.close();
-  }
-
-  let texte = T.finTexte;
-  if (pendantAbsence) texte += " " + T.finAbsence;
-
-  // Statistiques de la partie.
-  const stats = [
-    remplir(T.finFortune, { montant: etatJeu.fortune }),
-    remplir(T.finTemps, { duree: formaterDuree(etatJeu.ticksJoues * DONNEES.partie.dureeTickMs) }),
-    remplir(T.finVendus, { n: etatJeu.produitsVendus })
-  ];
-  const liste = document.getElementById("fin-stats");
-  liste.innerHTML = "";
-  for (const ligne of stats) {
-    const li = document.createElement("li");
-    li.textContent = ligne;
-    liste.appendChild(li);
-  }
-
-  // Record : battu (ou premier), sinon on rappelle le meilleur score.
-  let record;
-  if (etatJeu.fortune > etatJeu.ancienRecord) {
-    record = etatJeu.ancienRecord > 0
-      ? remplir(T.finNouveauRecord, { montant: etatJeu.ancienRecord })
-      : T.finPremierRecord;
-  } else {
-    record = remplir(T.finRecord, { montant: etatJeu.ancienRecord });
-  }
-
-  // Petit rappel si le joueur a acheté du greenwashing.
-  const aMaquille = Object.keys(etatJeu.greenwashing).length > 0;
-
-  const fenetre = document.getElementById("fin");
-  document.getElementById("fin-titre").textContent = T.finTitre;
-  document.getElementById("fin-texte").textContent = texte;
-  document.getElementById("fin-record").textContent = record;
-  document.getElementById("fin-annexe").textContent = aMaquille ? T.finAnnexe : "";
-  document.querySelector("#fin-message em").textContent = T.finMessage;
-
-  const bouton = document.getElementById("fin-nouvelle");
-  bouton.textContent = T.nouvellePlanete;
-  bouton.onclick = siNouvellePlanete;
-
-  // Échap ne doit pas fermer cette fenêtre : la seule issue est une
-  // nouvelle planète. On l'empêche, et comme certains navigateurs la
-  // ferment quand même (2e appui sur Échap), on la rouvre aussitôt.
-  fenetre.oncancel = function (evenement) { evenement.preventDefault(); };
-  fenetre.onclose = function () { fenetre.showModal(); };
-  if (!fenetre.open) fenetre.showModal();
-}
+// L'écran de fin de partie est dans fin.js (afficherFin).
 
 
 // ---------------------------------------------------------------------

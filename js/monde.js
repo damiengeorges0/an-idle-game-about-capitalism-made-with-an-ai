@@ -83,12 +83,8 @@ function mettreAJourMonde() {
   }
 
   // Chaque arbre, avec ses seuils à lui, et le maquillage acheté.
-  const repeint = achatFait("repeintArbres");
-  const plastique = achatFait("arbresPlastique");
   for (let i = 0; i < taille; i++) {
-    let image = M.arbres[etatPourPollution(pollution, decalageArbre(i))];
-    if (repeint && M.arbresRepeints.indexOf(image) !== -1) image = M.arbrePeint;
-    if (plastique && image === M.arbres[M.arbres.length - 1]) image = M.arbrePlastique;
+    const image = imageArbre(i, pollution);
     if (imagesArbres[i] === image) continue; // rien de changé pour cet arbre
 
     const arbre = document.getElementById("arbre-" + i);
@@ -128,6 +124,17 @@ function placerArbres(taille) {
     calque.appendChild(emplacement);
   }
   tailleMondeConstruit = taille;
+}
+
+// L'image de l'arbre n° i (« sain », « mort », « peint »…) pour une
+// pollution donnée (en %), avec le maquillage acheté. Sert aussi à
+// l'écran de fin, pour compter les arbres.
+function imageArbre(i, pollution) {
+  const M = DONNEES.monde;
+  let image = M.arbres[etatPourPollution(pollution, decalageArbre(i))];
+  if (achatFait("repeintArbres") && M.arbresRepeints.indexOf(image) !== -1) image = M.arbrePeint;
+  if (achatFait("arbresPlastique") && image === M.arbres[M.arbres.length - 1]) image = M.arbrePlastique;
+  return image;
 }
 
 // L'état (0 à 4) pour une pollution donnée, avec un décalage des seuils

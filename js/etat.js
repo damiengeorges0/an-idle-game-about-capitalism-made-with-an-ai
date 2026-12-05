@@ -26,6 +26,9 @@
 //   greenwashing: { logo_vert: true, ... }, // achats de greenwashing faits
 //   ticksJoues: 0,           // durée de la partie, en ticks (absences comprises)
 //   produitsVendus: 0,       // nombre d'unités vendues depuis le début
+//   batimentsConstruits: 0,  // nombre de bâtiments construits depuis le début
+//   historique: [[60, 812, 0.4], ...], // un point par minute : [tick, fortune, pollution]
+//                                       // (la courbe de l'écran de fin)
 //   terminee: false,         // la pollution a atteint le maximum : fin de partie
 //   finEnregistree: false,   // le score de fin a été comparé au record (main.js)
 //   finPendantAbsence: false, // la fin est arrivée pendant une absence
@@ -97,6 +100,8 @@ function creerEtatInitial() {
     greenwashing: {},  // id d'un achat de greenwashing → true quand il est fait
     ticksJoues: 0,     // durée de la partie, en ticks
     produitsVendus: 0, // unités vendues depuis le début
+    batimentsConstruits: 0, // bâtiments construits depuis le début
+    historique: [],    // [tick, fortune, pollution], un point par minute (écran de fin)
     terminee: false,   // fin de partie (pollution au maximum)
     finEnregistree: false, // score déjà comparé au record ? (voir main.js)
     finPendantAbsence: false, // fin arrivée pendant une absence ?

@@ -168,6 +168,7 @@ function avancerUnTick(etat, conditions) {
   // nouvelle version) : la partie se termine sans produire ni vendre.
   if (etat.pollution >= DONNEES.partie.pollutionMax) {
     etat.terminee = true;
+    noterHistorique(etat); // le dernier point de la courbe (pollution à 100 %)
     return;
   }
   conditions = conditions || preparerTicks(etat);
@@ -179,6 +180,24 @@ function avancerUnTick(etat, conditions) {
   // 4. Fin de partie : la jauge de pollution est pleine.
   if (etat.pollution >= DONNEES.partie.pollutionMax) {
     etat.terminee = true;
+  }
+
+  // 5. Un point d'historique par minute, et un dernier à la fin.
+  if (etat.terminee || etat.ticksJoues % DONNEES.partie.ticksParPointHistorique === 0) {
+    noterHistorique(etat);
+  }
+}
+
+// Ajoute un point [tick, fortune, pollution] à l'historique (il sert
+// seulement à dessiner la courbe de l'écran de fin). Si la liste devient
+// trop longue (très longue partie), on garde un point sur deux : la
+// courbe reste la même, en moins détaillée.
+function noterHistorique(etat) {
+  etat.historique.push([etat.ticksJoues, Math.floor(etat.fortune), etat.pollution]);
+  if (etat.historique.length > DONNEES.partie.pointsHistoriqueMax) {
+    etat.historique = etat.historique.filter(function (point, i) {
+      return i % 2 === 1 || i === etat.historique.length - 1;
+    });
   }
 }
 
@@ -493,6 +512,7 @@ function construireBatiments(etat, cases, idBatiment) {
     };
   }
   etat.argent -= cout;
+  etat.batimentsConstruits += vides.length;
   return { ok: true, message: "batimentsConstruits", valeurs: { n: vides.length } };
 }
 

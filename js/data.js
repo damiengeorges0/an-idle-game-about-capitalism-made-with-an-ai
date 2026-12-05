@@ -37,6 +37,13 @@ const DONNEES = {
     absenceMaxMs: 8 * 60 * 60 * 1000,   // gains hors ligne plafonnés à 8 h
     absenceMinBilanMs: 60 * 1000,       // bilan affiché seulement après 1 min d'absence
 
+    // Historique de la partie (la courbe de l'écran de fin)
+    ticksParPointHistorique: 60,  // un point (fortune, pollution) par minute de jeu
+    pointsHistoriqueMax: 240,     // au-delà, on garde un point sur deux
+    tauxDonsFin: 0.0001,          // « dons aux associations » du bilan : 0,01 % de la fortune
+    // Le lien du jeu, ajouté au bilan qu'on copie à la fin pour le partager.
+    lienJeu: "https://damiengeorges0.github.io/an-idle-game-about-capitalism-made-with-an-ai/",
+
     // Prix et demande
     // Le joueur règle le prix de chaque produit : un « facteur » appliqué
     // au prix de base (1 = prix de base, 1.5 = 50 % plus cher).
@@ -515,6 +522,37 @@ const DONNEES = {
     ]
   },
 
+  // --- Le bilan de fin de partie ---------------------------------------
+  // Une ligne par statistique de l'écran de fin (voir fin.js) : un
+  // libellé, une valeur et une petite note ironique. Mots remplacés :
+  //   {fortune} {duree} {vendus} {batiments} {communication} {dons}
+  //   {arbresVivants} {arbres} {plastique} {oiseaux} {pollutionReelle}
+  //   {pollutionAffichee} {monnaie}
+  // noteSiPlastique / noteSiMaquille : remplacent la note si le joueur a
+  // des arbres en plastique / a acheté du greenwashing.
+  bilanFin: [
+    { libelle: "Fortune finale (ton score)", valeur: "{fortune} {monnaie}",
+      note: "Un chiffre qui fait rêver. Personne ne dort plus, de toute façon." },
+    { libelle: "Durée de la partie", valeur: "{duree}",
+      note: "Il avait fallu 4,5 milliards d'années pour faire la planète." },
+    { libelle: "Produits vendus", valeur: "{vendus}",
+      note: "Tous encore sous garantie. La garantie, elle, a expiré." },
+    { libelle: "Bâtiments construits", valeur: "{batiments}",
+      note: "Autant d'emplois créés (pour des robots)." },
+    { libelle: "Budget communication", valeur: "{communication} {monnaie}",
+      note: "Budget dépollution : 0 {monnaie}. Un équilibre parfait." },
+    { libelle: "Dons aux associations", valeur: "{dons} {monnaie}",
+      note: "0,01 % de la fortune. Chaque centime a été compté." },
+    { libelle: "Arbres encore debout", valeur: "{arbresVivants} sur {arbres}",
+      note: "Les survivants sont en observation.",
+      noteSiPlastique: "Sans compter les {plastique} arbres en plastique, garantis deux ans." },
+    { libelle: "Oiseaux dans le ciel", valeur: "{oiseaux}",
+      note: "Ils ont migré. Pour de bon." },
+    { libelle: "Pollution réelle", valeur: "{pollutionReelle}",
+      note: "Tu n'as même pas maquillé les chiffres. Une honnêteté rare.",
+      noteSiMaquille: "Affichée : {pollutionAffichee}. L'écart a été jugé non significatif." }
+  ],
+
   // --- Annonces --------------------------------------------------------
   // Messages affichés une seule fois, quand la pollution mondiale (en
   // points de jauge) ou la fortune atteint un seuil. Ranger par seuil
@@ -679,13 +717,24 @@ const DONNEES = {
     dejaAchete: "Déjà acquis.",
     pasEncoreDisponible: "Pas encore disponible.",
 
-    // Fin de partie
-    finTitre: "Planète inhabitable",
-    finTexte: "La pollution mondiale a atteint 100 %. Tu es l'homme le plus riche d'une planète inhabitable.",
+    // Fin de partie : la une d'une édition spéciale de TDN (voir fin.js),
+    // avec la courbe de la partie et le bilan (« bilanFin », plus haut).
+    finJournal: "Trickle Down News",
+    finEdition: "Édition spéciale du {date}. Prix : tout.",
+    finTitre: "Fin du monde : {entreprise} annonce des résultats record",
+    finTexte: "La pollution mondiale a atteint 100 %. Tu es la personne la plus riche d'une planète inhabitable.",
     finAbsence: "C'est arrivé pendant ton absence : ton usine a fini le travail sans toi.",
-    finFortune: "Fortune finale (ton score) : {montant} {monnaie}",
-    finTemps: "Durée de la partie : {duree}",
-    finVendus: "Produits vendus : {n}",
+    finLegende: "Notre graphique préféré : tout monte.",
+    finCourbeFortune: "Fortune",
+    finCourbePollution: "Pollution",
+    finCourbeDebut: "Début",
+    finCourbeDescription: "Courbe de la partie : la fortune monte jusqu'à {fortune} {monnaie} pendant que la pollution monte jusqu'à 100 %, en {duree}.",
+    finBilanTitre: "Le bilan en chiffres",
+    finCopier: "Copier mon bilan",
+    finCopie: "Bilan copié !",
+    finCopieRatee: "Copie impossible ici : sélectionne le texte ci-dessus pour le copier.",
+    // Le texte copié pour partager son score ({lien} = partie.lienJeu).
+    finPartage: "J'ai mené {entreprise} jusqu'à {fortune} {monnaie} de fortune en {duree}. La planète, elle, est finie tout court. {lien}",
     finRecord: "Meilleur score : {montant} {monnaie}",
     finNouveauRecord: "Nouveau record ! (ancien : {montant} {monnaie})",
     finPremierRecord: "Premier record enregistré.",

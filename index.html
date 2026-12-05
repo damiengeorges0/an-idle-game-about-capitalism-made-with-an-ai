@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>An idle game about capitalism made with an AI</title>
-  <!-- « ?v=16 » : numéro de version. À augmenter à chaque mise à jour du jeu,
+  <!-- « ?v=17 » : numéro de version. À augmenter à chaque mise à jour du jeu,
        pour que les navigateurs reprennent les nouveaux fichiers au lieu de
        garder les anciens en mémoire (sinon un vieux style.css avec un
        nouveau JavaScript peut casser l'affichage). -->
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 
@@ -196,30 +196,49 @@
     </div>
   </dialog>
 
-  <!-- Écran de fin (pollution à 100 %) : on ne peut pas le fermer -->
-  <dialog id="fin">
-    <h2 id="fin-titre"></h2>
-    <p id="fin-texte"></p>
-    <ul id="fin-stats"></ul>
-    <p id="fin-record"></p>
-    <p id="fin-annexe" class="aide"></p>
-    <p id="fin-message"><em></em></p>
-    <div class="boutons"><button id="fin-nouvelle" class="principal"></button></div>
+  <!-- Écran de fin (pollution à 100 %) : la une d'une édition spéciale
+       du journal TDN (fin.js). On ne peut pas le fermer. -->
+  <dialog id="fin" aria-labelledby="fin-titre">
+    <article id="journal">
+      <header id="fin-entete">
+        <p id="fin-journal"></p>
+        <p id="fin-edition"></p>
+      </header>
+      <h2 id="fin-titre"></h2>
+      <p id="fin-texte"></p>
+      <figure id="fin-figure">
+        <div id="fin-courbe"></div>
+        <div id="fin-axe" aria-hidden="true"></div>
+        <figcaption id="fin-legende"></figcaption>
+      </figure>
+      <h3 id="fin-bilan-titre"></h3>
+      <dl id="fin-stats"></dl>
+      <p id="fin-record"></p>
+      <p id="fin-annexe" class="aide"></p>
+      <p id="fin-message"><em></em></p>
+    </article>
+    <!-- Si le navigateur refuse de copier : le texte, à copier à la main. -->
+    <div id="fin-partage" hidden><p class="texte"></p><p class="aide"></p></div>
+    <div class="boutons">
+      <button id="fin-copier"></button>
+      <button id="fin-nouvelle" class="principal"></button>
+    </div>
   </dialog>
 
   <!-- Les scripts, dans cet ordre : chacun utilise ceux d'avant. -->
-  <script src="js/data.js?v=16"></script>
-  <script src="js/etat.js?v=16"></script>
-  <script src="js/moteur.js?v=16"></script>
-  <script src="js/sauvegarde.js?v=16"></script>
-  <script src="js/interface.js?v=16"></script>
-  <script src="js/effets.js?v=16"></script>
-  <script src="js/grille.js?v=16"></script>
-  <script src="js/panneaux.js?v=16"></script>
-  <script src="js/vitrine.js?v=16"></script>
-  <script src="js/conseiller.js?v=16"></script>
-  <script src="js/monde.js?v=16"></script>
-  <script src="js/actualites.js?v=16"></script>
-  <script src="js/main.js?v=16"></script>
+  <script src="js/data.js?v=17"></script>
+  <script src="js/etat.js?v=17"></script>
+  <script src="js/moteur.js?v=17"></script>
+  <script src="js/sauvegarde.js?v=17"></script>
+  <script src="js/interface.js?v=17"></script>
+  <script src="js/effets.js?v=17"></script>
+  <script src="js/grille.js?v=17"></script>
+  <script src="js/panneaux.js?v=17"></script>
+  <script src="js/vitrine.js?v=17"></script>
+  <script src="js/conseiller.js?v=17"></script>
+  <script src="js/monde.js?v=17"></script>
+  <script src="js/actualites.js?v=17"></script>
+  <script src="js/fin.js?v=17"></script>
+  <script src="js/main.js?v=17"></script>
 </body>
 </html>

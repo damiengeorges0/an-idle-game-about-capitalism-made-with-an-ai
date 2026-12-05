@@ -1713,13 +1713,78 @@ dialog button.principal:hover { background: #33444a; }
 #rapport-suivant { margin-right: auto; }
 
 /* Écran de fin : un ciel brun, une planète finie. */
-#fin { max-width: 500px; text-align: center; }
+/* La une d'une édition spéciale : papier journal, titres en serif,
+   filets doubles sous le nom du journal, bilan sur deux colonnes. */
+#fin {
+  width: min(760px, 94vw);
+  max-width: none;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #f4efe2;
+  color: #22201c;
+}
 #fin::backdrop { background: rgba(70, 48, 25, 0.82); }
-#fin-titre { font-size: 30px; color: #6b3d1e; }
-#fin-stats { list-style: none; padding: 0; font: 500 16px/1.7 var(--chiffres); }
-#fin-record { font-weight: 600; }
-#fin-message { color: var(--encre-douce); }
-#fin .boutons { justify-content: center; }
+#journal { font-family: Georgia, "Times New Roman", serif; }
+#fin-entete {
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 4px double #22201c;
+  text-align: center;
+}
+#fin-journal { margin: 0; font: 700 clamp(26px, 5vw, 40px)/1.05 Georgia, "Times New Roman", serif; letter-spacing: 0.01em; }
+#fin-edition { margin: 4px 0 0; font-size: 13px; font-style: italic; color: #5a554b; }
+#fin-titre { margin: 4px 0 8px; font: 700 clamp(22px, 4vw, 32px)/1.15 Georgia, "Times New Roman", serif; color: #22201c; }
+#fin-texte { margin: 0 0 12px; font-size: 16px; line-height: 1.5; }
+/* La courbe : un encadré gris clair, comme une illustration de journal. */
+#fin-figure { margin: 0 0 14px; padding: 10px 12px 8px; border: 1px solid #cfc7b4; background: #fbf8ef; }
+#fin-figure[hidden] { display: none; }
+#fin-courbe svg { display: block; width: 100%; height: auto; }
+#fin-courbe .axe { stroke: #8f887a; stroke-width: 1; }
+#fin-courbe .aire-pollution { fill: rgba(110, 90, 60, 0.18); }
+#fin-courbe .courbe-pollution, #fin-courbe .courbe-fortune { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+#fin-courbe .courbe-pollution { stroke: #8a5a2b; }
+#fin-courbe .courbe-fortune { stroke: var(--billet); }
+#fin-axe { display: flex; justify-content: space-between; font: 12px var(--chiffres); color: #6b665b; }
+#fin-legende { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; font-size: 13px; font-style: italic; color: #5a554b; }
+#fin-legende .cle-fortune, #fin-legende .cle-pollution { font-style: normal; font-weight: 600; }
+#fin-legende .cle-fortune::before, #fin-legende .cle-pollution::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  margin-right: 5px;
+  vertical-align: 4px;
+  border-radius: 2px;
+}
+#fin-legende .cle-fortune::before { background: var(--billet); }
+#fin-legende .cle-pollution::before { background: #8a5a2b; }
+#fin-bilan-titre {
+  margin: 0 0 8px;
+  padding-top: 8px;
+  border-top: 1px solid #22201c;
+  font: 700 18px Georgia, "Times New Roman", serif;
+}
+/* Le bilan : deux colonnes sur grand écran, séparées par un filet. */
+#fin-stats {
+  margin: 0;
+  columns: 2 260px;
+  column-gap: 28px;
+  column-rule: 1px solid #cfc7b4;
+}
+#fin-stats div { break-inside: avoid; margin-bottom: 10px; }
+#fin-stats dt { font-size: 13px; color: #5a554b; }
+#fin-stats dd { margin: 0; }
+#fin-stats .valeur { font: 700 19px/1.25 var(--chiffres); }
+#fin-stats .note { font-size: 13px; font-style: italic; color: #5a554b; line-height: 1.35; }
+#fin-record { margin: 10px 0 4px; font-weight: 700; text-align: center; }
+#fin-annexe { text-align: center; }
+#fin-message { margin: 6px 0 0; text-align: center; color: #5a554b; }
+#fin-partage { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fff; }
+#fin-partage[hidden] { display: none; }
+#fin-partage .texte { margin: 0 0 4px; user-select: all; }
+#fin-partage .aide { margin: 0; font-size: 13px; color: var(--encre-douce); }
+#fin .boutons { flex-wrap: wrap; justify-content: center; } /* mobile étroit : les boutons passent à la ligne */
 
 
 /* --- 9. Petits écrans et mouvement réduit --- */

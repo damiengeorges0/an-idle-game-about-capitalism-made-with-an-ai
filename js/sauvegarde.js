@@ -99,6 +99,15 @@ function reparerEtat(sauve) {
   if (typeof sauve.finPendantAbsence === "boolean") etat.finPendantAbsence = sauve.finPendantAbsence;
   if (estUnNombre(sauve.ticksJoues)) etat.ticksJoues = Math.max(0, Math.floor(sauve.ticksJoues));
   if (estUnNombre(sauve.produitsVendus)) etat.produitsVendus = Math.max(0, Math.floor(sauve.produitsVendus));
+  if (estUnNombre(sauve.batimentsConstruits)) etat.batimentsConstruits = Math.max(0, Math.floor(sauve.batimentsConstruits));
+  // Historique : seulement des points [tick, fortune, pollution] valides,
+  // et pas plus que le maximum (les derniers).
+  if (Array.isArray(sauve.historique)) {
+    etat.historique = sauve.historique.filter(function (point) {
+      return Array.isArray(point) && point.length === 3 &&
+        estUnNombre(point[0]) && estUnNombre(point[1]) && estUnNombre(point[2]);
+    }).slice(-DONNEES.partie.pointsHistoriqueMax);
+  }
   if (estUnNombre(sauve.ancienRecord)) etat.ancienRecord = Math.max(0, sauve.ancienRecord);
 
   // Annonces déjà faites (pour ne pas les répéter au rechargement).
@@ -167,6 +176,16 @@ function reparerEtat(sauve) {
         ligne.push(reparerCase(ligneSauvee[x]));
       }
       etat.grille.push(ligne);
+    }
+  }
+
+  // Ancienne sauvegarde sans ce compteur : on compte au moins les
+  // bâtiments encore sur la grille (mieux que « 0 » sur l'écran de fin).
+  if (!estUnNombre(sauve.batimentsConstruits)) {
+    for (const ligne of etat.grille) {
+      for (const caseGrille of ligne) {
+        if (caseGrille) etat.batimentsConstruits++;
+      }
     }
   }
 
