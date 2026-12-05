@@ -475,7 +475,7 @@ const DONNEES = {
     annuler: "Annuler (Échap)",
     iconeAnnuler: "✕",
     aideDemolir: "Rembourse la moitié du prix.",
-    aideBoutique: "Clique sur un bâtiment, puis sur une case. Garde le bouton appuyé pour couvrir une zone.",
+    aideBoutique: "Glisse un bâtiment jusqu'à une case vide pour le construire. Ou clique dessus, puis garde le bouton appuyé sur la grille pour couvrir une zone.",
 
     // Panneau d'information
     infoTitre: "Détails",
@@ -483,6 +483,7 @@ const DONNEES = {
     iconeDetails: "🔎",
     recette: "Recette",
     choisirRecette: "Choisir une recette",
+    menuDemolir: "Démolir (+{montant})",
     progression: "Progression",
     enAttente: "En attente de matières",
     fabricationDe: "Comment fabriquer : {nom}",
@@ -506,11 +507,12 @@ const DONNEES = {
     baisserPrix: "Baisser le prix",
     monterPrix: "Monter le prix",
     vendreAuto: "Vendre automatiquement",
-    marge: "Marge",
-    aideMarge: "Demande = ce que les clients achètent par seconde à ce prix. Marge = prix − valeur des ingrédients (s'ils étaient vendus tels quels) : si elle est négative, mieux vaut vendre les ingrédients.",
+    gains: "Gains",
+    gainsNuls: "–", // aucune vente ces dernières secondes
+    aideMarge: "Demande = ce que les clients achètent par seconde à ce prix. Gains = argent que rapportent chaque seconde les ventes de ce produit (moyenne des dernières secondes). Au survol : la marge par unité (prix − valeur des ingrédients) ; si elle est négative, mieux vaut vendre les ingrédients.",
     bonusDemandeTotal: "Demande de tous les produits : +{n} % (marketing et image de marque).",
     detailPrix: "{n} % du prix de base",
-    detailMarge: "Ingrédients : {cout} {monnaie}",
+    detailMarge: "Marge par unité : {marge} (ingrédients : {cout} {monnaie})",
     prixMin: "Prix minimum atteint.",
     prixMax: "Prix maximum atteint.",
 
@@ -522,7 +524,7 @@ const DONNEES = {
     grilleAgrandie: "La grille fait maintenant {n} × {n} cases.",
 
     // Grille et confirmations
-    aideDepart: "Choisis un bâtiment à gauche, puis clique sur une case vide. Glisse un bâtiment posé pour le déplacer.",
+    aideDepart: "Glisse un bâtiment de la liste jusqu'à une case vide. Glisse un bâtiment posé pour le déplacer.",
     modeConstruction: "Construire : {nom}. Clique sur une case, ou garde appuyé et glisse pour une zone.",
     modeDemolition: "Démolir : clique sur un bâtiment, ou garde appuyé et glisse pour une zone.",
     confirmerConstruction: "Construire {n} × {nom} pour {cout} {monnaie} ?",

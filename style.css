@@ -34,11 +34,8 @@
   --chiffres: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
   --texte: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 
-  /* Les deux rotations de la vue isométrique (caméra fixe), et leur
-     inverse : un élément « billboard » (icône, fumée, étiquette) annule
-     la rotation pour rester face à nous. */
+  /* Les deux rotations de la vue isométrique (caméra fixe). */
   --iso: rotateX(60deg) rotateZ(45deg);
-  --face-camera: rotateZ(-45deg) rotateX(-60deg);
 }
 
 /* --- 2. Page et barre du haut --- */
@@ -302,6 +299,26 @@ button:disabled { cursor: default; }
   background: rgba(255, 255, 255, 0.6);
   transition: transform 0.15s ease-out, background 0.15s, box-shadow 0.15s;
 }
+/* Au doigt, glisser une tuile de bâtiment vers la grille (à droite)
+   l'emmène sur la grille ; glisser de haut en bas fait toujours défiler
+   le dock (sinon on ne pourrait plus le faire défiler au doigt). Sur
+   petit écran, le dock défile de gauche à droite : voir partie 9. */
+.tuiles:not(.outils) .tuile { touch-action: pan-y; }
+
+/* La petite image du bâtiment qu'on glisse depuis le dock (hors de la
+   grille ; sur la grille, l'aperçu transparent de la case la remplace). */
+#image-glissee {
+  position: fixed;
+  z-index: 50;
+  width: 88px;
+  height: 72px;
+  translate: -50% -75%;
+  pointer-events: none;
+  opacity: 0.85;
+}
+#image-glissee[hidden] { display: none; }
+#image-glissee .mini-scene { --taille-case: 44px; }
+
 .tuile:hover:not(:disabled) {
   background: #fff;
   transform: translateY(-2px);
@@ -348,7 +365,8 @@ button:disabled { cursor: default; }
   to   { transform: none; opacity: 1; }
 }
 
-/* Miniature : une mini-scène 3D d'une case. */
+/* Miniature : l'image d'un bâtiment, accrochée comme sur la grille
+   (.mini-scene est le point d'accroche, près du bas du cadre). */
 .miniature {
   position: relative;
   display: block;
@@ -359,13 +377,9 @@ button:disabled { cursor: default; }
   --taille-case: 28px;
   position: absolute;
   left: 50%;
-  top: 66%;
-  width: var(--taille-case);
-  height: var(--taille-case);
-  border-radius: 3px;
-  background: rgba(31, 42, 46, 0.1);
-  transform: translate(-50%, -50%) var(--iso);
-  transform-style: preserve-3d;
+  top: calc(100% - 3px);
+  width: 0;
+  height: 0;
 }
 .mini-scene .corps { transition: translate 0.2s ease-out; }
 .tuile:hover .mini-scene .corps { translate: 0 -3px; }
@@ -430,12 +444,12 @@ button:disabled { cursor: default; }
   background: #b6bab2;
 }
 
-/* Une case = un carré du sol. */
+/* Une case = un carré du sol. (Plus de preserve-3d ici : la case ne
+   contient plus de bâtiment en 3D, elle reste un simple carré à plat.) */
 .case {
   position: relative;
   width: var(--taille-case);
   height: var(--taille-case);
-  transform-style: preserve-3d;
   box-shadow: inset 0 0 0 0.5px rgba(31, 42, 46, 0.14);
   transition: background-color 0.15s;
 }
@@ -454,7 +468,6 @@ button:disabled { cursor: default; }
   inset: 2px;
   border: 3px solid var(--encre);
   border-radius: 5px;
-  transform: translateZ(1px);
   animation: anneau 1.6s ease-in-out infinite;
   pointer-events: none;
 }
@@ -463,28 +476,49 @@ button:disabled { cursor: default; }
   50% { opacity: 0.35; }
 }
 
-/* Un bâtiment : une image debout, toujours tournée vers nous (voir
-   grille.js). .bat occupe la case ; .sprite est accroché à son coin avant
-   (en bas à droite de la case, avant l'inclinaison) puis redressé face à
-   la caméra. Il est aussi avancé vers nous de 0,35 case : sans ça, le bas
-   de l'image (le socle) passerait sous le sol et serait coupé. La vue n'a
-   pas de perspective : avancer ne change ni la taille ni la place à
-   l'écran, seulement ce qui passe devant quoi.
-   Les bâtiments ne captent pas la souris : on vise toujours le sol. */
+/* Le calque des bâtiments : posé à plat sur la scène, centré comme la
+   grille. Il ne capte pas la souris : les clics vont au sol, en dessous.
+   Chaque case y a un « emplacement » (un point de taille nulle) placé sur
+   le coin avant de la case, à l'écran. Calcul : la grille est tournée de
+   45° puis écrasée de moitié en hauteur (--iso), donc le coin avant de la
+   case (x, y) est à (x − y) × 0,707 case à droite du centre et à
+   (x + y + 2 − nombre de cases) × 0,354 case en dessous.
+   Les cases de devant (x + y grand) passent au-dessus (z-index, grille.js).
+   Tout est en 2D ici : pas de 3D CSS pour les bâtiments, qui clignotaient
+   sur certains navigateurs. */
+#batiments {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--taille-case) * 0.35);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  /* z-index 0 : le calque garde pour lui les z-index de ses emplacements
+     (jusqu'à 22 sur une grille 12×12). Sans ça, ils se mêleraient à ceux
+     de la page, et les bâtiments de devant passeraient par-dessus la
+     barre du haut (z-index 20) quand on fait défiler. */
+  z-index: 0;
+}
+.emplacement {
+  position: absolute;
+  left: calc((var(--x) - var(--y)) * var(--taille-case) * 0.70711);
+  top: calc((var(--x) + var(--y) + 2 - var(--cases)) * var(--taille-case) * 0.35355);
+  width: 0;
+  height: 0;
+}
+
+/* Un bâtiment : son image est accrochée au coin avant de la case. */
 .bat {
   --haut: 0.4; /* sommet du bâtiment dans l'image (repère de data.js) */
   position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
+  left: 0;
+  top: 0;
   pointer-events: none;
 }
 .sprite {
   position: absolute;
-  left: 100%;
-  top: 100%;
-  width: 0;
-  height: 0;
-  transform: var(--face-camera) translateZ(calc(var(--taille-case) * 0.35));
+  left: 0;
+  top: 0;
 }
 /* L'image fait 1,8 case de large ; le coin avant de la case est au point
    (50 %, 89,64 %) de l'image : c'est là qu'on l'accroche, et c'est autour
@@ -498,10 +532,9 @@ button:disabled { cursor: default; }
   transform-origin: 50% 89.64%;
 }
 .dessin {
-  display: block;
   width: 100%;
   height: 100%;
-  user-select: none;
+  background: no-repeat center / 100% 100%;
 }
 
 /* Barre de progression : une petite jauge devant le socle. */
@@ -539,51 +572,59 @@ button:disabled { cursor: default; }
 }
 .mini-scene .enseigne { display: none; }
 
-/* Bâtiment en attente de matières : image grisée, icône pâle, et un
-   cercle en pointillés autour du socle (le signal ne passe pas que par
-   la couleur). */
+/* Bâtiment en attente de matières : image grisée, icône pâle, et les
+   deux bords avant de la case en pointillés rouges (le signal ne passe
+   pas que par la couleur). Bâtiment sélectionné : les mêmes bords, en
+   trait plein. Ces bords sont dessinés par-dessus le bâtiment (sinon son
+   socle, qui couvre toute la case, les cacherait) : un carré d'une case,
+   tourné de 45° et écrasé de moitié comme la grille, dont on ne trace que
+   les côtés droit et bas, qui deviennent les deux bords avant. */
 .en-attente .dessin { filter: grayscale(0.85) brightness(0.92); }
 .en-attente .enseigne { opacity: 0.55; }
-.en-attente .corps::after {
+.emplacement.en-attente::before,
+.emplacement.selectionnee::after {
   content: "";
   position: absolute;
-  left: 9%;
-  right: 9%;
-  top: 49%;
-  bottom: 8%;
-  border: 2px dashed rgba(194, 65, 45, 0.8);
-  border-top-color: transparent; /* l'arrière passe derrière le bâtiment */
-  border-radius: 50%;
+  z-index: 1;
+  left: calc(var(--taille-case) * -0.5);
+  top: calc(var(--taille-case) * -0.854);
+  width: var(--taille-case);
+  height: var(--taille-case);
+  box-sizing: border-box;
+  border-right: 3px dashed rgba(194, 65, 45, 0.85);
+  border-bottom: 3px dashed rgba(194, 65, 45, 0.85);
+  transform: scaleY(0.5) rotate(45deg);
   animation: anneau 2s ease-in-out infinite;
+  pointer-events: none;
+}
+.emplacement.selectionnee::after {
+  z-index: 2;
+  border-right: 4px solid var(--encre);
+  border-bottom: 4px solid var(--encre);
+  animation-duration: 1.6s;
 }
 
 /* Étiquette au-dessus d'une case : vitesse prévue (case vide) ou vitesse
-   anormale (bâtiment). Comme les bâtiments, elle est accrochée au coin
-   avant de la case et tournée vers nous ; --hcase est la hauteur du
-   sommet du bâtiment à l'écran (en cases), l'icône (0,3 case) est au-dessus.
-   Elle est avancée vers nous de 0,5 case, nettement plus que l'image du
-   bâtiment (0,35) : à la même profondeur, le navigateur hésite entre les
-   deux et l'aperçu clignote. (Moins de 0,96 case : elle reste derrière
-   les bâtiments des cases de devant.) */
+   anormale (bâtiment). Elle est dans l'emplacement de la case, comme le
+   bâtiment ; --hcase est la hauteur du sommet du bâtiment au-dessus du
+   coin avant (en cases), l'icône (0,3 case) est encore au-dessus. */
 .etiquette {
   position: absolute;
-  left: 100%;
-  top: 100%;
+  z-index: 3;
+  left: 0;
+  top: 0;
   padding: 2px 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
   font: 600 11px/1.2 var(--chiffres);
   white-space: nowrap;
-  transform: var(--face-camera) translateZ(calc(var(--taille-case) * 0.5))
-    translate(-50%, calc(-100% - (var(--hcase, 0) + 0.32) * var(--taille-case)));
+  translate: -50% calc(-100% - (var(--hcase, 0) + 0.32) * var(--taille-case));
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   pointer-events: none;
 }
 .etiquette.apercu-vitesse {
-  /* Case vide : au centre de la case, qui est à 0,354 case au-dessus
-     du coin avant, à l'écran. */
-  transform: var(--face-camera) translateZ(calc(var(--taille-case) * 0.5))
-    translate(-50%, calc(-50% - 0.354 * var(--taille-case)));
+  /* Case vide : au centre de la case, à 0,354 case au-dessus du coin avant. */
+  translate: -50% calc(-50% - 0.354 * var(--taille-case));
   background: rgba(255, 255, 255, 0.78);
 }
 .etiquette.vitesse-case { padding: 1px 4px; font-size: 9px; }
@@ -591,30 +632,14 @@ button:disabled { cursor: default; }
 .rapide { color: var(--billet); }
 .lent { color: var(--alarme); }
 
-/* Aperçu en transparence du bâtiment à poser. Il reste immobile : en 3D,
-   un aperçu qui bouge passe tantôt devant, tantôt derrière le sol et les
-   voisins, et clignote. */
+/* Aperçu en transparence du bâtiment à poser. */
 .fantome .corps { opacity: 0.55; }
 
 /* Bâtiment qu'on déplace : il se soulève et pâlit. */
-.deplace .bat:not(.fantome) { translate: 0 0 12px; }
+.deplace .bat:not(.fantome) { translate: 0 calc(var(--taille-case) * -0.15); }
 .deplace .bat:not(.fantome) .corps { opacity: 0.4; }
 /* Bâtiments de la zone à démolir : teintés de rouge. */
 .zone-demolir .dessin { filter: sepia(1) saturate(4) hue-rotate(-40deg) brightness(0.85); }
-/* Bâtiment sélectionné : l'anneau du sol est caché par le bâtiment, on
-   en redessine un par-dessus, autour de son socle. */
-.case.selectionnee .bat:not(.fantome) .corps::before {
-  content: "";
-  position: absolute;
-  left: 5%;
-  right: 5%;
-  top: 47%;
-  bottom: 6%;
-  border: 3px solid var(--encre);
-  border-top-color: transparent; /* l'arrière de l'anneau passe derrière le bâtiment */
-  border-radius: 50%;
-  animation: anneau 1.6s ease-in-out infinite;
-}
 
 
 /* --- 5. Animations de la maquette --- */
@@ -686,20 +711,23 @@ button:disabled { cursor: default; }
   100% { scale: 1.1 0.02; opacity: 0; }
 }
 
-/* Nuage de poussière au sol (construction, démolition). */
+/* Nuage de poussière autour du socle (construction, démolition). Il est
+   dans l'emplacement de la case, centré sur le milieu de la case, devant
+   le bâtiment. */
 .poussiere {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 110%;
-  height: 110%;
+  z-index: 2;
+  left: 0;
+  top: calc(var(--taille-case) * -0.354);
+  width: calc(var(--taille-case) * 1.6);
+  height: calc(var(--taille-case) * 0.8);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(190, 178, 155, 0.85) 0 30%, rgba(190, 178, 155, 0) 70%);
-  transform: translate3d(-50%, -50%, 1px);
+  background: radial-gradient(closest-side, rgba(190, 178, 155, 0.85) 30%, rgba(190, 178, 155, 0) 100%);
+  translate: -50% -50%;
   animation: poussiere 0.6s ease-out forwards;
   pointer-events: none;
 }
-.poussiere.grosse { width: 150%; height: 150%; animation-duration: 0.8s; }
+.poussiere.grosse { width: calc(var(--taille-case) * 2.1); height: calc(var(--taille-case) * 1.05); animation-duration: 0.8s; }
 @keyframes poussiere {
   from { scale: 0.3; opacity: 1; }
   to   { scale: 1.3; opacity: 0; }
@@ -707,7 +735,6 @@ button:disabled { cursor: default; }
 
 /* Cases gagnées par un agrandissement : elles montent du sol. */
 .case.nouvelle { animation: nouvelle-case 0.5s ease-out both; }
-/* (Pas d'opacité ici : sur un élément en 3D, elle aplatirait ses bâtiments.) */
 @keyframes nouvelle-case {
   from { translate: 0 0 -40px; }
   to   { translate: 0 0 0; }
@@ -1027,6 +1054,43 @@ button:disabled { cursor: default; }
   font-size: 15px;
 }
 
+/* Menu du clic droit sur un bâtiment (recettes, démolir). */
+#menu-batiment {
+  position: fixed;
+  z-index: 45;
+  min-width: 190px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+}
+#menu-batiment .titre-menu {
+  margin: 2px 8px 6px;
+  font-weight: 600;
+  color: var(--encre-douce);
+}
+.choix-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--encre);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.choix-menu:hover, .choix-menu:focus-visible { background: rgba(31, 42, 46, 0.08); }
+/* La recette en cours : cochée. */
+.choix-menu.choisie { background: rgba(47, 143, 91, 0.14); }
+.choix-menu.choisie::after { content: "✓"; margin-left: auto; color: var(--billet); font-weight: 700; }
+.choix-menu.danger { margin-top: 4px; color: var(--alarme); }
+.choix-menu.danger:hover, .choix-menu.danger:focus-visible { background: rgba(194, 65, 45, 0.1); }
+
 #infobulle {
   position: fixed;
   left: 0;
@@ -1099,6 +1163,8 @@ dialog button.principal:hover { background: #33444a; }
   #dock, #details { position: static; max-height: none; }
   #dock { display: flex; gap: 12px; overflow-x: auto; }
   #dock .tuiles { grid-template-columns: repeat(6, 64px); }
+  /* La grille est sous le dock : glisser vers le bas emmène le bâtiment. */
+  .tuiles:not(.outils) .tuile { touch-action: pan-x; }
   #hud { flex-wrap: wrap; }
   #titre { display: none; }
 }

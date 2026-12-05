@@ -351,6 +351,7 @@ function vendre(etat, multiplicateur) {
     etat.produitsVendus += quantite;
     etat.argent += gain;
     etat.fortune += gain; // la fortune compte tout ce qui a été gagné
+    etat.gainsVentes[idProduit] = (etat.gainsVentes[idProduit] || 0) + gain;
   }
 }
 

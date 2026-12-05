@@ -118,7 +118,8 @@ function reparerEtat(sauve) {
   }
 
   // Par produit (seulement ceux qui existent encore) : stock, case
-  // « Vendre », prix choisi, versions sorties, reliquat de demande.
+  // « Vendre », prix choisi, versions sorties, reliquat de demande,
+  // argent déjà rapporté par ses ventes.
   for (const idProduit in etat.stock) {
     // Un stock est toujours un nombre entier positif.
     if (sauve.stock && estUnNombre(sauve.stock[idProduit])) {
@@ -139,6 +140,10 @@ function reparerEtat(sauve) {
     }
     if (sauve.reliquatVente && estUnNombre(sauve.reliquatVente[idProduit])) {
       etat.reliquatVente[idProduit] = borner(sauve.reliquatVente[idProduit], 0, 1);
+    }
+    // (Absent des anciennes sauvegardes : on repart de 0.)
+    if (sauve.gainsVentes && estUnNombre(sauve.gainsVentes[idProduit])) {
+      etat.gainsVentes[idProduit] = Math.max(0, sauve.gainsVentes[idProduit]);
     }
   }
 

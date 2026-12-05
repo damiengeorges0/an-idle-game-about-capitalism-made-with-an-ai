@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>An idle game about capitalism made with an AI</title>
-  <!-- « ?v=4 » : numéro de version. À augmenter à chaque mise à jour du jeu,
+  <!-- « ?v=11 » : numéro de version. À augmenter à chaque mise à jour du jeu,
        pour que les navigateurs reprennent les nouveaux fichiers au lieu de
        garder les anciens en mémoire (sinon un vieux style.css avec un
        nouveau JavaScript peut casser l'affichage). -->
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
@@ -53,6 +53,8 @@
     <section id="centre">
       <div id="scene">
         <div id="grille"></div>
+        <!-- Les bâtiments, dessinés à plat par-dessus la grille (voir grille.js). -->
+        <div id="batiments" aria-hidden="true"></div>
       </div>
       <button id="agrandir"></button>
 
@@ -105,14 +107,14 @@
   </dialog>
 
   <!-- Les scripts, dans cet ordre : chacun utilise ceux d'avant. -->
-  <script src="js/data.js?v=4"></script>
-  <script src="js/etat.js?v=4"></script>
-  <script src="js/moteur.js?v=4"></script>
-  <script src="js/sauvegarde.js?v=4"></script>
-  <script src="js/interface.js?v=4"></script>
-  <script src="js/effets.js?v=4"></script>
-  <script src="js/grille.js?v=4"></script>
-  <script src="js/panneaux.js?v=4"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="js/data.js?v=11"></script>
+  <script src="js/etat.js?v=11"></script>
+  <script src="js/moteur.js?v=11"></script>
+  <script src="js/sauvegarde.js?v=11"></script>
+  <script src="js/interface.js?v=11"></script>
+  <script src="js/effets.js?v=11"></script>
+  <script src="js/grille.js?v=11"></script>
+  <script src="js/panneaux.js?v=11"></script>
+  <script src="js/main.js?v=11"></script>
 </body>
 </html>

@@ -3,9 +3,12 @@
 // la souris.
 // ---------------------------------------------------------------------
 // La 3D : la grille est une simple grille de div (une par case), que le
-// CSS incline (vue « isométrique », caméra fixe). Dans une case, un
-// bâtiment est une image rendue en 3D avec Blender (img/batiments/),
-// posée debout et tournée vers nous. Voir style.css, partie « 3D ».
+// CSS incline (vue « isométrique », caméra fixe) : c'est le sol, qui
+// reçoit les clics. Les bâtiments sont des images rendues en 3D avec
+// Blender (img/batiments/), posées à plat dans un calque au-dessus de la
+// grille (#batiments) : chaque case y a son « emplacement », placé sur
+// le coin avant de la case à l'écran. (Des images debout dans la 3D du
+// CSS clignotaient sur certains navigateurs.) Voir style.css, partie « 3D ».
 //
 // Un seul geste, « appuyer – glisser – relâcher », sert à tout :
 // - avec un bâtiment choisi dans le dock : on couvre une zone, puis
@@ -20,9 +23,12 @@
 
 // Le geste en cours, ou null. Exemple :
 // { mode: "zone", outil: "mine_fer", depart: { x: 0, y: 0 }, arrivee: { x: 2, y: 1 } }
-// mode vaut "zone" (construire/démolir) ou "deplacer".
+// mode vaut "zone" (construire/démolir), "deplacer", ou "poser" (un
+// bâtiment glissé depuis le dock : voir debutGlisserDepuisDock).
 // On mémorise l'outil au début du geste : s'il change entre-temps, le
-// geste garde celui avec lequel il a commencé.
+// geste garde celui avec lequel il a commencé. On retient aussi le
+// pointeur (geste.pointeur) : au doigt, un 2e doigt posé pendant le
+// geste est ignoré au lieu de le détourner.
 let geste = null;
 
 // Moment où la fenêtre de confirmation a été fermée (voir debutGeste).
@@ -54,8 +60,10 @@ const MAX_OBJETS_PAR_DESSIN = 24;
 
 function construireGrille() {
   const zoneGrille = document.getElementById("grille");
+  const calque = document.getElementById("batiments");
   const ancienneTaille = zoneGrille.children.length > 0 ? Math.round(Math.sqrt(zoneGrille.children.length)) : 0;
   zoneGrille.innerHTML = "";
+  calque.innerHTML = "";
 
   const hauteur = etatJeu.grille.length;
   const largeur = etatJeu.grille[0].length;
@@ -81,6 +89,18 @@ function construireGrille() {
       }
       definirInfobulle(div, function () { return infobulleCase(x, y); });
       zoneGrille.appendChild(div);
+
+      // Son « emplacement » dans le calque des bâtiments : un point posé
+      // pile sur le coin avant de la case, à l'écran (calcul dans style.css,
+      // avec --x et --y). Plus une case est devant (x + y grand), plus son
+      // emplacement passe au-dessus des autres.
+      const emplacement = document.createElement("div");
+      emplacement.className = "emplacement";
+      emplacement.id = "emplacement-" + x + "-" + y;
+      emplacement.style.setProperty("--x", x);
+      emplacement.style.setProperty("--y", y);
+      emplacement.style.zIndex = x + y;
+      calque.appendChild(emplacement);
     }
   }
 
@@ -100,7 +120,7 @@ function ajusterTailleCases() {
   const taille = Math.max(30, Math.min(86, Math.floor(place * 0.94 / (largeur * 1.414))));
   scene.style.setProperty("--taille-case", taille + "px");
   scene.style.setProperty("--cases", largeur);
-  document.getElementById("grille").className = taille < 48 ? "petites-cases" : "";
+  scene.classList.toggle("petites-cases", taille < 48);
 }
 
 // Les écouteurs du geste, installés UNE seule fois (au démarrage) : si
@@ -126,9 +146,21 @@ function installerGestes() {
   });
 
   // Clic droit sur la grille : on repose l'outil (sans menu du navigateur).
+  // Sans outil, sur un bâtiment : un petit menu (changer de recette,
+  // démolir). Au doigt, un appui long envoie aussi ce « clic droit ».
   zoneGrille.addEventListener("contextmenu", function (evenement) {
     evenement.preventDefault();
-    if (outilChoisi !== null) choisirOutil(null); // panneaux.js
+    // Un geste en cours (bouton gauche encore appuyé, ou doigt posé pour
+    // l'appui long) est abandonné : sinon, au relâchement, il déplacerait
+    // le bâtiment ou ouvrirait une construction derrière le menu.
+    annulerGeste();
+    if (etatJeu.terminee) return; // partie finie : la grille est figée
+    if (outilChoisi !== null) {
+      choisirOutil(null); // panneaux.js
+      return;
+    }
+    const c = caseSousPointeur(evenement);
+    if (c && lireCase(etatJeu, c.x, c.y)) ouvrirMenuBatiment(c.x, c.y, evenement.clientX, evenement.clientY);
   });
 
   // La fenêtre change de taille : la maquette suit.
@@ -137,15 +169,36 @@ function installerGestes() {
   // Parfois le navigateur ne signale jamais le relâchement (menu du clic
   // droit, Alt+Tab bouton enfoncé…). Dans ces cas-là, on annule le geste
   // pour qu'il ne reste pas « coincé ».
-  document.addEventListener("pointercancel", annulerGeste);
+  document.addEventListener("pointercancel", function (evenement) {
+    if (geste && evenement.pointerId === geste.pointeur) annulerGeste();
+  });
   window.addEventListener("blur", annulerGeste);
 }
 
 // Abandonne le geste en cours sans rien faire.
 function annulerGeste() {
   if (!geste) return;
+  const g = geste;
   geste = null;
+  if (g.mode === "poser") {
+    retirerImageGlissee();
+    // Le bâtiment glissé était devenu l'outil : on remet celui d'avant
+    // (souvent aucun). Au doigt, faire défiler le dock en partant d'une
+    // tuile annule ainsi le glisser sans rien changer.
+    if (g.glisse && outilChoisi !== g.outilAvant) choisirOutil(g.outilAvant); // panneaux.js
+  }
   mettreAJourGrille();
+}
+
+// Un appui commence alors qu'un geste est déjà en cours. Renvoie vrai
+// s'il faut ignorer ce nouvel appui : c'est un autre doigt. Si c'est le
+// même pointeur (souris), l'ancien geste était resté coincé (relâchement
+// manqué) : on l'abandonne et on laisse le nouveau commencer.
+function gesteDejaEnCours(evenement) {
+  if (!geste) return false;
+  if (evenement.pointerId !== geste.pointeur) return true;
+  annulerGeste();
+  return false;
 }
 
 // Retrouve la case de la grille sous le pointeur, ou null.
@@ -198,11 +251,12 @@ function debutGeste(evenement) {
   const c = caseSousPointeur(evenement);
   if (!c) return;
   evenement.preventDefault();
+  if (gesteDejaEnCours(evenement)) return;
 
   if (outilChoisi !== null) {
-    geste = { mode: "zone", outil: outilChoisi, depart: c, arrivee: c };
+    geste = { mode: "zone", outil: outilChoisi, depart: c, arrivee: c, pointeur: evenement.pointerId };
   } else if (lireCase(etatJeu, c.x, c.y)) {
-    geste = { mode: "deplacer", depart: c, arrivee: c };
+    geste = { mode: "deplacer", depart: c, arrivee: c, pointeur: evenement.pointerId };
   } else {
     afficherAide(T.aideDepart); // clic sur une case vide sans outil
     return;
@@ -211,11 +265,16 @@ function debutGeste(evenement) {
 }
 
 function pendantGeste(evenement) {
-  if (!geste) return;
+  if (!geste || evenement.pointerId !== geste.pointeur) return;
 
   // Plus aucun bouton enfoncé : le relâchement nous a échappé.
   if (evenement.buttons === 0) {
     annulerGeste();
+    return;
+  }
+
+  if (geste.mode === "poser") {
+    pendantGlisserDepuisDock(evenement);
     return;
   }
 
@@ -228,7 +287,11 @@ function pendantGeste(evenement) {
 }
 
 function finGeste(evenement) {
-  if (!geste) return;
+  if (!geste || evenement.pointerId !== geste.pointeur) return;
+  if (geste.mode === "poser") {
+    finGlisserDepuisDock(evenement);
+    return;
+  }
   const g = geste;
   geste = null; // le geste est terminé, on efface la surbrillance
   mettreAJourGrille();
@@ -248,6 +311,163 @@ function finGeste(evenement) {
 
 
 // ---------------------------------------------------------------------
+// Menu du clic droit sur un bâtiment
+// ---------------------------------------------------------------------
+// Une liste de boutons près du pointeur : les recettes (si le bâtiment
+// en a plusieurs ; celle en cours est cochée), puis « Démolir », avec le
+// montant remboursé. Il se ferme au choix, à Échap, ou au clic ailleurs.
+// Au clavier : flèches haut et bas, Début, Fin, Entrée ; Tab le ferme.
+
+// Le menu ouvert : { x, y, caseGrille, focusAvant }, ou null.
+// caseGrille est l'objet du bâtiment visé : s'il n'est plus à sa place
+// (déplacé, démoli entre-temps), le menu se ferme sans rien faire.
+let menuBatiment = null;
+
+function ouvrirMenuBatiment(x, y, ecranX, ecranY) {
+  fermerMenuBatiment();
+  const caseGrille = lireCase(etatJeu, x, y);
+  const batiment = DONNEES.batiments[caseGrille.batiment];
+  menuBatiment = { x: x, y: y, caseGrille: caseGrille, focusAvant: document.activeElement };
+
+  const menu = document.createElement("div");
+  menu.id = "menu-batiment";
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", batiment.nom);
+  // Pas de menu du navigateur par-dessus le nôtre.
+  menu.addEventListener("contextmenu", function (evenement) { evenement.preventDefault(); });
+
+  const titre = document.createElement("p");
+  titre.className = "titre-menu";
+  titre.textContent = batiment.nom;
+  titre.setAttribute("aria-hidden", "true"); // déjà le nom du menu
+  menu.appendChild(titre);
+
+  // Les recettes, seulement s'il y a un choix à faire.
+  if (batiment.recettes.length > 1) {
+    for (const idRecette of batiment.recettes) {
+      const choisie = idRecette === caseGrille.recette;
+      ajouterChoixMenu(menu, recetteEnIcones(idRecette), choisie ? "choisie" : "", function () {
+        if (choisie) return;
+        afficherResultat(changerRecette(etatJeu, x, y, idRecette));
+      }, DONNEES.recettes[idRecette].nom, choisie);
+    }
+  }
+
+  const montant = montantRemboursement(etatJeu, [{ x: x, y: y }]);
+  ajouterChoixMenu(menu,
+    '<span aria-hidden="true">' + T.iconeDemolir + "</span> " +
+    echapper(remplir(T.menuDemolir, { montant: formaterArgent(montant) })),
+    "danger", function () {
+      const resultat = demolirBatiments(etatJeu, [{ x: x, y: y }]);
+      afficherResultat(resultat);
+      if (resultat.ok) secouer(0.3); // effets.js
+    });
+
+  // Mis d'abord en haut à gauche, pour mesurer sa vraie taille.
+  menu.style.left = "0px";
+  menu.style.top = "0px";
+  document.body.appendChild(menu);
+
+  // Placé au pointeur, sans dépasser de la fenêtre.
+  const largeur = menu.offsetWidth, hauteur = menu.offsetHeight;
+  menu.style.left = Math.max(4, Math.min(ecranX, window.innerWidth - largeur - 4)) + "px";
+  menu.style.top = Math.max(4, Math.min(ecranY, window.innerHeight - hauteur - 4)) + "px";
+  menu.querySelector("button").focus({ preventScroll: true });
+
+  // Fermer : clic ailleurs, Échap, défilement ou redimensionnement.
+  setTimeout(function () { // (pas le clic droit qui vient d'ouvrir le menu)
+    document.addEventListener("pointerdown", fermerSiDehors, true);
+  }, 0);
+  document.addEventListener("keydown", fermerAEchap, true);
+  window.addEventListener("scroll", fermerMenuBatiment, true);
+  window.addEventListener("resize", fermerMenuBatiment);
+}
+
+// Ajoute une ligne au menu. html : son contenu (déjà échappé) ;
+// nomLu : ce que lit un lecteur d'écran (sinon le texte de la ligne).
+function ajouterChoixMenu(menu, html, classe, action, nomLu, coche) {
+  const bouton = document.createElement("button");
+  bouton.className = "choix-menu " + classe;
+  bouton.innerHTML = html;
+  if (nomLu !== undefined) {
+    bouton.setAttribute("role", "menuitemradio");
+    bouton.setAttribute("aria-checked", coche ? "true" : "false");
+    bouton.setAttribute("aria-label", nomLu);
+  } else {
+    bouton.setAttribute("role", "menuitem");
+  }
+  bouton.onclick = function () {
+    // Le bâtiment n'est plus là (ou la partie est finie) : on ne fait rien.
+    const valide = menuBatiment && !etatJeu.terminee &&
+      lireCase(etatJeu, menuBatiment.x, menuBatiment.y) === menuBatiment.caseGrille;
+    fermerMenuBatiment(true);
+    if (!valide) return;
+    action();
+    afficherDetails();       // la recette ou le bâtiment ont changé
+    mettreAJourAffichage();
+  };
+  menu.appendChild(bouton);
+}
+
+// rendreFocus : remettre le focus clavier là où il était avant le menu
+// (fermeture au clavier ou par un choix ; pas au clic ailleurs).
+function fermerMenuBatiment(rendreFocus) {
+  const menu = document.getElementById("menu-batiment");
+  const focusAvant = menuBatiment ? menuBatiment.focusAvant : null;
+  menuBatiment = null;
+  if (menu) {
+    const avaitLeFocus = menu.contains(document.activeElement);
+    menu.remove();
+    if (rendreFocus === true && avaitLeFocus && focusAvant && focusAvant.isConnected && focusAvant.focus) {
+      focusAvant.focus({ preventScroll: true });
+    }
+  }
+  document.removeEventListener("pointerdown", fermerSiDehors, true);
+  document.removeEventListener("keydown", fermerAEchap, true);
+  window.removeEventListener("scroll", fermerMenuBatiment, true);
+  window.removeEventListener("resize", fermerMenuBatiment);
+}
+
+function fermerSiDehors(evenement) {
+  const menu = document.getElementById("menu-batiment");
+  if (menu && !menu.contains(evenement.target)) fermerMenuBatiment();
+}
+
+// Les touches du clavier pendant que le menu est ouvert.
+function fermerAEchap(evenement) {
+  if (evenement.key === "Escape" || evenement.key === "Tab") {
+    // Échap (ou Tab) ferme le menu, rien d'autre : interface.js ne doit
+    // pas en plus reposer l'outil ou fermer autre chose.
+    evenement.preventDefault();
+    evenement.stopPropagation();
+    fermerMenuBatiment(true);
+    return;
+  }
+  // Flèches, Début, Fin : passer d'une ligne du menu à l'autre.
+  const menu = document.getElementById("menu-batiment");
+  if (!menu) return;
+  const choix = Array.from(menu.querySelectorAll("button"));
+  let i = choix.indexOf(document.activeElement);
+  if (evenement.key === "ArrowDown") i = (i + 1) % choix.length;
+  else if (evenement.key === "ArrowUp") i = (i - 1 + choix.length) % choix.length;
+  else if (evenement.key === "Home") i = 0;
+  else if (evenement.key === "End") i = choix.length - 1;
+  else return;
+  evenement.preventDefault(); // la page ne défile pas
+  choix[i].focus();
+}
+
+// À chaque mise à jour de la grille (tick, action) : le menu se ferme si
+// la partie est finie ou si son bâtiment n'est plus à sa place.
+function verifierMenuBatiment() {
+  if (!menuBatiment) return;
+  if (etatJeu.terminee || lireCase(etatJeu, menuBatiment.x, menuBatiment.y) !== menuBatiment.caseGrille) {
+    fermerMenuBatiment();
+  }
+}
+
+
+// ---------------------------------------------------------------------
 // Les trois actions, avec leur confirmation
 // ---------------------------------------------------------------------
 
@@ -258,14 +478,135 @@ function proposerConstruction(cases, idBatiment) {
     return;
   }
 
+  // Un seul bâtiment : on construit tout de suite. Une zone de plusieurs
+  // cases coûte plus cher : on demande confirmation.
+  if (nombre === 1) {
+    construireEtReposerOutil(cases, idBatiment);
+    return;
+  }
   const texte = remplir(T.confirmerConstruction, {
     n: nombre,
     nom: DONNEES.batiments[idBatiment].nom,
     cout: coutConstruction(etatJeu, cases, idBatiment)
   });
   demanderConfirmation(texte, function () {
-    afficherResultat(construireBatiments(etatJeu, cases, idBatiment));
+    construireEtReposerOutil(cases, idBatiment);
   });
+}
+
+// Construit, puis quitte le mode construction si ça a marché (on n'a
+// pas à appuyer sur Échap après chaque bâtiment). En cas d'échec (pas
+// assez d'argent…), l'outil reste choisi pour réessayer ailleurs.
+function construireEtReposerOutil(cases, idBatiment) {
+  const resultat = construireBatiments(etatJeu, cases, idBatiment);
+  if (resultat.ok && outilChoisi === idBatiment) choisirOutil(null); // panneaux.js
+  afficherResultat(resultat); // après : choisirOutil(null) efface le bandeau
+}
+
+
+// ---------------------------------------------------------------------
+// Glisser un bâtiment du dock jusqu'à la grille
+// ---------------------------------------------------------------------
+// On appuie sur une tuile du dock, on glisse jusqu'à une case vide et on
+// relâche : le bâtiment est construit là. Tant qu'on n'a pas bougé de
+// quelques pixels, ce n'est qu'un clic (la tuile choisit l'outil, comme
+// avant). Pendant le glisser, une petite image du bâtiment suit le
+// pointeur hors de la grille ; sur la grille, c'est l'aperçu transparent
+// de la case visée qui le remplace.
+
+const SEUIL_GLISSER = 6; // pixels à parcourir avant que ce soit un glisser
+
+// Vrai si le dernier appui sur une tuile du dock est devenu un glisser :
+// le « clic » que le navigateur envoie parfois ensuite sur la tuile ne
+// doit alors pas choisir l'outil (voir panneaux.js).
+let dernierAppuiAGlisse = false;
+
+// Appelée par panneaux.js quand on appuie sur une tuile de bâtiment.
+function debutGlisserDepuisDock(evenement, idBatiment) {
+  dernierAppuiAGlisse = false;
+  if (evenement.button !== 0 || etatJeu.terminee) return;
+  if (gesteDejaEnCours(evenement)) return;
+  // Au doigt, le navigateur « attache » le pointeur à la tuile : on le
+  // libère pour que la grille sous le doigt soit bien trouvée.
+  if (evenement.target.hasPointerCapture && evenement.target.hasPointerCapture(evenement.pointerId)) {
+    evenement.target.releasePointerCapture(evenement.pointerId);
+  }
+  geste = {
+    mode: "poser",
+    outil: idBatiment,
+    depart: null,
+    arrivee: null,        // case visée, ou null hors de la grille
+    x0: evenement.clientX, // point de départ, pour le seuil
+    y0: evenement.clientY,
+    glisse: false,         // vrai une fois le seuil franchi
+    outilAvant: outilChoisi, // remis si le glisser est annulé
+    pointeur: evenement.pointerId
+  };
+}
+
+function pendantGlisserDepuisDock(evenement) {
+  const g = geste;
+  if (!g.glisse) {
+    const distance = Math.hypot(evenement.clientX - g.x0, evenement.clientY - g.y0);
+    if (distance < SEUIL_GLISSER) return;
+    g.glisse = true;
+    dernierAppuiAGlisse = true;
+    // Le bâtiment glissé devient l'outil (aperçu, vitesse prévue…).
+    // choisirOutil() abandonne le geste en cours : on le remet après.
+    if (outilChoisi !== g.outil) choisirOutil(g.outil); // panneaux.js
+    geste = g;
+    creerImageGlissee(g.outil);
+  }
+  evenement.preventDefault(); // pas de sélection de texte pendant le glisser
+
+  const c = caseSousPointeur(evenement);
+  const image = document.getElementById("image-glissee");
+  if (image) {
+    image.style.left = evenement.clientX + "px";
+    image.style.top = evenement.clientY + "px";
+    image.hidden = !!c; // sur la grille, l'aperçu de la case suffit
+  }
+  const avant = g.arrivee;
+  if (!c !== !avant || (c && (c.x !== avant.x || c.y !== avant.y))) {
+    g.arrivee = c;
+    mettreAJourGrille();
+  }
+}
+
+function finGlisserDepuisDock(evenement) {
+  const g = geste;
+  geste = null;
+  retirerImageGlissee();
+  if (!g.glisse) return; // simple clic : la tuile s'en occupe
+
+  const c = caseSousPointeur(evenement);
+  if (!c || etatJeu.terminee) {
+    choisirOutil(null); // lâché hors de la grille : on annule
+    return;
+  }
+  // On construit (ou on explique pourquoi c'est impossible : case
+  // occupée, pas assez d'argent…), puis on repose l'outil dans tous les
+  // cas : le glisser est fini. (Le message vient après choisirOutil(),
+  // qui efface le bandeau.)
+  const resultat = lireCase(etatJeu, c.x, c.y)
+    ? { ok: false, message: "aucuneCaseVide" }
+    : construireBatiments(etatJeu, [c], g.outil);
+  choisirOutil(null); // panneaux.js
+  afficherResultat(resultat);
+}
+
+// La petite image du bâtiment qui suit le pointeur hors de la grille.
+function creerImageGlissee(idBatiment) {
+  retirerImageGlissee();
+  const image = creerMiniature(idBatiment); // panneaux.js
+  image.id = "image-glissee";
+  image.hidden = true; // montrée au premier mouvement
+  document.body.appendChild(image);
+}
+
+function retirerImageGlissee() {
+  const image = document.getElementById("image-glissee");
+  if (image) image.remove();
 }
 
 function proposerDemolition(cases) {
@@ -309,7 +650,7 @@ function terminerDeplacement(depart, arrivee) {
 
 
 // ---------------------------------------------------------------------
-// Un bâtiment en 3D (sert aussi aux vignettes du dock)
+// Un bâtiment (sert aussi aux vignettes du dock)
 // ---------------------------------------------------------------------
 
 // Icône affichée au-dessus du bâtiment : celle du bâtiment, sinon celle de ce
@@ -336,13 +677,15 @@ function hauteurImage(idBatiment) {
   return (0.8964 - reperesImage(idBatiment).haut) * 1.8;
 }
 
-// Crée un bâtiment. Son dessin est une image (rendue avec Blender), posée
-// debout sur le coin avant de la case et toujours tournée vers nous :
-// <div class="bat">                  occupe la case (garde le 3D)
-//   <div class="sprite">             point d'accroche : le coin avant
+// Crée un bâtiment. Son dessin est une image (rendue avec Blender), dont
+// le point d'accroche est le coin avant de sa case :
+// <div class="bat">                  point d'accroche (taille nulle)
+//   <div class="sprite">             (garde l'objet qui s'envole)
 //     <div class="corps">            l'image et ce qui bouge avec elle
-//       <img class="dessin">, barre de progression, fumée, icône
+//       dessin (image de fond), barre de progression, fumée, icône
 // Les animations (pousser, s'écraser, respirer) se jouent sur « corps ».
+// Tout est en 2D : le bâtiment va dans l'emplacement de sa case, dans le
+// calque #batiments posé à plat sur la grille (pas dans la case en 3D).
 function creerVolume(idBatiment) {
   const batiment = DONNEES.batiments[idBatiment];
   const reperes = reperesImage(idBatiment);
@@ -353,7 +696,7 @@ function creerVolume(idBatiment) {
 
   let html =
     '<div class="sprite"><div class="corps">' +
-    '<img class="dessin" alt="" draggable="false" src="' + DONNEES.images.dossier + idBatiment + '.png">';
+    '<div class="dessin" style="background-image:url(' + DONNEES.images.dossier + idBatiment + '.png)"></div>';
   if (batiment.recettes.length > 0) {
     html += '<span class="piste-progres"><span class="progres"></span></span>';
   }
@@ -386,10 +729,13 @@ function mettreAJourGrille() {
     construireGrille();
   }
   mettreAJourAgrandissement();
+  verifierMenuBatiment();
 
   // Les cases couvertes par la zone en cours, s'il y en a une.
   let zone = [];
-  if (geste && geste.mode === "zone") {
+  if (geste && geste.mode === "poser") {
+    if (geste.arrivee) zone = [geste.arrivee]; // la case visée par le glisser
+  } else if (geste && geste.mode === "zone") {
     zone = casesDuRectangle(geste.depart, geste.arrivee);
   } else if (!geste && caseSurvolee && outilChoisi !== null) {
     zone = [caseSurvolee]; // simple survol : une seule case
@@ -405,8 +751,13 @@ function mettreAJourGrille() {
   atterrissages = [];
 }
 
+// Classes de la case recopiées sur son emplacement (voir dessinerCase) :
+// actif (fumée), en attente, sélection, zone à démolir, déplacement.
+const CLASSES_EMPLACEMENT = ["actif", "en-attente", "selectionnee", "zone-demolir", "deplace"];
+
 function dessinerCase(x, y, zone, budget) {
-  const div = document.getElementById("case-" + x + "-" + y);
+  const div = document.getElementById("case-" + x + "-" + y); // le sol
+  const emplacement = document.getElementById("emplacement-" + x + "-" + y); // le bâtiment
   const caseGrille = etatJeu.grille[y][x];
   const cle = x + "-" + y;
   const idBatiment = caseGrille ? caseGrille.batiment : null;
@@ -429,35 +780,45 @@ function dessinerCase(x, y, zone, budget) {
 
   // --- Le bâtiment a changé : on retire l'ancien volume, on crée le nouveau ---
   if (avant.batiment !== idBatiment) {
-    const ancien = div.querySelector(".bat:not(.fantome)");
+    const ancien = emplacement.querySelector(".bat:not(.fantome)");
     if (ancien) {
       if (!dessinSansAnimation && !arrive && !idBatiment) {
-        effondrer(div, ancien); // démolition
+        effondrer(emplacement, ancien); // démolition
       } else {
         ancien.remove();
       }
     }
     // Hauteur du bâtiment de la case : l'étiquette de vitesse se pose au-dessus.
-    div.style.setProperty("--hcase", idBatiment ? hauteurImage(idBatiment) : 0);
+    emplacement.style.setProperty("--hcase", idBatiment ? hauteurImage(idBatiment) : 0);
     // Nom lu par les lecteurs d'écran (la case ne montre qu'une icône).
     if (idBatiment) div.setAttribute("aria-label", DONNEES.batiments[idBatiment].nom);
     else div.removeAttribute("aria-label");
     if (idBatiment) {
       const volume = creerVolume(idBatiment);
-      div.appendChild(volume);
+      emplacement.appendChild(volume);
       if (!dessinSansAnimation && !mouvementReduit()) {
         volume.classList.add(arrive ? "atterrit" : "pousse");
-        if (!arrive) elementEphemere(div, "poussiere");
+        if (!arrive) elementEphemere(emplacement, "poussiere");
       }
     }
   }
 
   // --- Contenu ---
   if (caseGrille === null) {
-    dessinerCaseVide(div, x, y, dansZone);
+    dessinerCaseVide(div, emplacement, x, y, dansZone);
   } else {
-    retirerFantome(div);
-    dessinerBatiment(div, x, y, caseGrille, avant, budget);
+    retirerFantome(emplacement);
+    dessinerBatiment(div, emplacement, x, y, caseGrille, avant, budget);
+  }
+
+  // L'emplacement reprend les classes de la case dont le CSS des bâtiments
+  // se sert (et seulement celles-là : « nouvelle », par exemple, n'a pas
+  // de sens ici). Une case vide sélectionnée a déjà son anneau au sol :
+  // pas besoin des bords avant par-dessus.
+  for (const classe of CLASSES_EMPLACEMENT) {
+    let garder = div.classList.contains(classe);
+    if (classe === "selectionnee" && caseGrille === null) garder = false;
+    emplacement.classList.toggle(classe, garder);
   }
 
   dejaDessine[cle] = {
@@ -484,6 +845,7 @@ function effondrer(div, volume) {
 }
 
 // Aperçu en transparence du bâtiment qu'on s'apprête à poser.
+// (div : l'emplacement de la case, dans le calque des bâtiments.)
 function montrerFantome(div, idBatiment) {
   let fantome = div.querySelector(".fantome");
   if (fantome && fantome.dataset.batiment !== idBatiment) {
@@ -506,6 +868,7 @@ function retirerFantome(div) {
 
 // Petite étiquette posée au-dessus d'une case (vitesse prévue, etc.).
 // Une seule par case ; texte vide = pas d'étiquette.
+// (div : l'emplacement de la case, dans le calque des bâtiments.)
 function etiquette(div, texte, classe) {
   let element = div.querySelector(".etiquette");
   if (!texte) {
@@ -522,7 +885,7 @@ function etiquette(div, texte, classe) {
 
 // Case vide. Si le joueur a choisi un bâtiment qui produit, on affiche
 // la vitesse qu'il aurait ici : ça aide à bien le placer.
-function dessinerCaseVide(div, x, y, dansZone) {
+function dessinerCaseVide(div, emplacement, x, y, dansZone) {
   div.classList.remove("actif", "en-attente");
 
   // Aperçu : le bâtiment choisi sous la souris (ou dans la zone), ou le
@@ -530,30 +893,30 @@ function dessinerCaseVide(div, x, y, dansZone) {
   let apercu = null;
   if (dansZone && outilChoisi !== null && outilChoisi !== "demolir") apercu = outilChoisi;
   if (div.classList.contains("cible")) apercu = lireCase(etatJeu, geste.depart.x, geste.depart.y).batiment;
-  if (apercu) montrerFantome(div, apercu);
-  else retirerFantome(div);
+  if (apercu) montrerFantome(emplacement, apercu);
+  else retirerFantome(emplacement);
 
   if (outilChoisi === null || outilChoisi === "demolir" ||
       DONNEES.batiments[outilChoisi].recettes.length === 0) {
-    etiquette(div, "");
+    etiquette(emplacement, "");
     return;
   }
   // Vitesse normale (100 %) : rien à signaler, sauf sous la souris.
   const vitesse = detailVitesse(etatJeu, x, y, outilChoisi).vitesse;
   const classe = classeVitesse(vitesse);
-  etiquette(div, (classe || dansZone) ? formaterPourcent(vitesse) : "", "apercu-vitesse " + classe);
+  etiquette(emplacement, (classe || dansZone) ? formaterPourcent(vitesse) : "", "apercu-vitesse " + classe);
 }
 
 // Case avec un bâtiment : état (tourne, en attente), barre de
 // progression, objets qui sortent, vitesse si elle n'est pas normale.
-function dessinerBatiment(div, x, y, caseGrille, avant, budget) {
-  const volume = div.querySelector(".bat:not(.fantome):not(.effondre)");
+function dessinerBatiment(div, emplacement, x, y, caseGrille, avant, budget) {
+  const volume = emplacement.querySelector(".bat:not(.fantome):not(.effondre)");
   if (!volume) return;
 
   // Bâtiment de support : il ne produit rien.
   if (!caseGrille.recette) {
     div.classList.remove("actif", "en-attente");
-    etiquette(div, "");
+    etiquette(emplacement, "");
     return;
   }
 
@@ -598,7 +961,7 @@ function dessinerBatiment(div, x, y, caseGrille, avant, budget) {
   // est dans l'infobulle et dans Détails).
   const classe = classeVitesse(vitesseBatiment(etatJeu, x, y));
   const fleche = classe === "rapide" ? T.iconeRapide : (classe === "lent" ? T.iconeLent : "");
-  etiquette(div, fleche, "vitesse-case " + classe);
+  etiquette(emplacement, fleche, "vitesse-case " + classe);
 }
 
 // Infobulle d'une case (calculée au moment du survol).

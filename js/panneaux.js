@@ -53,7 +53,18 @@ function construireBoutique() {
     bouton.appendChild(prix);
 
     definirInfobulle(bouton, function () { return infobulleBatiment(idBatiment); });
-    bouton.onclick = function () { choisirOutil(idBatiment); };
+    // Clic : choisir ce bâtiment comme outil. Appuyer et glisser jusqu'à
+    // la grille : le construire directement (grille.js).
+    bouton.addEventListener("pointerdown", function (evenement) {
+      debutGlisserDepuisDock(evenement, idBatiment);
+    });
+    bouton.onclick = function (evenement) {
+      // Le navigateur peut envoyer un clic juste après un glisser : on
+      // l'ignore. (Entrée ou Espace au clavier donnent un clic avec
+      // detail = 0 : celui-là choisit toujours l'outil.)
+      if (evenement.detail > 0 && dernierAppuiAGlisse) return;
+      choisirOutil(idBatiment);
+    };
     groupe.appendChild(bouton);
   }
 
@@ -85,7 +96,8 @@ function creerTuileOutil(id, icone, nom) {
   return bouton;
 }
 
-// Petite scène 3D avec un seul bâtiment, pour le dock et les Détails.
+// Vignette d'un seul bâtiment (son image, accrochée comme sur la
+// grille), pour le dock et les Détails.
 function creerMiniature(idBatiment) {
   const cadre = document.createElement("span");
   cadre.className = "miniature";
@@ -300,7 +312,7 @@ function mettreAJourCommunication() {
 // Menu Vente
 // ---------------------------------------------------------------------
 // Une ligne compacte par produit débloqué :
-// [icône nom] [stock] [interrupteur Vendre] [− prix +] [demande] [marge]
+// [icône nom] [stock] [interrupteur Vendre] [− prix +] [demande] [gains /s]
 
 function construireVente() {
   const entete = document.getElementById("entete-vente");
@@ -311,7 +323,7 @@ function construireVente() {
     { texte: T.vendre, aide: T.vendreAuto },
     { texte: T.prix },
     { texte: T.demande, aide: T.aideMarge },
-    { texte: T.marge, aide: T.aideMarge }
+    { texte: T.gains, aide: T.aideMarge }
   ];
   for (const colonne of colonnes) {
     const cellule = document.createElement("span");
@@ -350,7 +362,7 @@ function construireVente() {
       "</span>" +
       '<span class="demande"><span class="barre-demande"><span id="barre-demande-' + idProduit + '"></span></span>' +
         '<span class="nombre" id="demande-' + idProduit + '"></span></span>' +
-      '<span class="nombre" id="marge-' + idProduit + '"></span>';
+      '<span class="nombre" id="gains-' + idProduit + '"></span>';
     // Chaque morceau de la ligne est une cellule du tableau (lecteurs d'écran).
     for (const morceau of ligne.children) morceau.setAttribute("role", "cell");
     corps.appendChild(ligne);
@@ -380,11 +392,43 @@ function construireVente() {
         n: Math.round(prixVente(etatJeu, idProduit) / DONNEES.produits[idProduit].prixVente * 100)
       });
     });
-    const celluleMarge = document.getElementById("marge-" + idProduit);
-    definirInfobulle(celluleMarge, function () {
-      return remplir(T.detailMarge, { cout: valeurIngredients(etatJeu, idProduit) });
+    const celluleGains = document.getElementById("gains-" + idProduit);
+    definirInfobulle(celluleGains, function () {
+      const cout = valeurIngredients(etatJeu, idProduit);
+      const marge = Math.round((prixVente(etatJeu, idProduit) - cout) * 100) / 100;
+      return remplir(T.detailMarge, { marge: (marge > 0 ? "+" : "") + formaterArgent(marge), cout: cout });
     });
   }
+}
+
+// Gains par seconde de chaque produit. Le moteur compte l'argent rapporté
+// par les ventes de chaque produit depuis le début (etatJeu.gainsVentes) ;
+// on en garde les dernières valeurs, une par tick, et on fait la moyenne
+// sur quelques secondes (les ventes tombent par unités entières : seconde
+// par seconde, le chiffre sauterait sans arrêt).
+const SECONDES_MOYENNE_GAINS = 8;
+let historiqueGains = []; // [{ tick: 120, totaux: { fer: 812, ... } }, ...] du plus ancien au plus récent
+
+function retenirGains() {
+  const dernier = historiqueGains[historiqueGains.length - 1];
+  // Nouvelle partie (le compteur de ticks est revenu en arrière) : on oublie tout.
+  if (dernier && etatJeu.ticksJoues < dernier.tick) historiqueGains = [];
+  else if (dernier && dernier.tick === etatJeu.ticksJoues) return; // pas de nouveau tick
+  historiqueGains.push({ tick: etatJeu.ticksJoues, totaux: Object.assign({}, etatJeu.gainsVentes) });
+  const ticksGardes = SECONDES_MOYENNE_GAINS * 1000 / DONNEES.partie.dureeTickMs;
+  while (historiqueGains.length > 1 && etatJeu.ticksJoues - historiqueGains[0].tick > ticksGardes) {
+    historiqueGains.shift();
+  }
+}
+
+// Argent rapporté par seconde par les ventes d'un produit, ces dernières secondes.
+function gainsParSeconde(idProduit) {
+  const premier = historiqueGains[0];
+  const dernier = historiqueGains[historiqueGains.length - 1];
+  if (!premier || dernier.tick === premier.tick) return 0;
+  const gagne = (dernier.totaux[idProduit] || 0) - (premier.totaux[idProduit] || 0);
+  const secondes = (dernier.tick - premier.tick) * DONNEES.partie.dureeTickMs / 1000;
+  return Math.max(0, gagne / secondes);
 }
 
 // Le joueur clique sur − ou + à côté d'un prix.
@@ -399,14 +443,13 @@ function mettreAJourVente() {
   // Le bonus de demande est le même pour tous les produits.
   const multiplicateur = multiplicateurDemande(etatJeu);
   const ticksParSeconde = 1000 / DONNEES.partie.dureeTickMs;
+  retenirGains();
 
   for (const idProduit in DONNEES.produits) {
     const celluleStock = document.getElementById("stock-" + idProduit);
     if (!celluleStock) continue; // produit pas encore débloqué
 
     const prix = prixVente(etatJeu, idProduit);
-    const cout = valeurIngredients(etatJeu, idProduit);
-    const marge = prix - cout;
     const demandeBase = DONNEES.produits[idProduit].demande * ticksParSeconde;
     const demande = demandeParTick(etatJeu, idProduit, multiplicateur) * ticksParSeconde;
     const stock = lireStock(etatJeu, idProduit);
@@ -421,9 +464,11 @@ function mettreAJourVente() {
     document.getElementById("barre-demande-" + idProduit).style.width =
       Math.min(100, demande / demandeBase * 50) + "%";
 
-    const celluleMarge = document.getElementById("marge-" + idProduit);
-    ecrire("marge-" + idProduit, (marge > 0 ? "+" : "") + formaterArgent(marge));
-    celluleMarge.className = "nombre " + (marge < 0 ? "negatif" : "positif");
+    // Gains par seconde : au dixième sous 10, à l'unité au-dessus.
+    const gains = gainsParSeconde(idProduit);
+    const arrondi = gains < 10 ? Math.round(gains * 10) / 10 : Math.round(gains);
+    ecrire("gains-" + idProduit, arrondi > 0 ? "+" + remplir(T.parSeconde, { n: formaterArgent(arrondi) }) : T.gainsNuls);
+    document.getElementById("gains-" + idProduit).className = "nombre " + (arrondi > 0 ? "positif" : "");
 
     // Ligne éteinte : ni stock ni vente.
     const ligne = document.getElementById("ligne-" + idProduit);

@@ -20,6 +20,8 @@
 //   facteurPrix: { fer: 1, ... }, // prix choisi par le joueur (1 = prix de base)
 //   versions: { panneau: 0, ... }, // nombre de nouvelles versions sorties (obsolescence)
 //   reliquatVente: { fer: 0.4, ... }, // fraction d'unité déjà « demandée » (voir vendre)
+//   gainsVentes: { fer: 812, ... }, // argent rapporté par les ventes de chaque produit
+//                                   // depuis le début (le menu Vente en tire les gains par seconde)
 //   pollution: 0,            // jauge de pollution mondiale (ne baisse jamais)
 //   greenwashing: { logo_vert: true, ... }, // achats de greenwashing faits
 //   ticksJoues: 0,           // durée de la partie, en ticks (absences comprises)
@@ -68,12 +70,14 @@ function creerEtatInitial() {
   const facteurPrix = {};
   const versions = {};
   const reliquatVente = {};
+  const gainsVentes = {};
   for (const idProduit in DONNEES.produits) {
     stock[idProduit] = 0;
     aVendre[idProduit] = DONNEES.produits[idProduit].venduParDefaut;
     facteurPrix[idProduit] = 1;
     versions[idProduit] = 0;
     reliquatVente[idProduit] = 0;
+    gainsVentes[idProduit] = 0;
   }
 
   return {
@@ -88,6 +92,7 @@ function creerEtatInitial() {
     facteurPrix: facteurPrix,
     versions: versions,
     reliquatVente: reliquatVente,
+    gainsVentes: gainsVentes, // argent rapporté par les ventes de chaque produit
     pollution: 0,      // jauge de pollution mondiale, de 0 à partie.pollutionMax
     greenwashing: {},  // id d'un achat de greenwashing → true quand il est fait
     ticksJoues: 0,     // durée de la partie, en ticks
