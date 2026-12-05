@@ -251,6 +251,17 @@ button:disabled { cursor: default; }
   min-width: 220px;
 }
 #icone-pollution { font-size: 18px; }
+/* L'événement en cours (grève, scandale, canicule). */
+#bloc-evenement {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: pre-line; /* un effet par ligne (voir interface.js) */
+  border-radius: 18px;
+  background: rgba(255, 236, 214, 0.92);
+  cursor: default; /* pas d'infobulle ici */
+}
+#bloc-evenement[hidden] { display: none; }
 #jauge {
   flex: 1;
   height: 14px;

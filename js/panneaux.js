@@ -790,6 +790,14 @@ function mettreAJourProgression() {
     });
     html += '<p class="' + (effet.valeur > 0 ? "effet-bonus" : "effet-pollution") + '">' + texte + "</p>";
   }
+  // Un événement en cours (grève, canicule) ralentit toutes les usines :
+  // il n'est pas compté dans la vitesse ci-dessus, on le rappelle ici.
+  for (const effet of etatJeu.effets) {
+    if (effet.type !== "vitesse" || effet.finTick <= etatJeu.ticksJoues) continue;
+    const evenement = DONNEES.evenements[effet.id];
+    html += '<p class="effet-pollution">' + evenement.icone + " " + evenement.nom + T.deuxPoints +
+      remplir(T.evenementVitesse, { n: Math.round((1 - effet.facteur) * 100) }) + "</p>";
+  }
   const vitesse = document.getElementById("info-vitesse");
   if (vitesse.innerHTML !== html) vitesse.innerHTML = html;
 }

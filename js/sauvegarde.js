@@ -153,6 +153,29 @@ function reparerEtat(sauve) {
   }
   if (estUnNombre(sauve.prixRachat)) etat.prixRachat = Math.max(0, sauve.prixRachat);
   if (estUnNombre(sauve.bonusMars)) etat.bonusMars = Math.max(0, sauve.bonusMars);
+
+  // Événements : seulement des effets valides, d'un événement qui existe.
+  if (Array.isArray(sauve.effets)) {
+    etat.effets = sauve.effets.filter(function (effet) {
+      return effet && DONNEES.evenements[effet.id] &&
+        (effet.type === "vitesse" || effet.type === "demande") &&
+        estUnNombre(effet.facteur) && effet.facteur > 0 && effet.facteur <= 1 &&
+        estUnNombre(effet.finTick);
+    }).map(function (effet) {
+      // Une fin trop lointaine (sauvegarde abîmée) est ramenée à la
+      // durée normale de l'événement.
+      const finMax = (estUnNombre(sauve.ticksJoues) ? sauve.ticksJoues : 0) + DONNEES.evenements[effet.id].dureeTicks;
+      return { id: effet.id, type: effet.type, facteur: effet.facteur, finTick: Math.min(effet.finTick, finMax) };
+    });
+  }
+  // Un événement qui attendait la réponse du joueur (seulement s'il a un prix).
+  const attente = sauve.evenementEnAttente;
+  if (attente && DONNEES.evenements[attente.id] && DONNEES.evenements[attente.id].prixPerte &&
+      estUnNombre(attente.prix) && attente.prix > 0) {
+    etat.evenementEnAttente = { id: attente.id, prix: attente.prix };
+  }
+  if (estUnNombre(sauve.prochainEvenement)) etat.prochainEvenement = Math.max(0, Math.floor(sauve.prochainEvenement));
+  if (DONNEES.evenements[sauve.dernierEvenement]) etat.dernierEvenement = sauve.dernierEvenement;
   if (estUnNombre(sauve.ticksJoues)) etat.ticksJoues = Math.max(0, Math.floor(sauve.ticksJoues));
   if (estUnNombre(sauve.produitsVendus)) etat.produitsVendus = Math.max(0, Math.floor(sauve.produitsVendus));
   if (estUnNombre(sauve.batimentsConstruits)) etat.batimentsConstruits = Math.max(0, Math.floor(sauve.batimentsConstruits));

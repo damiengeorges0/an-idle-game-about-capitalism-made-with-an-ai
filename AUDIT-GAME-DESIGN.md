@@ -103,6 +103,14 @@ Après le palier 4 (vers 27-29 min), il reste 16 à 24 minutes de jeu sans nouve
 
 **Pistes :** des événements en fin de partie (grève, scandale, canicule qui ralentit les usines, subvention « transition » détournée) ; un ou deux achats de fin de palier 4 ; ou simplement le rééquilibrage du point 2, qui décale le palier 4 et raccourcit ce creux (avec 250 000, il reste encore 12 à 18 minutes après le palier 4).
 
+**Traité.** Des événements tombent à partir du palier 3, un toutes les 3 à 5 minutes (jamais pendant une absence) : grève (payer, ou usines −50 % pendant 1 min), scandale (payer, ou demande −30 % pendant 2 min), canicule (sans choix, usines −20 % pendant 1 min, au-delà de 40 % de pollution et plus fréquente quand elle monte). Mesures au bot normal (12 parties par façon de jouer, sans événement : 44 min, 513 000) :
+
+- 6 ou 7 événements par partie, à peu près autant de chaque sorte ;
+- toujours subir : 483 000 en moyenne (de 442 000 à 520 000, environ −6 %), partie un peu plus longue (45 à 47 min) ;
+- toujours payer : 534 000 en moyenne (de 487 000 à 655 000), soit autant ou plus que sans événement.
+
+Payer semblait donc meilleur : le prix (20 à 25 % de la caisse) ne touchait pas la fortune (le score), et en fin de partie la caisse sert de moins en moins. **Corrigé :** ce qu'on paie sort aussi de la fortune, et le prix vaut maintenant un quart de ce que l'effet ferait perdre (gains de la dernière minute × ticks perdus × 0,25). Un prix égal à la perte entière rendait payer bien pire (443 000 à 465 000 en moyenne), car le stock amortit une bonne partie de la perte. Avec le quart, sur 16 parties chacun : toujours subir 483 000, toujours payer 489 000 (écart dans le bruit du bot). Les événements coûtent environ 5 % de fortune, quel que soit le choix.
+
 ### 5. Le greenwashing sans effet de jeu ne sera acheté que pour la blague
 
 Le lobbying (80 000) et la compensation carbone (20 000) ne font que maquiller la jauge. Pour un joueur qui cherche le score, ce sont des dépenses perdues ; ils comptent seulement pour la une « maquillée » (5 achats). C'est un choix de satire défendable ; si on veut qu'ils soient achetés, il leur faut un petit effet en jeu. Le texte du lobbying dit déjà qu'il « fait relever le seuil légal de pollution », alors qu'en vrai il baisse seulement la jauge affichée de 25 % : il pourrait, par exemple, relever réellement la limite de pollution de quelques points (« ce qui était grave est devenu réglementaire »).

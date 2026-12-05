@@ -328,8 +328,11 @@ function installerInfobulles() {
 // d'action, qui dit ce qu'il fait (« Construire »…, sinon « Valider »).
 // Échap ou « Annuler » ferment la fenêtre sans rien faire.
 
-function demanderConfirmation(texte, siOui, libelleOui, libelleNon) {
+// "siNon" (facultatif) : appelée si le joueur répond non, de quelque
+// façon que ce soit (bouton Non, Échap).
+function demanderConfirmation(texte, siOui, libelleOui, libelleNon, siNon) {
   if (etatJeu.terminee) return; // rien à confirmer après la fin de partie
+  let oui = false;
 
   const fenetre = document.getElementById("confirmation");
   document.getElementById("confirmation-texte").textContent = texte;
@@ -337,6 +340,7 @@ function demanderConfirmation(texte, siOui, libelleOui, libelleNon) {
   document.getElementById("confirmation-non").textContent = libelleNon || T.non;
 
   document.getElementById("confirmation-oui").onclick = function () {
+    oui = true;
     fenetre.close();
     siOui();
     mettreAJourAffichage();
@@ -348,6 +352,11 @@ function demanderConfirmation(texte, siOui, libelleOui, libelleNon) {
   // note l'heure : grille.js ignore un clic qui suit de trop près.
   fenetre.onclose = function () {
     confirmationFermeeA = Date.now();
+    // (Fenêtre fermée par l'écran de fin : la partie est finie, plus rien à faire.)
+    if (!oui && siNon && !etatJeu.terminee) {
+      siNon();
+      mettreAJourAffichage();
+    }
   };
 
   fenetre.showModal();
@@ -645,7 +654,78 @@ function mettreAJourAffichage() {
   mettreAJourActualites();   // actualites.js
   mettreAJourVente();        // panneaux.js
   mettreAJourProgression();  // panneaux.js
+  mettreAJourEvenement();
   mettreAJourSon();          // sons.js
+}
+
+// ---------------------------------------------------------------------
+// Les événements (grève, scandale, canicule)
+// ---------------------------------------------------------------------
+
+// Les mots à remplacer dans les textes d'un événement.
+function valeursEvenement(id, prix) {
+  const evenement = DONNEES.evenements[id];
+  return {
+    prix: prix,
+    duree: formaterDuree(evenement.dureeTicks * DONNEES.partie.dureeTickMs),
+    n: Math.round((1 - evenement.facteur) * 100)
+  };
+}
+
+// Est-ce le moment d'un événement (moteur.js, tirerEvenement) ? Appelée
+// par main.js à chaque tour de boucle, jamais onglet caché, et seulement
+// quand aucune fenêtre n'est ouverte : l'événement attend son tour.
+function verifierEvenement() {
+  if (document.querySelector("dialog[open]")) return;
+  const tirage = tirerEvenement(etatJeu, Math.random);
+  if (!tirage) return;
+  const evenement = DONNEES.evenements[tirage.id];
+  const valeurs = valeursEvenement(tirage.id, tirage.prix);
+  const subi = evenement.icone + " " + remplir(evenement.messageSubi, valeurs);
+  jouerSon("pollution"); // sons.js : le petit signal d'alerte
+
+  // Sans prix : l'effet a déjà commencé, on prévient.
+  if (!tirage.prix) {
+    afficherAide(subi);
+    mettreAJourAffichage();
+    return;
+  }
+  // Avec un prix : payer, ou subir (bouton Non ou Échap).
+  demanderConfirmation(
+    evenement.icone + " " + remplir(evenement.texte, valeurs) + " " + T.evenementScore,
+    function () {
+      const resultat = payerEvenement(etatJeu, tirage.id, tirage.prix);
+      afficherAide(resultat.ok ? remplir(evenement.messagePaye, valeurs) : subi);
+    },
+    evenement.boutonPayer,
+    evenement.boutonRefuser,
+    function () {
+      subirEvenement(etatJeu, tirage.id);
+      afficherAide(subi);
+    }
+  );
+}
+
+// Le bandeau du haut : l'événement en cours et le temps qu'il reste
+// (caché s'il n'y en a pas).
+function mettreAJourEvenement() {
+  const bloc = document.getElementById("bloc-evenement");
+  const effets = etatJeu.effets.filter(function (effet) { return effet.finTick > etatJeu.ticksJoues; });
+  if (effets.length === 0 || etatJeu.terminee) {
+    if (!bloc.hidden) bloc.hidden = true;
+    return;
+  }
+  const textes = effets.map(function (effet) {
+    const evenement = DONNEES.evenements[effet.id];
+    const n = Math.round((1 - effet.facteur) * 100);
+    const reste = formaterDuree((effet.finTick - etatJeu.ticksJoues) * DONNEES.partie.dureeTickMs);
+    return evenement.icone + " " + evenement.nom + T.deuxPoints +
+      remplir(effet.type === "vitesse" ? T.evenementVitesse : T.evenementDemande, { n: n }) +
+      ", " + remplir(T.evenementReste, { duree: reste });
+  });
+  // Un effet par ligne (deux à la fois : seulement si l'un suit l'autre de près).
+  ecrire("evenement", textes.join("\n"));
+  if (bloc.hidden) bloc.hidden = false;
 }
 
 // Une offre de rachat arrive (moteur.js, offreRachat) : on la montre

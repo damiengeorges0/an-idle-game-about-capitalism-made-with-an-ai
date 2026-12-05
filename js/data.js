@@ -52,6 +52,12 @@ const DONNEES = {
     // vendre doit rester un pari. Accepter termine la partie (fin « Rachat »).
     rachatSeuils: [300000, 600000],
     rachatParts: [0.6, 0.3],
+    // Événements (grève, scandale, canicule : voir « evenements » plus
+    // bas) : ils tombent à partir de ce palier, un toutes les
+    // evenementsIntervalle[0] à [1] secondes (au hasard). Jamais pendant
+    // une absence : celui qui tombe pendant ce temps attend le retour.
+    evenementsPalier: 3,
+    evenementsIntervalle: [180, 300],
     // La une de la fin « pollution » change selon la partie (textes.fins) :
     // « rapide » si elle a duré moins que ça, sinon « maquillee » avec au
     // moins tant d'achats de Communication, sinon « riche » au-delà de
@@ -394,6 +400,34 @@ const DONNEES = {
     billet_mars:     { nom: "Billet pour Mars", icone: "🚀",            palier: 4, prix: 150000,
                        description: "Un aller simple, pour toi seul. La planète, elle, reste ici.",
                        finMars: true, multiplicateurFortune: 1.5 }
+  },
+
+  // --- Événements ----------------------------------------------------
+  // Ils tombent de temps en temps à partir de partie.evenementsPalier.
+  // effet : "vitesse" (tous les bâtiments) ou "demande" (tous les
+  //   produits), multipliée par « facteur » pendant dureeTicks.
+  // prixPerte (facultatif) : le joueur peut payer pour éviter l'effet.
+  //   Le prix vaut ce que l'effet lui ferait perdre (calculé sur ses
+  //   gains de la dernière minute), multiplié par prixPerte. Il sort de la
+  //   caisse ET de la fortune (le score). Sans prixPerte, l'effet
+  //   s'applique tout de suite.
+  // pollutionMin (facultatif) : l'événement ne tombe qu'au-delà de cette
+  //   pollution (en %), et d'autant plus souvent qu'elle est haute.
+  // Mots à remplacer dans les textes : {prix} {monnaie} {duree} {n}
+  //   ({n} = la baisse en %, calculée depuis « facteur »).
+  evenements: {
+    greve: { nom: "Grève", icone: "✊", prixPerte: 0.25, effet: "vitesse", facteur: 0.5, dureeTicks: 60,
+             texte: "Grève ! Les ouvriers réclament une prime de {prix} {monnaie}. Sinon, l'usine tourne {n} % moins vite pendant {duree}.",
+             boutonPayer: "Payer la prime", boutonRefuser: "Laisser faire",
+             messagePaye: "Prime versée. Les ouvriers reprennent le travail, les actionnaires reprennent des couleurs.",
+             messageSubi: "Grève : l'usine tourne {n} % moins vite pendant {duree}. Les dividendes, eux, ne font jamais grève." },
+    scandale: { nom: "Scandale", icone: "📰", prixPerte: 0.25, effet: "demande", facteur: 0.7, dureeTicks: 120,
+             texte: "Scandale ! Une fuite toxique fait la une. Pour {prix} {monnaie}, les médias regarderont ailleurs. Sinon, la demande baisse de {n} % pendant {duree}.",
+             boutonPayer: "Acheter le silence", boutonRefuser: "Assumer (un peu)",
+             messagePaye: "Affaire classée. Le journaliste a été promu, très loin.",
+             messageSubi: "Scandale : la demande baisse de {n} % pendant {duree}. Les clients reviendront : ils reviennent toujours." },
+    canicule: { nom: "Canicule", icone: "🥵", effet: "vitesse", facteur: 0.8, dureeTicks: 60, pollutionMin: 40,
+             messageSubi: "Canicule : les usines surchauffent et tournent {n} % moins vite pendant {duree}. Aucun rapport avec nous, évidemment." }
   },
 
   // --- Le monde autour de la maquette -----------------------------------
@@ -1120,6 +1154,11 @@ const DONNEES = {
     bilanTexte: "Ton usine a tourné toute seule pendant {duree}. Gain : {montant} {monnaie}.",
     bilanPollution: "Pollution mondiale : +{n} %.",
     bilanPlafond: "(Les gains hors ligne sont limités à {duree}.)",
+    // Un événement en cours (bandeau du haut, voir interface.js).
+    evenementVitesse: "usines −{n} %",
+    evenementDemande: "demande −{n} %",
+    evenementReste: "encore {duree}",
+    evenementScore: "(Payer baisse aussi ta fortune, donc ton score.)",
     bilanPause: "À {n} % de pollution, l'usine s'est mise en pause : la fin du monde, ça se regarde en direct.",
     bilanOk: "Reprendre la partie",
     sauvegardeIllisible: "Sauvegarde illisible : une nouvelle partie commence. (Une copie de l'ancienne a été gardée.)",
@@ -1222,6 +1261,7 @@ const DONNEES = {
     adminArgent: "+{n} {monnaie}",
     adminPollution: "Pollution réelle : {n} %",
     adminPalier: "Palier suivant",
+    adminEvenement: "Événement",
     adminAgrandir: "Agrandir la grille",
     adminCommunication: "Communication achetée",
     adminTemps: "Temps",

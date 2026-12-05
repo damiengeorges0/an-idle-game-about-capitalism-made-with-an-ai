@@ -98,7 +98,8 @@ function multiplicateurDemande(etat) {
   for (const idAchat in DONNEES.greenwashing) {
     if (etat.greenwashing[idAchat]) multiplicateur += Number(DONNEES.greenwashing[idAchat].bonusDemande) || 0;
   }
-  return multiplicateur;
+  // Un événement en cours (scandale) peut faire baisser la demande.
+  return multiplicateur * facteurEvenements(etat, "demande");
 }
 
 // Combien d'unités de ce produit les clients achètent par tick, au prix
@@ -228,10 +229,22 @@ function noterHistorique(etat) {
 // bougent pas pendant qu'on joue des ticks (le joueur agit entre deux
 // ticks), donc on les calcule une seule fois pour toute la série : c'est
 // ce qui rend les gains hors ligne rapides (des milliers de ticks d'un coup).
+// Les effets des événements (grève, canicule…) ont une fin : "jusqua"
+// est le tick où le premier se termine, pour recalculer à ce moment-là
+// (voir rattraperTemps).
 function preparerTicks(etat) {
+  // Les effets terminés sont oubliés.
+  etat.effets = etat.effets.filter(function (effet) { return effet.finTick > etat.ticksJoues; });
+  const facteurVitesse = facteurEvenements(etat, "vitesse");
+  const vitesses = calculerVitesses(etat).map(function (ligne) {
+    return ligne.map(function (vitesse) { return vitesse * facteurVitesse; });
+  });
+  let jusqua = Infinity;
+  for (const effet of etat.effets) jusqua = Math.min(jusqua, effet.finTick);
   return {
-    vitesses: calculerVitesses(etat),
-    multiplicateurDemande: multiplicateurDemande(etat)
+    vitesses: vitesses,
+    multiplicateurDemande: multiplicateurDemande(etat),
+    jusqua: jusqua
   };
 }
 
@@ -290,12 +303,15 @@ function rattraperTemps(etat, maintenant, enAbsence) {
   // au-delà de absenceMaxMs).
   const limite = enAbsence === true ? DONNEES.partie.pollutionMaxAbsence : Infinity;
   let pause = false;
+  let conditionsEnCours = conditions;
   for (let i = 0; i < ticks && !etat.terminee; i++) {
     if (etat.pollution >= limite) {
       pause = true;
       break;
     }
-    avancerUnTick(etat, conditions);
+    // Un événement vient de se terminer : vitesses et demande changent.
+    if (etat.ticksJoues >= conditionsEnCours.jusqua) conditionsEnCours = preparerTicks(etat);
+    avancerUnTick(etat, conditionsEnCours);
   }
 
   // On avance l'horloge du nombre exact de ticks écoulés (et non pas à
@@ -694,6 +710,130 @@ function acheterGreenwashing(etat, idAchat) {
 // Quand la fortune passe un seuil de partie.rachatSeuils, une offre
 // arrive (interface.js la montre). Elle n'est faite qu'une fois par
 // seuil : etat.offresRachat compte les seuils déjà proposés.
+
+// ---------------------------------------------------------------------
+// Les événements : grève, scandale, canicule (DONNEES.evenements)
+// ---------------------------------------------------------------------
+// Un événement en cours est un « effet » : { id, type, facteur, finTick },
+// rangé dans etat.effets. type : "vitesse" ou "demande".
+
+// Produit des facteurs des effets en cours de ce type (1 = aucun effet).
+function facteurEvenements(etat, type) {
+  let facteur = 1;
+  for (const effet of etat.effets) {
+    if (effet.type === type && effet.finTick > etat.ticksJoues) facteur *= effet.facteur;
+  }
+  return facteur;
+}
+
+// Nombre de ticks avant le prochain événement, au hasard dans
+// partie.evenementsIntervalle. "hasard" : un nombre entre 0 et 1.
+function delaiEvenement(hasard) {
+  const intervalle = DONNEES.partie.evenementsIntervalle;
+  return Math.round(intervalle[0] + hasard * (intervalle[1] - intervalle[0]));
+}
+
+// Est-ce le moment d'un événement ? Renvoie { id, prix } (prix = 0 s'il
+// n'y a pas le choix de payer), ou null. Un événement sans prix
+// s'applique tout de suite ; pour les autres, l'interface demande au
+// joueur (payerEvenement ou subirEvenement).
+// "hasard" : une fonction qui renvoie un nombre entre 0 et 1 (Math.random).
+// N'est jamais appelée pendant une absence (main.js).
+function tirerEvenement(etat, hasard) {
+  if (etat.terminee) return null;
+  // Un événement déjà tiré attend la réponse du joueur (page rechargée
+  // pendant la question, par exemple) : on le repose, sans en tirer un autre.
+  if (etat.evenementEnAttente) return etat.evenementEnAttente;
+  if (etat.palier < DONNEES.partie.evenementsPalier) return null;
+  // Premier passage au bon palier : on fixe la date du premier événement.
+  if (etat.prochainEvenement === 0) {
+    etat.prochainEvenement = etat.ticksJoues + delaiEvenement(hasard());
+    return null;
+  }
+  if (etat.ticksJoues < etat.prochainEvenement) return null;
+  etat.prochainEvenement = etat.ticksJoues + delaiEvenement(hasard());
+
+  // Les candidats, avec leur poids (jamais deux fois de suite le même).
+  const pourcent = etat.pollution / DONNEES.partie.pollutionMax * 100;
+  const candidats = [];
+  let total = 0;
+  for (const id in DONNEES.evenements) {
+    const evenement = DONNEES.evenements[id];
+    if (id === etat.dernierEvenement) continue;
+    const minimum = Number(evenement.pollutionMin) || 0;
+    if (pourcent < minimum) continue;
+    // Avec un seuil de pollution, le poids grandit avec la pollution
+    // (canicule : 1 à 50 %, 2 à 100 %).
+    const poids = minimum > 0 ? pourcent / 50 : 1;
+    candidats.push({ id: id, poids: poids });
+    total += poids;
+  }
+  if (candidats.length === 0) return null;
+
+  let tirage = hasard() * total;
+  let choisi = candidats[candidats.length - 1].id;
+  for (const candidat of candidats) {
+    tirage -= candidat.poids;
+    if (tirage < 0) {
+      choisi = candidat.id;
+      break;
+    }
+  }
+  etat.dernierEvenement = choisi;
+
+  const evenement = DONNEES.evenements[choisi];
+  if (!evenement.prixPerte) {
+    subirEvenement(etat, choisi);
+    return { id: choisi, prix: 0 };
+  }
+  // Le prix : ce que l'effet ferait perdre (gains par tick × ticks
+  // perdus), multiplié par prixPerte, arrondi à la centaine (au moins 100).
+  // Il reste en attente jusqu'à la réponse (payerEvenement ou subirEvenement).
+  const ticksPerdus = evenement.dureeTicks * (1 - evenement.facteur);
+  const prix = Math.max(100, Math.round(gainsParTick(etat) * ticksPerdus * evenement.prixPerte / 100) * 100);
+  etat.evenementEnAttente = { id: choisi, prix: prix };
+  return { id: choisi, prix: prix };
+}
+
+// Ce que l'usine a gagné par tick, en moyenne, sur la dernière minute
+// environ (d'après l'historique de la courbe ; depuis le début de la
+// partie s'il n'y a pas encore de point assez ancien).
+function gainsParTick(etat) {
+  let depart = [0, 0];
+  for (const point of etat.historique) {
+    if (point[0] <= etat.ticksJoues - DONNEES.partie.ticksParPointHistorique) depart = point;
+  }
+  const ticks = etat.ticksJoues - depart[0];
+  if (ticks <= 0) return 0;
+  return Math.max(0, (etat.fortune - depart[1]) / ticks);
+}
+
+// L'effet de l'événement commence maintenant.
+function subirEvenement(etat, id) {
+  const evenement = DONNEES.evenements[id];
+  etat.evenementEnAttente = null;
+  etat.effets.push({
+    id: id,
+    type: evenement.effet,
+    facteur: evenement.facteur,
+    finTick: etat.ticksJoues + evenement.dureeTicks
+  });
+}
+
+// Le joueur paie pour éviter l'effet. Pas assez d'argent : il le subit.
+function payerEvenement(etat, id, prix) {
+  if (etat.argent < prix) {
+    subirEvenement(etat, id);
+    return { ok: false };
+  }
+  etat.argent -= prix;
+  // Ce qui est payé sort aussi de la fortune (le score) : sinon, payer
+  // ne coûterait presque rien, et refuser ne serait jamais un choix.
+  etat.fortune = Math.max(0, etat.fortune - prix);
+  etat.evenementEnAttente = null;
+  return { ok: true };
+}
+
 
 // L'offre en attente : { prix: 125000 }, ou null s'il n'y en a pas.
 // Si la fortune a passé plusieurs seuils d'un coup, c'est la part du

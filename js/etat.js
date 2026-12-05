@@ -11,7 +11,7 @@
 // {
 //   version: 1,              // numéro de format, pour les futures sauvegardes
 //   argent: 100,
-//   fortune: 0,              // total gagné en vendant (ne baisse jamais)
+//   fortune: 0,              // total gagné en vendant (ne baisse que si l'on paie un événement)
 //   palier: 1,               // palier débloqué le plus haut
 //   dernierTick: 1733300000000, // date (Date.now()) du dernier tick calculé
 //   grille: [[null, {...}], ...], // grille[y][x] : null ou un bâtiment posé
@@ -86,7 +86,8 @@ function creerEtatInitial() {
   return {
     version: VERSION_ETAT,
     argent: DONNEES.partie.argentDepart,
-    fortune: 0, // tout l'argent gagné en vendant depuis le début (sert aux paliers)
+    fortune: 0, // tout l'argent gagné en vendant depuis le début (sert aux paliers),
+                // moins ce qui a été payé pendant les événements (moteur.js)
     palier: DONNEES.paliers[0].id,
     dernierTick: Date.now(),
     grille: grille,
@@ -107,6 +108,10 @@ function creerEtatInitial() {
     offresRachat: 0,   // seuils de partie.rachatSeuils déjà proposés
     prixRachat: 0,     // prix touché à la fin « Rachat »
     bonusMars: 0,      // fortune gagnée au départ pour Mars (fin « Mars »)
+    effets: [],        // événements en cours : { id, type, facteur, finTick } (moteur.js)
+    prochainEvenement: 0, // tick du prochain événement (0 = pas encore fixé)
+    dernierEvenement: "", // id du dernier événement (pas deux fois de suite)
+    evenementEnAttente: null, // { id, prix } : tiré, le joueur n'a pas encore choisi
     finEnregistree: false, // score déjà comparé au record ? (voir main.js)
     finPendantAbsence: false, // fin arrivée pendant une absence ?
     ancienRecord: 0,   // record d'avant cette partie, affiché à la fin

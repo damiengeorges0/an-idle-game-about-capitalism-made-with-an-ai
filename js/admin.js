@@ -55,6 +55,12 @@ function construireAdmin() {
     });
   }
   boutonAdmin(reglages, T.adminPalier, palierSuivantAdmin);
+  // Un événement tout de suite (au palier des événements, au moins).
+  boutonAdmin(reglages, T.adminEvenement, function () {
+    etatJeu.palier = Math.max(etatJeu.palier, DONNEES.partie.evenementsPalier);
+    etatJeu.prochainEvenement = Math.max(1, etatJeu.ticksJoues);
+    verifierEvenement(); // interface.js
+  });
   boutonAdmin(reglages, T.adminAgrandir, agrandirAdmin);
 
   // La pollution réelle : un curseur de 0 à 100 %.

@@ -163,6 +163,8 @@ function boucle() {
   // Une offre de rachat ? Pas onglet caché : le joueur la verra au
   // prochain tour, après son bilan d'absence.
   if (!absence) verifierOffreRachat(); // interface.js
+  // Un événement (grève, scandale…) ? Jamais onglet caché non plus.
+  if (!absence) verifierEvenement(); // interface.js
 }
 
 // On vérifie 4 fois par tick : le décalage entre deux ticks reste faible.

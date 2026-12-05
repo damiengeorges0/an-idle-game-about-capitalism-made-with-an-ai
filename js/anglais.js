@@ -163,6 +163,20 @@ const DONNEES_EN = {
   },
 
   // --- Le rapport RSE (vitrine.js) -----------------------------------
+  evenements: {
+    greve: { nom: "Strike",
+             texte: "Strike! The workers want a {monnaie}{prix} bonus. Otherwise, the factory runs {n}% slower for {duree}.",
+             boutonPayer: "Pay the bonus", boutonRefuser: "Let it happen",
+             messagePaye: "Bonus paid. The workers are back at work, and the shareholders are back in a good mood.",
+             messageSubi: "Strike: the factory runs {n}% slower for {duree}. Dividends never go on strike." },
+    scandale: { nom: "Scandal",
+             texte: "Scandal! A toxic leak makes the front page. For {monnaie}{prix}, the media will look the other way. Otherwise, demand drops by {n}% for {duree}.",
+             boutonPayer: "Buy their silence", boutonRefuser: "Own it (a little)",
+             messagePaye: "Case closed. The journalist got promoted, very far away.",
+             messageSubi: "Scandal: demand drops by {n}% for {duree}. Customers will be back: they always are." },
+    canicule: { nom: "Heatwave",
+             messageSubi: "Heatwave: the factories overheat and run {n}% slower for {duree}. Nothing to do with us, obviously." }
+  },
   rapportRSE: [
     { titre: "Corporate Social Responsibility Report {annee}",
       lignes: ["{entreprise}",
@@ -591,6 +605,10 @@ const DONNEES_EN = {
     bilanTexte: "Your factory ran on its own for {duree}. Earnings: {monnaie}{montant}.",
     bilanPollution: "Global pollution: +{n}%.",
     bilanPlafond: "(Offline earnings are capped at {duree}.)",
+    evenementVitesse: "factories −{n}%",
+    evenementDemande: "demand −{n}%",
+    evenementReste: "{duree} left",
+    evenementScore: "(Paying also lowers your fortune, and so your score.)",
     bilanPause: "At {n}% pollution, the factory paused itself: the end of the world is best watched live.",
     boutonConstruire: "Build",
     boutonDemolir: "Demolish",
@@ -673,6 +691,7 @@ const DONNEES_EN = {
     adminArgent: "+{monnaie}{n}",
     adminPollution: "Actual pollution: {n}%",
     adminPalier: "Next tier",
+    adminEvenement: "Event",
     adminAgrandir: "Expand the grid",
     adminCommunication: "Communications bought",
     adminTemps: "Time",
