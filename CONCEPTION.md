@@ -38,7 +38,7 @@ La grille est le cœur du jeu : bien placer ses bâtiments rapporte plus que d'e
 | Atelier | Transforme selon une recette | Fonderie, tréfilerie, usine de puces, chaîne d'assemblage |
 | Support | Bonus aux voisins | Centre logistique, bureau marketing |
 
-**Vente** : pas de bâtiment dédié. Dans le menu Vente, le joueur coche les produits à vendre, et ils partent automatiquement à chaque tick. Il règle le prix de chaque produit (de la moitié au triple du prix de base) : plus c'est cher, moins les clients achètent par seconde. Le bon prix est celui où la demande suit la production.
+**Vente** : pas de bâtiment dédié. Dans le menu Vente, le joueur coche les produits à vendre, et ils partent automatiquement à chaque tick. Il règle le prix de chaque produit (de la moitié au triple du prix de base) : plus c'est cher, moins les clients achètent par seconde. Le bon prix est celui où la demande suit la production. Au palier 2, l'achat « Tarification dynamique » (5 000) ajoute un bouton « Auto » par produit : le prix monte d'un cran quand le stock est presque vide et baisse quand il s'accumule (toutes les 5 secondes), jusqu'à ce qu'un clic sur − ou + reprenne la main.
 
 ## Paliers et produits
 

@@ -315,6 +315,7 @@ function effetsAchat(achat) {
   if (achat.labelProduits) html += "<p>" + T.effetLabel + "</p>";
   if (achat.compteurArbres) html += "<p>" + T.effetCompteurArbres + "</p>";
   if (achat.finMars) html += "<p>" + remplir(T.effetFinMars, { n: achat.multiplicateurFortune }) + "</p>";
+  if (achat.prixAuto) html += '<p class="effet-bonus">' + T.effetPrixAuto + "</p>";
   if (achat.bonusDemande) {
     html += '<p class="effet-bonus">' + remplir(T.effetDemande, { n: Math.round(achat.bonusDemande * 100) }) + "</p>";
   }
@@ -395,6 +396,9 @@ function construireVente() {
         '<button class="bouton-prix" id="moins-' + idProduit + '" aria-labelledby="txt-baisser nom-' + idProduit + '">' + T.prixMoins + "</button>" +
         '<span class="nombre" id="prix-' + idProduit + '"></span>' +
         '<button class="bouton-prix" id="plus-' + idProduit + '" aria-labelledby="txt-monter nom-' + idProduit + '">' + T.prixPlus + "</button>" +
+        // « Auto » : caché tant que la tarification dynamique n'est pas achetée.
+        '<button class="bouton-auto" id="auto-' + idProduit + '" aria-pressed="false" hidden' +
+          ' aria-labelledby="txt-auto nom-' + idProduit + '">' + T.prixAuto + "</button>" +
       "</span>" +
       '<span class="demande"><span class="barre-demande"><span id="barre-demande-' + idProduit + '"></span></span>' +
         '<span class="nombre" id="demande-' + idProduit + '"></span></span>' +
@@ -406,6 +410,17 @@ function construireVente() {
     // Boutons de prix : un cran plus bas ou plus haut.
     document.getElementById("moins-" + idProduit).onclick = function () { clicPrix(idProduit, -1); };
     document.getElementById("plus-" + idProduit).onclick = function () { clicPrix(idProduit, 1); };
+
+    // « Auto » : le prix se règle tout seul (moteur.js, ajusterPrixAuto).
+    const boutonAuto = document.getElementById("auto-" + idProduit);
+    definirInfobulle(boutonAuto, function () { return T.aidePrixAuto; });
+    boutonAuto.onclick = function () {
+      const resultat = reglerPrixAuto(etatJeu, idProduit, !etatJeu.prixAuto[idProduit]);
+      if (!resultat.ok) afficherResultat(resultat);
+      // (Cocher « Auto » met aussi le produit en vente.)
+      document.getElementById("vendre-" + idProduit).checked = estAVendre(etatJeu, idProduit);
+      mettreAJourVente();
+    };
 
     // Clic sur le nom : le panneau Détails montre comment le fabriquer.
     document.getElementById("lien-" + idProduit).onclick = function () {
@@ -419,6 +434,8 @@ function construireVente() {
     caseACocher.checked = estAVendre(etatJeu, idProduit);
     caseACocher.onchange = function () {
       etatJeu.aVendre[idProduit] = caseACocher.checked;
+      // Plus de vente : plus de prix automatique non plus.
+      if (!caseACocher.checked) delete etatJeu.prixAuto[idProduit];
       mettreAJourVente();
     };
 
@@ -468,7 +485,9 @@ function gainsParSeconde(idProduit) {
 }
 
 // Le joueur clique sur − ou + à côté d'un prix.
+// Toucher au prix à la main reprend la main sur le prix automatique.
 function clicPrix(idProduit, sens) {
+  if (etatJeu.prixAuto[idProduit]) reglerPrixAuto(etatJeu, idProduit, false);
   const resultat = changerPrix(etatJeu, idProduit, sens);
   if (!resultat.ok) afficherResultat(resultat); // prix minimum ou maximum atteint
   else {
@@ -482,6 +501,10 @@ function mettreAJourVente() {
   // Le bonus de demande est le même pour tous les produits.
   const multiplicateur = multiplicateurDemande(etatJeu);
   const ticksParSeconde = 1000 / DONNEES.partie.dureeTickMs;
+  // Tarification dynamique achetée : les boutons « Auto » apparaissent
+  // (la colonne du prix s'élargit, voir style.css).
+  const avecAuto = aPrixAuto(etatJeu);
+  document.getElementById("vente").classList.toggle("avec-prix-auto", avecAuto);
   retenirGains();
 
   for (const idProduit in DONNEES.produits) {
@@ -498,6 +521,10 @@ function mettreAJourVente() {
     ecrire("nom-" + idProduit, nomProduit(etatJeu, idProduit));
     ecrire("stock-" + idProduit, formaterNombre(stock));
     ecrire("prix-" + idProduit, formaterArgent(prix));
+    const boutonAuto = document.getElementById("auto-" + idProduit);
+    const auto = avecAuto && etatJeu.prixAuto[idProduit] === true;
+    if (boutonAuto.hidden === avecAuto) boutonAuto.hidden = !avecAuto;
+    if (boutonAuto.getAttribute("aria-pressed") !== String(auto)) boutonAuto.setAttribute("aria-pressed", String(auto));
     ecrire("demande-" + idProduit, remplir(T.parSeconde, { n: Math.round(demande * 100) / 100 }));
     // La petite barre compare la demande à celle du prix de base (pleine = 2 fois plus).
     document.getElementById("barre-demande-" + idProduit).style.width =

@@ -12,7 +12,7 @@ Une partie dure environ 45 minutes. Elle se termine quand la jauge de pollution 
 - **Au clavier :** Tab jusqu'à la grille, les flèches promènent le curseur, Entrée construit ou choisit, Suppr démolit, la touche Menu (ou Maj+F10) ouvre le menu du bâtiment.
 - **Infos :** survole n'importe quoi pour une infobulle ; clique sur un bâtiment ou un produit pour tous les détails.
 - **Voisinage :** certains bâtiments accélèrent leurs voisins (▲), d'autres les polluent (▼). Quand un bâtiment est choisi, les cases vides montrent la vitesse qu'il y aurait.
-- **Vendre :** dans le menu Vente, active la vente des produits et règle leur prix. Plus c'est cher, moins les clients achètent.
+- **Vendre :** dans le menu Vente, active la vente des produits et règle leur prix. Plus c'est cher, moins les clients achètent. Au palier 2, la « Tarification dynamique » ajoute un bouton « Auto » qui règle le prix tout seul.
 - **Progresser :** la fortune débloque les paliers 2, 3 et 4, avec de nouvelles matières, de nouveaux bâtiments, l'électronique puis l'intelligence artificielle.
 - **Finir :** la planète meurt quand la pollution atteint 100 % (105 % avec le lobbying ; la une du journal change selon ta façon de jouer). Tu peux aussi accepter l'offre de rachat d'un fonds d'investissement, ou t'acheter un billet pour Mars.
 - **Événements :** à partir du palier 3, toutes les 3 à 5 minutes : une grève ou un scandale (payer pour l'étouffer, ou subir un ralentissement), et des canicules quand la pollution dépasse 40 %.

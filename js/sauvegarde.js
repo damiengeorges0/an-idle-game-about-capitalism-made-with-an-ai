@@ -235,6 +235,11 @@ function reparerEtat(sauve) {
     if (sauve.gainsVentes && estUnNombre(sauve.gainsVentes[idProduit])) {
       etat.gainsVentes[idProduit] = Math.max(0, sauve.gainsVentes[idProduit]);
     }
+    // Prix automatique : seulement « true », et seulement pour un produit
+    // en vente (absent des anciennes sauvegardes).
+    if (sauve.prixAuto && sauve.prixAuto[idProduit] === true && etat.aVendre[idProduit] === true) {
+      etat.prixAuto[idProduit] = true;
+    }
   }
 
   // Grille : on garde la taille de la sauvegarde (elle pourra avoir été

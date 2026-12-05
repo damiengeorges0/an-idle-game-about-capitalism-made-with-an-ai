@@ -18,6 +18,7 @@
 //   stock:   { fer: 0, ... }, // quantité de chaque produit
 //   aVendre: { fer: false, ... }, // ce produit est-il vendu automatiquement ?
 //   facteurPrix: { fer: 1, ... }, // prix choisi par le joueur (1 = prix de base)
+//   prixAuto: { fer: true, ... }, // prix réglé tout seul (achat « Tarification dynamique »)
 //   versions: { panneau: 0, ... }, // nombre de nouvelles versions sorties (obsolescence)
 //   reliquatVente: { fer: 0.4, ... }, // fraction d'unité déjà « demandée » (voir vendre)
 //   gainsVentes: { fer: 812, ... }, // argent rapporté par les ventes de chaque produit
@@ -94,6 +95,7 @@ function creerEtatInitial() {
     stock: stock,
     aVendre: aVendre,
     facteurPrix: facteurPrix,
+    prixAuto: {},      // id d'un produit → true si son prix se règle tout seul (moteur.js)
     versions: versions,
     reliquatVente: reliquatVente,
     gainsVentes: gainsVentes, // argent rapporté par les ventes de chaque produit

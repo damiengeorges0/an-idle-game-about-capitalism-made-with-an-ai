@@ -78,6 +78,13 @@ const DONNEES = {
     //   demande = demande de base ÷ facteur^elasticite
     // Avec 2 : prix × 2 → demande ÷ 4.
     elasticite: 2,
+    // Tarification dynamique (achat « prixAuto », moteur.js ajusterPrixAuto) :
+    // tous les prixAutoIntervalle ticks, le prix d'un produit en « Auto »
+    // monte d'un cran si son stock est sous prixAutoStockBas, et baisse
+    // d'un cran s'il dépasse prixAutoStockHaut.
+    prixAutoIntervalle: 5,
+    prixAutoStockBas: 3,
+    prixAutoStockHaut: 15,
 
     // Obsolescence : chaque nouvelle version d'un produit le rend plus
     // cher (0.25 = +25 % du prix de base par version).
@@ -360,6 +367,8 @@ const DONNEES = {
   // relevementSeuil : la partie finit plus tard, à pollutionMax + ce
   //   nombre (la jauge dépasse alors 100 %).
   // finMars : l'acheter termine la partie (fin « Mars », textes.fins.mars).
+  // prixAuto : une case « Auto » par produit dans le menu Vente ; le prix
+  //   se règle alors tout seul (partie.prixAutoIntervalle…).
   // multiplicateurFortune : au départ, la fortune est multipliée par ce
   //   nombre (« crypto martienne »). Elle compte dans le score.
   // Chaque achat a aussi son badge dans la vitrine (sous la maquette), et
@@ -370,6 +379,9 @@ const DONNEES = {
                        description: "Le même logo, mais en vert.",
                        reductionAffichee: 0.3, jaugeVerte: true, bonusDemande: 0.05,
                        logoVert: true, repeintArbres: true },
+    tarification_dynamique: { nom: "Tarification dynamique", icone: "📈", palier: 2, prix: 5000,
+                       description: "Le prix dépend de la demande, de ton humeur et du niveau de batterie du client.",
+                       prixAuto: true },
     rapport_rse:     { nom: "Rapport RSE de 200 pages", icone: "📘",    palier: 2, prix: 10000,
                        description: "Personne ne le lira. C'est le but.",
                        reductionAffichee: 0.4, bonusDemande: 0.05,
@@ -530,6 +542,7 @@ const DONNEES = {
       rapport_rse:     "200 pages ! Personne ne les lira, mais tout le monde dira qu'il les a lues. Tu peux le feuilleter, il est en bas à gauche de la maquette.",
       neutralite_2090: "2090 ! D'ici là, on aura tous des voitures volantes. Le problème se réglera tout seul, c'est le marché qui le dit.",
       compensation_carbone: "Un arbre en pot ! Il compense tout. Ne lui demande pas comment, c'est un secret industriel.",
+      tarification_dynamique: "Tarification dynamique ! Coche « Auto » dans le menu Vente : le prix monte quand ça se vend, baisse quand ça traîne. Un algorithme, c'est comme un patron, mais il ne dort jamais.",
       fondation: "Ta propre fondation ! Tu donnes un peu, l'État te rembourse beaucoup. La générosité, c'est rentable.",
       sponsor_cop: "Sponsor du sommet sur le climat ! Si tu ne peux pas battre les écolos, achète-leur un micro.",
       influenceurs: "Des influenceurs ! Ils ne savent pas ce qu'on fabrique, mais ils l'adorent. C'est ça, l'authenticité.",
@@ -696,6 +709,7 @@ const DONNEES = {
       rapport_rse:     "Le rapport RSE de {entreprise} (200 pages) salué par tous ceux qui ne l'ont pas lu.",
       neutralite_2090: "{entreprise} promet la neutralité carbone pour 2090. Les arbres sont priés de patienter.",
       compensation_carbone: "{entreprise} compense ses émissions en plantant un arbre. En pot. Il va très bien, merci.",
+      tarification_dynamique: "{entreprise} adopte la tarification dynamique : les prix varient désormais selon la météo, l'humeur et la batterie du client.",
       fondation: "La Fondation {entreprise} remet un chèque géant à une association. Le chèque a coûté plus cher que le don.",
       sponsor_cop: "Le sommet sur le climat, présenté par {entreprise} : « une avancée historique », selon {entreprise}.",
       influenceurs: "Tendance : les influenceurs adoptent le mode de vie {entreprise}. Code promo PLANETE10.",
@@ -1042,6 +1056,7 @@ const DONNEES = {
     descriptionMarketing: "Ne produit rien : augmente la demande de tous les produits.",
     boutiqueDemande: "Demande +{n} % pour tous les produits (où qu'il soit)",
     effetDemande: "Demande +{n} % pour tous les produits",
+    effetPrixAuto: "Une case « Auto » par produit dans le menu Vente : le prix se règle tout seul.",
     boutiquePollutionMondiale: "Pollution mondiale : +{n} % par fabrication",
 
     // Pollution mondiale et greenwashing
@@ -1209,6 +1224,9 @@ const DONNEES = {
     baisserPrix: "Baisser le prix",
     monterPrix: "Monter le prix",
     vendreAuto: "Vendre automatiquement",
+    prixAuto: "Auto",
+    prixAutoLibelle: "Prix auto",
+    aidePrixAuto: "<p><strong>Prix automatique</strong></p><p>Le prix monte quand le stock se vide et baisse quand il s'accumule : tout ce que tu produis se vend, au prix le plus haut possible. Un clic sur − ou + reprend la main.</p>",
     gains: "Gains",
     gainsNuls: "–", // aucune vente ces dernières secondes
     aideMarge: "Demande = ce que les clients achètent par seconde à ce prix. Gains = argent que rapportent chaque seconde les ventes de ce produit (moyenne des dernières secondes). Au survol : la marge par unité (prix − valeur des ingrédients) ; si elle est négative, mieux vaut vendre les ingrédients.",

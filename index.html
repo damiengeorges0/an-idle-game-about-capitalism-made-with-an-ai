@@ -6,15 +6,15 @@
   <!-- Couleur de la barre du navigateur sur téléphone : le ciel du jeu. -->
   <meta name="theme-color" content="#bcd6dc">
   <title>An idle game about capitalism made with an AI</title>
-  <!-- « ?v=57 » : numéro de version. À augmenter à chaque mise à jour du jeu,
+  <!-- « ?v=59 » : numéro de version. À augmenter à chaque mise à jour du jeu,
        pour que les navigateurs reprennent les nouveaux fichiers au lieu de
        garder les anciens en mémoire (sinon un vieux style.css avec un
        nouveau JavaScript peut casser l'affichage). -->
-  <link rel="stylesheet" href="style.css?v=57">
+  <link rel="stylesheet" href="style.css?v=59">
   <!-- L'icône du site : Benji, le conseiller (img/logo.svg ; la version
        PNG pour l'écran d'accueil des téléphones). -->
-  <link rel="icon" href="img/logo.svg?v=57" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="img/logo-180.png?v=57">
+  <link rel="icon" href="img/logo.svg?v=59" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/logo-180.png?v=59">
 </head>
 <body>
   <!-- Lien d'évitement : au clavier, le premier Tab propose d'aller
@@ -122,6 +122,7 @@
           <span id="txt-vendre" class="sr-only"></span>
           <span id="txt-baisser" class="sr-only"></span>
           <span id="txt-monter" class="sr-only"></span>
+          <span id="txt-auto" class="sr-only"></span>
           <div id="entete-vente" class="ligne-vente entete" role="row"></div>
           <div id="lignes-vente" role="rowgroup"></div>
         </div>
@@ -259,23 +260,23 @@
   </dialog>
 
   <!-- Les scripts, dans cet ordre : chacun utilise ceux d'avant. -->
-  <script src="js/data.js?v=57"></script>
-  <script src="js/anglais.js?v=57"></script> <!-- les textes en anglais -->
-  <script src="js/langue.js?v=57"></script>  <!-- choisit la langue (avant tout le reste) -->
-  <script src="js/etat.js?v=57"></script>
-  <script src="js/moteur.js?v=57"></script>
-  <script src="js/sauvegarde.js?v=57"></script>
-  <script src="js/interface.js?v=57"></script>
-  <script src="js/effets.js?v=57"></script>
-  <script src="js/sons.js?v=57"></script>
-  <script src="js/grille.js?v=57"></script>
-  <script src="js/panneaux.js?v=57"></script>
-  <script src="js/vitrine.js?v=57"></script>
-  <script src="js/conseiller.js?v=57"></script>
-  <script src="js/monde.js?v=57"></script>
-  <script src="js/actualites.js?v=57"></script>
-  <script src="js/fin.js?v=57"></script>
-  <script src="js/main.js?v=57"></script>
-  <script src="js/admin.js?v=57"></script> <!-- seulement avec « ?admin » dans l'adresse -->
+  <script src="js/data.js?v=59"></script>
+  <script src="js/anglais.js?v=59"></script> <!-- les textes en anglais -->
+  <script src="js/langue.js?v=59"></script>  <!-- choisit la langue (avant tout le reste) -->
+  <script src="js/etat.js?v=59"></script>
+  <script src="js/moteur.js?v=59"></script>
+  <script src="js/sauvegarde.js?v=59"></script>
+  <script src="js/interface.js?v=59"></script>
+  <script src="js/effets.js?v=59"></script>
+  <script src="js/sons.js?v=59"></script>
+  <script src="js/grille.js?v=59"></script>
+  <script src="js/panneaux.js?v=59"></script>
+  <script src="js/vitrine.js?v=59"></script>
+  <script src="js/conseiller.js?v=59"></script>
+  <script src="js/monde.js?v=59"></script>
+  <script src="js/actualites.js?v=59"></script>
+  <script src="js/fin.js?v=59"></script>
+  <script src="js/main.js?v=59"></script>
+  <script src="js/admin.js?v=59"></script> <!-- seulement avec « ?admin » dans l'adresse -->
 </body>
 </html>

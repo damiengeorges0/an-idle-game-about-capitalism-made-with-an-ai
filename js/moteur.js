@@ -208,6 +208,7 @@ function avancerUnTick(etat, conditions) {
   conditions = conditions || preparerTicks(etat);
   produire(etat, conditions.vitesses);
   vendre(etat, conditions.multiplicateurDemande);
+  ajusterPrixAuto(etat);
   debloquerPaliers(etat);
   etat.ticksJoues += 1;
 
@@ -435,6 +436,51 @@ function vendre(etat, multiplicateur) {
     etat.fortune += gain; // la fortune compte tout ce qui a été gagné
     etat.gainsVentes[idProduit] = (etat.gainsVentes[idProduit] || 0) + gain;
   }
+}
+
+// Tarification dynamique (achat « prixAuto ») : tous les
+// partie.prixAutoIntervalle ticks, le prix de chaque produit en « Auto »
+// (et en vente) bouge d'un cran : plus cher si le stock est presque vide
+// (les clients achètent plus vite qu'on ne produit), moins cher s'il
+// s'accumule. Le prix se cale ainsi là où la demande égale la
+// production : tout se vend, au prix le plus haut possible.
+function ajusterPrixAuto(etat) {
+  const partie = DONNEES.partie;
+  if (etat.ticksJoues % partie.prixAutoIntervalle !== 0) return;
+  if (!aPrixAuto(etat)) return;
+  for (const idProduit in etat.prixAuto) {
+    const produit = DONNEES.produits[idProduit];
+    if (!etat.prixAuto[idProduit] || !produit || produit.palier > etat.palier) continue;
+    if (!estAVendre(etat, idProduit)) continue;
+    const stock = lireStock(etat, idProduit);
+    // (changerPrix refuse de dépasser le prix minimum ou maximum.)
+    if (stock > partie.prixAutoStockHaut) changerPrix(etat, idProduit, -1);
+    else if (stock < partie.prixAutoStockBas) changerPrix(etat, idProduit, 1);
+  }
+}
+
+// Le joueur a-t-il acheté la tarification dynamique ?
+function aPrixAuto(etat) {
+  for (const idAchat in DONNEES.greenwashing) {
+    if (etat.greenwashing[idAchat] && DONNEES.greenwashing[idAchat].prixAuto) return true;
+  }
+  return false;
+}
+
+// Le joueur coche ou décoche « Auto » pour un produit. Cocher met aussi
+// le produit en vente (un prix automatique sans vente ne sert à rien).
+function reglerPrixAuto(etat, idProduit, actif) {
+  if (etat.terminee) return { ok: false, message: "partieTerminee" };
+  if (!aPrixAuto(etat)) return { ok: false, message: "pasEncoreDisponible" };
+  const produit = DONNEES.produits[idProduit];
+  if (!produit || produit.palier > etat.palier) return { ok: false, message: "pasEncoreDisponible" };
+  if (actif) {
+    etat.prixAuto[idProduit] = true;
+    etat.aVendre[idProduit] = true;
+  } else {
+    delete etat.prixAuto[idProduit];
+  }
+  return { ok: true };
 }
 
 // 3. Paliers : chaque palier dont la fortune cible est atteinte s'ouvre.

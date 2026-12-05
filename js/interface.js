@@ -421,6 +421,7 @@ function initialiserInterface(etat, palierDejaAnnonce) {
   document.getElementById("txt-vendre").textContent = T.vendreAuto;
   document.getElementById("txt-baisser").textContent = T.baisserPrix;
   document.getElementById("txt-monter").textContent = T.monterPrix;
+  document.getElementById("txt-auto").textContent = T.prixAutoLibelle;
   document.getElementById("grille").setAttribute("aria-label", T.maquette);
   document.getElementById("lien-evitement").textContent = T.allerAuJeu;
   document.getElementById("details").setAttribute("aria-label", T.infoTitre);

@@ -1143,6 +1143,29 @@ button:disabled { cursor: default; }
 }
 .bouton-prix:hover { background: rgba(31, 42, 46, 0.18); }
 .bouton-prix:active { transform: scale(0.88); }
+/* « Auto » (achat Tarification dynamique) : la colonne du prix
+   s'élargit pour lui faire de la place. Enfoncé = vert billet. */
+#vente.avec-prix-auto .ligne-vente {
+  grid-template-columns: minmax(140px, 1.5fr) 58px 46px 176px minmax(110px, 1fr) 84px;
+}
+.bouton-auto {
+  position: relative;
+  flex: none;
+  height: 22px;
+  padding: 0 7px;
+  border: 1.5px solid rgba(31, 42, 46, 0.25);
+  border-radius: 999px;
+  background: none;
+  font: 600 11px/1 var(--chiffres);
+  color: var(--encre-douce);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+/* Zone de clic agrandie en hauteur seulement : sur le côté, elle
+   mordrait sur celle du bouton + juste à gauche. */
+.bouton-auto::before { content: ""; position: absolute; inset: -9px 0; }
+.bouton-auto:hover { background: rgba(31, 42, 46, 0.08); }
+.bouton-auto[aria-pressed="true"] { border-color: var(--billet); background: var(--billet); color: #fff; }
 .monte { animation: monte 0.35s ease-out; }
 .descend { animation: descend 0.35s ease-out; }
 @keyframes monte { 0% { transform: translateY(4px); color: var(--billet); } 100% { transform: none; } }

@@ -127,6 +127,8 @@ L'entrepôt n'a qu'un effet : +25 % de vitesse aux ateliers qui le touchent. C'e
 
 L'élasticité vaut 2 : baisser le prix de moitié multiplie la demande par 4, donc la recette par 2. Tant qu'il y a du stock, baisser le prix rapporte toujours plus ; quand le stock est vide, il faut le monter. La bonne règle est donc simple (« le stock monte → moins cher, le stock est vide → plus cher ») et c'est celle du bot : le prix est un réglage à surveiller, pas une décision. Ce n'est pas grave pour un jeu idle, mais le prix pourrait devenir plus intéressant (par exemple un produit de luxe peu sensible au prix, où monter le prix rapporte vraiment).
 
+**Traité.** Au palier 2, un achat de Communication « Tarification dynamique » (📈, 5 000) : « Le prix dépend de la demande, de ton humeur et du niveau de batterie du client. » Il ajoute un bouton « Auto » à chaque ligne du menu Vente ; le prix se règle alors tout seul, toutes les 5 secondes, avec la règle du bot (stock sous 3 → +10 %, stock au-dessus de 15 → −10 %), aussi pendant une absence. Cocher « Auto » met le produit en vente ; toucher à − ou + reprend la main. Mesures au bot : un joueur qui ne touche jamais aux prix finit à 354 000, le même avec l'achat à 497 000, et un joueur qui règle tout à la main toutes les 5 secondes à 503 000. Le prix reste un réglage, mais on peut maintenant le confier à une machine, ce qui va bien à un jeu idle (et à la satire).
+
 ## Ce que je recommande de faire en premier
 
 1. Décider ce que fait l'absence (point 1) : c'est rapide à régler et c'est ce qui touche le plus de joueurs.
