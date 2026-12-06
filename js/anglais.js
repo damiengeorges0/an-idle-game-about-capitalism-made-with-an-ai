@@ -694,6 +694,7 @@ const DONNEES_EN = {
 
     aideDepart: "Drag a building from the list onto an empty tile. Drag a placed building to move it.",
     aideDepartDoigt: "Tap a building in Build, then an empty tile. Drag a placed building to move it. To demolish: 🧨, at the end of the list.",
+    aideDeplacerDoigt: "Move: tap the destination tile (or its own tile to cancel).",
     aideDeplacer: "Move: click the destination tile (keyboard: arrows, then Enter). Esc to cancel.",
     aideClavierGrille: "Keyboard: arrows move the cursor, Enter builds or selects, Delete demolishes, the Menu key (or Shift+F10) opens the building menu.",
     caseVide: "Empty tile",

@@ -79,6 +79,7 @@ function construireOnglets() {
   document.addEventListener("keydown", function (evenement) {
     if (evenement.key !== "Escape" || !document.getElementById("hud").classList.contains("reglages-ouverts")) return;
     const focusDedans = !dehors(document.activeElement);
+    evenement.preventDefault(); // un seul effet : pas le tiroir en plus (interface.js)
     ouvrirReglages(false);
     if (focusDedans) reglages.focus();
   });
@@ -126,6 +127,29 @@ function mettreAJourOnglets() {
   const bouton = document.getElementById("onglet-communication");
   const nom = T.ongletCommunication + (cachee ? "" : " (" + remplir(T.achatsPayables, { n: source.textContent }) + ")");
   if (bouton.getAttribute("aria-label") !== nom) bouton.setAttribute("aria-label", nom);
+}
+
+// Échap, sans outil en main (interface.js) : referme le tiroir ouvert, et
+// le focus revient sur son onglet s'il était dedans.
+function fermerTiroirAEchap() {
+  const id = document.body.dataset.onglet;
+  if (!ecranEtroit.matches || !id) return;
+  const onglet = ONGLETS.find(function (o) { return o.id === id; });
+  const dedans = document.getElementById(onglet.panneau).contains(document.activeElement);
+  ouvrirOnglet("");
+  if (dedans) document.getElementById("onglet-" + id).focus();
+}
+
+// « Déplacer » dans Détails (panneaux.js) : sur un petit écran, le tiroir
+// se ferme pour laisser voir la grille où poser le bâtiment.
+function fermerTiroirPourGrille() {
+  if (ecranEtroit.matches) ouvrirOnglet("");
+}
+
+// Le bâtiment choisi vient d'être déplacé (grille.js) : la sélection le
+// suit, mais le tiroir Détails ne s'ouvre pas pour autant.
+function suivreSelectionSansOuvrir() {
+  selectionVue = selection ? JSON.stringify(selection) : null;
 }
 
 // Le joueur vient de choisir un bâtiment ou un produit (panneaux.js,

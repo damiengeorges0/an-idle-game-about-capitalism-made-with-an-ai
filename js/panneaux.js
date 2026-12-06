@@ -122,7 +122,11 @@ function construireBoutique() {
 
   const boutonAnnuler = creerTuileOutil("outil-annuler", T.iconeAnnuler, T.annuler);
   definirInfobulle(boutonAnnuler, function () { return "<strong>" + T.annuler + "</strong>"; });
-  boutonAnnuler.onclick = function () { choisirOutil(null); };
+  boutonAnnuler.onclick = function () {
+    choisirOutil(null);
+    // Le bouton se cache (rien à annuler) : le focus clavier passe à côté.
+    document.getElementById("outil-demolir").focus({ preventScroll: true });
+  };
   outils.appendChild(boutonAnnuler);
 }
 
@@ -266,7 +270,9 @@ function mettreAJourBoutique() {
   const demolir = document.getElementById("outil-demolir");
   demolir.classList.toggle("selectionne", outilChoisi === "demolir");
   demolir.setAttribute("aria-pressed", outilChoisi === "demolir" ? "true" : "false");
-  document.getElementById("outil-annuler").disabled = (outilChoisi === null);
+  // « Annuler » ne se montre qu'avec un outil en main.
+  const annuler = document.getElementById("outil-annuler");
+  if (annuler.hidden !== (outilChoisi === null)) annuler.hidden = (outilChoisi === null);
 }
 
 
@@ -833,6 +839,35 @@ function afficherDetailsBatiment(zone) {
 
   // Effets de ce bâtiment (voisins, demande, pollution).
   for (const effet of decrireEffets(batiment)) paragraphe(zone, effet.texte, effet.classe);
+
+  // Déplacer et Démolir : les mêmes choix que le menu du clic droit, mais
+  // visibles (au doigt, sur iPhone, l'appui long n'ouvre pas ce menu).
+  const actions = document.createElement("div");
+  actions.className = "actions-batiment";
+  const deplacer = document.createElement("button");
+  deplacer.innerHTML = '<span aria-hidden="true">' + T.iconeDeplacer + "</span> " + echapper(T.menuDeplacer);
+  deplacer.onclick = function () {
+    if (etatJeu.terminee || lireCase(etatJeu, x, y) !== caseGrille) return;
+    // Sur un petit écran, le tiroir se ferme pour laisser voir la grille.
+    if (typeof fermerTiroirPourGrille === "function") fermerTiroirPourGrille(); // onglets.js
+    soulever(x, y); // grille.js
+    // Le focus clavier passe sur la case du bâtiment (la grille elle-même
+    // n'en prend pas) : les flèches promènent alors le bâtiment soulevé.
+    placerCurseur(x, y, false); // grille.js
+    const caseDiv = document.getElementById("case-" + x + "-" + y);
+    if (caseDiv) caseDiv.focus({ preventScroll: true });
+  };
+  actions.appendChild(deplacer);
+  const demolir = document.createElement("button");
+  demolir.className = "danger";
+  demolir.innerHTML = '<span aria-hidden="true">' + T.iconeDemolir + "</span> " +
+    echapper(remplir(T.menuDemolir, { montant: formaterArgent(montantRemboursement(etatJeu, [{ x: x, y: y }])) }));
+  demolir.onclick = function () {
+    if (etatJeu.terminee || lireCase(etatJeu, x, y) !== caseGrille) return;
+    proposerDemolition([{ x: x, y: y }]); // grille.js : demande confirmation
+  };
+  actions.appendChild(demolir);
+  zone.appendChild(actions);
 
   // Bâtiment de support : il ne produit rien, rien d'autre à afficher.
   if (!caseGrille.recette) {

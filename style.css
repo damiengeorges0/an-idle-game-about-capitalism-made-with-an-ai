@@ -371,6 +371,13 @@ button:disabled { cursor: default; }
 }
 .separateur.repliable[aria-expanded="false"]::before { transform: rotate(-90deg); }
 .separateur.repliable:hover { color: var(--encre); }
+/* Titres avec une aide (paliers, Communication) : une zone de survol plus
+   haute, sans changer la place qu'ils prennent : une zone invisible
+   (::after) déborde de 5 px en haut et en bas. (Du padding avec des
+   marges plus petites décalait les titres : les marges se fondent.) */
+.separateur.avec-aide { position: relative; }
+.separateur.avec-aide::after { content: ""; position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; }
+.tuile[hidden] { display: none; } /* (le bouton « Annuler », sans outil en main) */
 .tuiles[hidden] { display: none; } /* (sinon « display: grid » l'emporterait) */
 /* Pastille « achats à ta portée » du titre Communication. */
 .separateur .compte {
@@ -1076,6 +1083,8 @@ body:not(.outil-construire) .etiquette.vitesse-case.rapide { display: none; }
 }
 .ligne-vente.entete span:nth-child(n+2) { text-align: center; }
 .avec-aide { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+/* En-têtes du menu Vente : la zone de survol déborde de 6 px en haut et en bas. */
+.ligne-vente.entete .avec-aide { padding: 6px 0; margin: -6px 0; }
 .ligne-vente.eteinte { color: var(--encre-douce); }
 .ligne-vente.eteinte .icone-produit { opacity: 0.6; }
 .ligne-vente.choisi { background: rgba(31, 42, 46, 0.08); }
@@ -1327,6 +1336,18 @@ body:not(.outil-construire) .etiquette.vitesse-case.rapide { display: none; }
 .recette .fleche { color: var(--encre-douce); }
 .recette .duree { font: 500 0.85em var(--chiffres); color: var(--encre-douce); margin-left: 4px; }
 .recette-icones { font-size: 16px; }
+
+/* Déplacer et Démolir, dans le panneau Détails d'un bâtiment. */
+.actions-batiment { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.actions-batiment button {
+  padding: 6px 12px;
+  border: 1.5px solid rgba(31, 42, 46, 0.15);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+}
+.actions-batiment button:hover { background: #fff; }
+.actions-batiment .danger { color: var(--alarme); }
 
 /* Choix de la recette : des boutons, celui choisi est foncé. */
 .choix-recette {
@@ -2101,7 +2122,6 @@ dialog button.principal:hover { background: #33444a; }
   /* Communication : une grille de vignettes qui défile en hauteur. */
   #communication .tuiles { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
   #communication .separateur { margin-top: 0; }
-
   /* Benji et les messages se posent au-dessus du tiroir ouvert. */
   #conseiller { bottom: calc(var(--hauteur-tiroir, 0px) + var(--hauteur-onglets) + var(--hauteur-actualites) + 4px); }
   /* (Le message passe devant la bulle de Benji : sur un écran étroit,

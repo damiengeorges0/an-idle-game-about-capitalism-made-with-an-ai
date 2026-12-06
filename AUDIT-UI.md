@@ -113,6 +113,8 @@ Tant que rien n'est choisi, la colonne de droite montre un grand cadre avec une 
 - **Bouton « Annuler (Échap) » :** il reste toujours visible dans le dock, grisé, même quand aucun outil n'est choisi. On pourrait ne le montrer qu'avec un outil choisi.
 - **En-têtes avec une aide** (palier, « Communication », colonnes du menu Vente) : leur zone de survol ne fait que 12 px de haut. Ça marche, mais il faut viser.
 
+**Traité.** « Annuler » n'apparaît qu'avec un outil en main. Les titres de palier, « Communication » et les en-têtes du menu Vente ont une zone de survol plus haute (5 à 6 px de plus en haut et en bas), sans rien décaler. Et, après la relecture des petits écrans : le panneau Détails d'un bâtiment a deux boutons, « Déplacer » et « Démolir » (sur iPhone, l'appui long n'ouvre pas le menu du bâtiment) ; déplacer un bâtiment n'ouvre plus le tiroir Détails ; Échap, sans outil en main, referme le tiroir ouvert.
+
 ## Ce que je recommande de faire en premier
 
 1. **Le point 3 (Communication cachée)** : rapide, et il touche tous les joueurs sur ordinateur.

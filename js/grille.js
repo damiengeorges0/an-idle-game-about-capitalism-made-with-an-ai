@@ -576,7 +576,7 @@ function soulever(x, y) {
     caseGrille: lireCase(etatJeu, x, y) // pour voir s'il est toujours là
   };
   caseSurvolee = null;
-  afficherAide(T.aideDeplacer); // interface.js
+  afficherAide(texteAideDeplacer()); // interface.js
   mettreAJourGrille();
 }
 
@@ -604,7 +604,12 @@ function verifierBatimentSouleve() {
 // Le bâtiment soulevé est posé ou lâché : l'aide « Déplacer », si elle
 // est encore affichée, s'en va (un autre message, lui, reste).
 function cacherAideDeplacer() {
-  if (document.getElementById("message").textContent === T.aideDeplacer) cacherMessage(); // interface.js
+  if (document.getElementById("message").textContent === texteAideDeplacer()) cacherMessage(); // interface.js
+}
+
+// La consigne « Déplacer » : au doigt, elle parle de toucher, sans Échap.
+function texteAideDeplacer() {
+  return window.matchMedia("(pointer: coarse)").matches ? T.aideDeplacerDoigt : T.aideDeplacer;
 }
 
 // Ce que dit un lecteur d'écran sur une case : « Mine de fer (3, 2) »,
@@ -898,8 +903,10 @@ function terminerDeplacement(depart, arrivee) {
   // Les bâtiments déplacés (deux en cas d'échange) atterrissent.
   if (resultat.ok) { atterrissages = [arrivee, depart]; jouerSon("deplacer"); } // sons.js
 
-  // La sélection suit le bâtiment déplacé.
+  // La sélection suit le bâtiment déplacé (sans ouvrir le tiroir Détails
+  // sur un petit écran : le joueur range son usine, onglets.js).
   selection = { genre: "case", x: arrivee.x, y: arrivee.y };
+  if (typeof suivreSelectionSansOuvrir === "function") suivreSelectionSansOuvrir();
   afficherDetails();
   mettreAJourAffichage();
 }

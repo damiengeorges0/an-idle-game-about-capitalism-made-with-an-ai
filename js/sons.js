@@ -211,6 +211,7 @@ function installerReglageSon() {
     // Le focus revient au bouton seulement s'il était dans le panneau
     // (pas s'il est dans une fenêtre ouverte entre-temps).
     const focusDedans = !dehors(document.activeElement);
+    evenement.preventDefault(); // un seul effet : pas le tiroir en plus (interface.js)
     basculerPanneauSon(false);
     if (focusDedans) bouton.focus();
   });

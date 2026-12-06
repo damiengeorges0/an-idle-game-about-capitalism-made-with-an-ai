@@ -315,7 +315,10 @@ function installerInfobulles() {
   });
   document.addEventListener("focusout", cacher);
   document.addEventListener("keydown", function (evenement) {
-    if (evenement.key === "Escape") cacher();
+    if (evenement.key !== "Escape") return;
+    // (Bulle ouverte : Échap ne fait que la fermer, pas le tiroir aussi.)
+    if (bulle.classList.contains("visible")) evenement.preventDefault();
+    cacher();
   });
 }
 
@@ -473,10 +476,14 @@ function initialiserInterface(etat, palierDejaAnnonce) {
 
   // Échap repose l'outil choisi.
   // Échap lâche aussi un bâtiment en cours de déplacement.
+  // Sinon, sur un petit écran, il referme le tiroir ouvert (onglets.js).
   document.addEventListener("keydown", function (evenement) {
     if (evenement.key !== "Escape" || document.querySelector("dialog[open]")) return;
+    const rienEnMain = geste === null && outilChoisi === null; // geste : grille.js
     annulerGeste();
     if (outilChoisi !== null) choisirOutil(null);
+    // (Pas si cet appui a déjà fermé autre chose : bulle, menu ⚙, son.)
+    if (rienEnMain && !evenement.defaultPrevented && typeof fermerTiroirAEchap === "function") fermerTiroirAEchap();
   });
 
   mettreAJourAffichage(); // annonce les paliers débloqués pendant l'absence

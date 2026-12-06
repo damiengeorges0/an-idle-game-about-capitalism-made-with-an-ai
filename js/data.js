@@ -1268,6 +1268,7 @@ const DONNEES = {
     // Grille et confirmations
     aideDepart: "Glisse un bâtiment de la liste jusqu'à une case vide. Glisse un bâtiment posé pour le déplacer.",
     aideDepartDoigt: "Touche un bâtiment dans Construire, puis une case vide. Glisse un bâtiment posé pour le déplacer. Pour démolir : 🧨, au bout de la liste.",
+    aideDeplacerDoigt: "Déplacer : touche la case d'arrivée (ou sa propre case pour annuler).",
     aideDeplacer: "Déplacer : clique sur la case d'arrivée (au clavier : flèches, puis Entrée). Échap pour annuler.",
     aideClavierGrille: "Au clavier : les flèches promènent le curseur, Entrée construit ou choisit, Suppr démolit, la touche Menu (ou Maj+F10) ouvre le menu du bâtiment.",
     nomCase: "{nom} ({x}, {y})",
