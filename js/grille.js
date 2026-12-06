@@ -588,6 +588,15 @@ function poserBatimentSouleve(c) {
   cacherAideDeplacer();
   mettreAJourGrille();
   if (etatJeu.terminee) return;
+  // Posé sur sa propre case : le déplacement est annulé. Le bâtiment est
+  // sélectionné, sans rouvrir le tiroir Détails sur un petit écran.
+  if (c.x === g.depart.x && c.y === g.depart.y) {
+    selection = { genre: "case", x: c.x, y: c.y };
+    if (typeof suivreSelectionSansOuvrir === "function") suivreSelectionSansOuvrir(); // onglets.js
+    afficherDetails();
+    mettreAJourAffichage();
+    return;
+  }
   terminerDeplacement(g.depart, c);
 }
 

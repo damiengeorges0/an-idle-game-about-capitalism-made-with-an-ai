@@ -147,9 +147,11 @@ function fermerTiroirPourGrille() {
 }
 
 // Le bâtiment choisi vient d'être déplacé (grille.js) : la sélection le
-// suit, mais le tiroir Détails ne s'ouvre pas pour autant.
+// suit, mais le tiroir Détails ne s'ouvre pas pour autant (au prochain
+// afficherDetails). Le toucher ensuite ouvrira bien le tiroir.
+let sansOuvrir = false;
 function suivreSelectionSansOuvrir() {
-  selectionVue = selection ? JSON.stringify(selection) : null;
+  sansOuvrir = true;
 }
 
 // Le joueur vient de choisir un bâtiment ou un produit (panneaux.js,
@@ -158,6 +160,13 @@ function suivreSelectionSansOuvrir() {
 let selectionVue = null;
 function suivreSelectionOnglets() {
   const cle = selection ? JSON.stringify(selection) : null;
+  if (sansOuvrir) {
+    sansOuvrir = false;
+    // Tiroir fermé : comme après l'avoir refermé (ouvrirOnglet), toucher
+    // ce bâtiment l'ouvrira.
+    selectionVue = document.body.dataset.onglet === "details" ? cle : null;
+    return;
+  }
   if (cle === selectionVue) return;
   selectionVue = cle;
   if (cle && ecranEtroit.matches && outilChoisi === null && document.body.dataset.onglet !== "details") {

@@ -641,6 +641,7 @@ const DONNEES_EN = {
     boutique: "Build",
     demolir: "Demolish",
     annuler: "Cancel (Esc)",
+    annulerCourt: "Cancel",
     aideDemolir: "Refunds half the price.",
     aideBoutique: "Drag a building onto an empty tile to build it. Or click it, then hold the button down on the grid to cover an area.",
     infoTitre: "Details",

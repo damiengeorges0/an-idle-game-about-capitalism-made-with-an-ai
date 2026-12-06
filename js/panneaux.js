@@ -120,7 +120,7 @@ function construireBoutique() {
   boutonDemolir.onclick = function () { choisirOutil("demolir"); };
   outils.appendChild(boutonDemolir);
 
-  const boutonAnnuler = creerTuileOutil("outil-annuler", T.iconeAnnuler, T.annuler);
+  const boutonAnnuler = creerTuileOutil("outil-annuler", T.iconeAnnuler, T.annuler, T.annulerCourt);
   definirInfobulle(boutonAnnuler, function () { return "<strong>" + T.annuler + "</strong>"; });
   boutonAnnuler.onclick = function () {
     choisirOutil(null);
@@ -130,13 +130,17 @@ function construireBoutique() {
   outils.appendChild(boutonAnnuler);
 }
 
-// Vignette d'outil : une grosse icône et un mot.
-function creerTuileOutil(id, icone, nom) {
+// Vignette d'outil : une grosse icône et un mot. « nomCourt » (facultatif)
+// remplace le nom sur un petit écran, où la vignette est étroite (style.css).
+function creerTuileOutil(id, icone, nom, nomCourt) {
   const bouton = document.createElement("button");
   bouton.id = id;
   bouton.className = "tuile outil";
+  const texte = nomCourt
+    ? '<span class="nom-long">' + nom + '</span><span class="nom-court">' + nomCourt + "</span>"
+    : nom;
   bouton.innerHTML = '<span class="icone-outil" aria-hidden="true">' + icone + "</span>" +
-    '<span class="prix">' + nom + "</span>";
+    '<span class="prix">' + texte + "</span>";
   return bouton;
 }
 

@@ -1200,6 +1200,7 @@ const DONNEES = {
     demolir: "Démolir",
     iconeDemolir: "🧨",
     annuler: "Annuler (Échap)",
+    annulerCourt: "Annuler", // sous la vignette, sur un petit écran
     iconeAnnuler: "✕",
     aideDemolir: "Rembourse la moitié du prix.",
     aideBoutique: "Glisse un bâtiment jusqu'à une case vide pour le construire. Ou clique dessus, puis garde le bouton appuyé sur la grille pour couvrir une zone.",

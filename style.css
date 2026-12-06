@@ -466,6 +466,8 @@ button:disabled { cursor: default; }
   font-size: 24px;
 }
 .tuile.outil .prix { font-size: 11px; }
+/* Nom court d'un outil : seulement sur un petit écran (plus bas). */
+.tuile.outil .nom-court { display: none; }
 .tuile.achat.achete {
   background: rgba(63, 158, 74, 0.15);
   color: #1f6b31;
@@ -2115,7 +2117,22 @@ dialog button.principal:hover { background: #33444a; }
     grid-template-columns: none;
     grid-auto-columns: 64px;
   }
-  #boutique .tuiles.outils { margin-top: 0; }
+  /* Démolir et Annuler restent collés au bord droit de la rangée : on
+     les voit même quand on a choisi une vignette du début. */
+  #boutique .tuiles.outils {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    margin-top: 0;
+    padding-left: 6px;
+    background: rgb(250, 250, 247);
+    box-shadow: -8px 0 8px -6px rgba(31, 42, 46, 0.25);
+  }
+  /* Vignette étroite : « Annuler » sans « (Échap) » (l'infobulle le garde). */
+  #boutique .tuile.outil .nom-long { display: none; }
+  #boutique .tuile.outil .nom-court { display: inline; }
+  /* Déplacer et Démolir (Détails) : assez hauts pour le doigt. */
+  .actions-batiment button { min-height: 44px; }
   /* Glisser une vignette vers le haut l'emmène sur la maquette (le
      tiroir, lui, défile de côté). */
   .tuiles:not(.outils) .tuile { touch-action: pan-x; }
