@@ -369,6 +369,12 @@ function demanderConfirmation(texte, siOui, libelleOui, libelleNon, siNon) {
 // "bilan" est ce que renvoie rattraperTemps() (moteur.js).
 
 function afficherBilan(bilan) {
+  // Rien gagné ni produit (usine vide ou à l'arrêt) : pas de fenêtre,
+  // Benji le dit. (Produire sans vendre pollue : là, le bilan le montre.)
+  if (!(bilan.argentGagne > 0) && !(bilan.pollutionAjoutee > 0) && !bilan.pause) {
+    annoncerRetourVide(formaterDuree(bilan.dureeMs)); // conseiller.js
+    return;
+  }
   let texte = remplir(T.bilanTexte, {
     duree: formaterDuree(bilan.dureeMs),
     montant: bilan.argentGagne
@@ -657,6 +663,7 @@ function mettreAJourAffichage() {
   mettreAJourMonde();        // monde.js
   mettreAJourActualites();   // actualites.js
   mettreAJourVente();        // panneaux.js
+  mettreAJourTableauDeBord(); // panneaux.js (après la Vente : elle compte les gains)
   mettreAJourProgression();  // panneaux.js
   mettreAJourEvenement();
   mettreAJourSon();          // sons.js

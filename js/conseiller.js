@@ -101,6 +101,12 @@ function annoncerRetour() {
   if (benjiEveille) parler(choisir(C.retour), true);
 }
 
+// Retour d'absence sans rien gagné (voir afficherBilan) : pas de bilan,
+// juste une pique de Benji. "duree" : la durée déjà écrite (« 5 h 9 min »).
+function annoncerRetourVide(duree) {
+  if (benjiEveille) parler(remplir(choisir(C.retourVide), { duree: duree }), true);
+}
+
 
 // ---------------------------------------------------------------------
 // À chaque mise à jour de l'affichage

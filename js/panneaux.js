@@ -578,6 +578,12 @@ function retenirGains() {
   }
 }
 
+// Faux juste après le chargement de la page (ou un retour d'absence) :
+// il faut au moins deux ticks retenus pour calculer des gains.
+function gainsConnus() {
+  return historiqueGains.length >= 2;
+}
+
 // Argent rapporté par seconde par les ventes d'un produit, ces dernières secondes.
 function gainsParSeconde(idProduit) {
   const premier = historiqueGains[0];
@@ -689,14 +695,112 @@ function afficherDetails() {
 
   zone.innerHTML = "";
   if (!selection) {
-    zone.innerHTML = '<p class="vide"><span class="grosse-icone" aria-hidden="true">' + T.iconeDetails +
-      "</span>" + T.aucuneSelection + "</p>";
+    construireTableauDeBord(zone);
   } else if (selection.genre === "case") {
     afficherDetailsBatiment(zone);
   } else {
     afficherDetailsProduit(zone, selection.id);
   }
   rejouerAnimation(zone, "apparait");
+}
+
+// --- Rien de choisi : le tableau de bord ---
+// Gains par seconde, les produits qui rapportent le plus, les bâtiments
+// à l'arrêt et le temps avant le prochain palier. Construit ici, rempli
+// à chaque tick par mettreAJourTableauDeBord.
+function construireTableauDeBord(zone) {
+  zone.innerHTML =
+    '<div class="tableau-bord">' +
+      '<h2 class="titre-bord">' + T.tableauBord + "</h2>" +
+      '<p class="gains-total"><span class="etiquette-bord">' + T.gains + '</span> <strong id="bord-gains"></strong></p>' +
+      '<p class="etiquette-bord">' + T.meilleursProduits + "</p>" +
+      '<ol id="bord-produits" class="bord-produits"></ol>' +
+      '<p id="bord-vide" class="aide" hidden>' + T.aucuneVente + "</p>" +
+      '<button id="bord-arret" class="bord-arret"></button>' +
+      '<p id="bord-palier"></p>' +
+      '<p class="aide bord-astuce"><span aria-hidden="true">' + T.iconeDetails + "</span> " + T.aucuneSelection + "</p>" +
+    "</div>";
+  // Les bâtiments à l'arrêt : chaque clic en montre un autre dans Détails.
+  document.getElementById("bord-arret").onclick = function () {
+    const arretes = batimentsALArret();
+    if (arretes.length === 0) return;
+    indexArret = indexArret % arretes.length;
+    selection = { genre: "case", x: arretes[indexArret].x, y: arretes[indexArret].y };
+    indexArret++;
+    afficherDetails();
+    mettreAJourAffichage();
+    // Le bouton vient de disparaître : le focus va sur le titre du
+    // bâtiment montré (sinon, au clavier, il retomberait en haut de la page).
+    const titre = document.querySelector("#info h2");
+    if (titre) {
+      titre.tabIndex = -1;
+      titre.focus({ preventScroll: true });
+    }
+  };
+  mettreAJourTableauDeBord();
+}
+
+let indexArret = 0; // le prochain bâtiment à l'arrêt à montrer
+
+// Les cases dont le bâtiment attend des matières, ligne par ligne.
+function batimentsALArret() {
+  const liste = [];
+  etatJeu.grille.forEach(function (ligne, y) {
+    ligne.forEach(function (caseGrille, x) {
+      if (caseGrille && caseGrille.recette && caseGrille.enAttente) liste.push({ x: x, y: y });
+    });
+  });
+  return liste;
+}
+
+// À chaque tick, si le tableau de bord est affiché.
+function mettreAJourTableauDeBord() {
+  if (selection || !document.getElementById("bord-gains")) return;
+
+  // Gains : la somme des produits, sur les dernières secondes (menu Vente).
+  // Juste après le chargement, on ne les connaît pas encore : « … » plutôt
+  // que « rien ne se vend » pendant une seconde.
+  const connus = gainsConnus();
+  const gains = [];
+  let total = 0;
+  for (const idProduit in DONNEES.produits) {
+    const parSeconde = gainsParSeconde(idProduit);
+    total += parSeconde;
+    if (parSeconde > 0) gains.push({ id: idProduit, n: parSeconde });
+  }
+  const arrondi = function (n) { return n < 10 ? Math.round(n * 10) / 10 : Math.round(n); };
+  ecrire("bord-gains", connus ? remplir(T.parSeconde, { n: formaterArgent(arrondi(total)) }) : "…");
+
+  // Les trois produits qui rapportent le plus (réécrits seulement s'ils changent).
+  gains.sort(function (a, b) { return b.n - a.n; });
+  const html = gains.slice(0, 3).map(function (g) {
+    return '<li><span aria-hidden="true">' + (DONNEES.produits[g.id].icone || "") + "</span> " +
+      nomProduit(etatJeu, g.id) + ' <span class="nombre">+' +
+      remplir(T.parSeconde, { n: formaterArgent(arrondi(g.n)) }) + "</span></li>";
+  }).join("");
+  const liste = document.getElementById("bord-produits");
+  if (liste.innerHTML !== html) liste.innerHTML = html;
+  const vide = document.getElementById("bord-vide");
+  const cacherVide = gains.length > 0 || !connus;
+  if (vide.hidden !== cacherVide) vide.hidden = cacherVide;
+
+  // Les bâtiments à l'arrêt.
+  const arretes = batimentsALArret().length;
+  const bouton = document.getElementById("bord-arret");
+  ecrire("bord-arret", arretes > 0 ? remplir(T.batimentsArret, { n: arretes }) : T.aucunArret);
+  bouton.disabled = arretes === 0;
+  bouton.classList.toggle("alerte", arretes > 0);
+
+  // Le prochain palier, au rythme des gains actuels.
+  const suivant = prochainPalier(etatJeu); // moteur.js
+  let texte = "";
+  if (suivant && connus) {
+    const manque = suivant.fortuneCible - etatJeu.fortune;
+    texte = total > 0
+      ? remplir(T.prochainPalierDans, { nom: nomPalier(suivant.id), duree: formaterDuree(manque / total * 1000) })
+      : remplir(T.prochainPalierSansGains, { nom: nomPalier(suivant.id) });
+  }
+  ecrire("bord-palier", texte);
 }
 
 // Ajoute un paragraphe (texte simple) à une zone et le renvoie.

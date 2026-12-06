@@ -531,6 +531,9 @@ const DONNEES = {
     bienvenue: ["Bienvenue chez Trickle Down Industries ! Je suis Benji, ton conseiller. Glisse un bâtiment sur la grille : la richesse ne se crée pas toute seule. Enfin, si, mais il faut l'aider."],
     retour: ["Te revoilà ! Pendant ton absence, l'argent a continué de travailler. Lui, au moins.",
              "Rebonjour ! Tes usines n'ont pas pris de pause. Elles n'en ont pas le droit."],
+    // Retour d'absence sans rien gagné ({duree} : « 5 h 9 min »).
+    retourVide: ["{duree} d'absence, 0 $ gagné. Ton usine a fait exactement comme toi : rien.",
+                 "{duree} sans rien vendre. Même les actionnaires commencent à s'inquiéter."],
     premierBatiment: ["Ton premier bâtiment ! Je suis ému. On dirait un petit marché qui s'ouvre."],
     demolition: ["Restructuration ! Les marchés adorent.",
                  "Démolir, c'est créer de la place pour la croissance. Schumpeter appelait ça la destruction créatrice. Moi j'appelle ça mardi."],
@@ -1197,6 +1200,14 @@ const DONNEES = {
     // Panneau d'information
     infoTitre: "Détails",
     aucuneSelection: "Clique sur un bâtiment ou sur un produit pour voir comment il est fabriqué.",
+    // Le tableau de bord du panneau Détails (quand rien n'est choisi).
+    tableauBord: "Ton empire",
+    meilleursProduits: "Ce qui rapporte le plus",
+    aucuneVente: "Rien ne se vend pour l'instant.",
+    batimentsArret: "⚠️ Bâtiments à l'arrêt, faute de matières : {n} (voir)",
+    aucunArret: "Tous les bâtiments tournent.",
+    prochainPalierDans: "{nom} dans environ {duree}, à ce rythme.",
+    prochainPalierSansGains: "{nom} : il faut d'abord vendre quelque chose.",
     iconeDetails: "🔎",
     recette: "Recette",
     choisirRecette: "Choisir une recette",

@@ -1275,6 +1275,32 @@ body:not(.outil-construire) .etiquette.vitesse-case.rapide { display: none; }
 }
 .grosse-icone { font-size: 34px; line-height: 1; }
 
+/* Le tableau de bord (panneau Détails, rien de choisi). Sous 1150 px,
+   le panneau prend toute la largeur : on garde les chiffres près des noms. */
+.tableau-bord { max-width: 460px; }
+.tableau-bord .titre-bord { margin: 0 0 6px; font: 600 18px/1.15 var(--chiffres); }
+.tableau-bord .etiquette-bord { font-size: 12px; color: var(--encre-douce); }
+#info .gains-total { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 8px; }
+.gains-total strong { font: 600 22px/1 var(--chiffres); color: var(--billet); }
+.bord-produits { margin: 2px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.bord-produits li { display: flex; gap: 6px; padding: 2px 0; }
+.bord-produits .nombre { margin-left: auto; color: var(--billet); font-weight: 600; }
+.bord-arret {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(31, 42, 46, 0.06);
+  font-size: 13px;
+  text-align: left;
+  color: var(--encre-douce);
+}
+.bord-arret.alerte { background: rgba(194, 65, 45, 0.1); color: var(--alarme); cursor: pointer; }
+.bord-arret.alerte:hover { background: rgba(194, 65, 45, 0.18); }
+#info .bord-astuce { margin-top: 10px; font-size: 12px; }
+
 .entete-details {
   display: flex;
   align-items: center;

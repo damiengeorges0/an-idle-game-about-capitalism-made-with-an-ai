@@ -84,6 +84,8 @@ Sur une partie neuve, sans aucun bâtiment, revenir après 5 h affiche quand mê
 
 **Piste :** ne pas montrer le bilan quand rien n'a été gagné ni produit. Ou en faire une réplique de Benji, du genre : « Pendant 5 h, ton usine n'a rien fait. Comme toi. »
 
+**Traité.** Quand rien n'a été gagné, il n'y a plus de fenêtre : Benji le dit dans sa bulle (« 5 h 9 min d'absence, 0 $ gagné. Ton usine a fait exactement comme toi : rien. »), et on peut jouer tout de suite.
+
 ### 7. Le panneau Détails est vide la plupart du temps
 
 Tant que rien n'est choisi, la colonne de droite montre un grand cadre avec une loupe et « Clique sur un bâtiment ou sur un produit pour voir comment il est fabriqué. » C'est le meilleur emplacement de l'écran, et il est vide.
@@ -94,6 +96,13 @@ Tant que rien n'est choisi, la colonne de droite montre un grand cadre avec une 
 - les bâtiments à l'arrêt, faute de matières ;
 - l'événement en cours ;
 - le temps estimé avant le prochain palier.
+
+**Traité.** Quand rien n'est choisi, le panneau montre « Ton empire » :
+- les gains par seconde ;
+- les trois produits qui rapportent le plus ;
+- un bouton « Bâtiments à l'arrêt, faute de matières : 12 (voir) », dont chaque clic montre un autre de ces bâtiments dans Détails ;
+- le temps estimé avant le prochain palier, au rythme actuel ;
+- en bas, le rappel qu'un clic sur un bâtiment ou un produit donne ses détails.
 
 ### 8. Petits détails
 
