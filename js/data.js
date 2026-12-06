@@ -1071,6 +1071,13 @@ const DONNEES = {
     communication: "Communication",
     aideCommunication: "Pour une image plus verte. La pollution, elle, ne change pas.",
     achatsPayables: "Achats à ta portée : {n}",
+    // Petits écrans : la barre d'onglets du bas (onglets.js) et le menu ⚙.
+    onglets: "Panneaux",
+    ongletConstruire: "Construire",
+    ongletVendre: "Vendre",
+    ongletCommunication: "Communication",
+    ongletDetails: "Détails",
+    reglages: "Réglages",
     aideRepliPalier: "Clique sur le titre d'un palier pour replier ou rouvrir ses bâtiments.",
     greenwashingAchete: "Acquis ✓",
     effetAffichage: "Jauge affichée : −{n} %",
@@ -1260,6 +1267,7 @@ const DONNEES = {
 
     // Grille et confirmations
     aideDepart: "Glisse un bâtiment de la liste jusqu'à une case vide. Glisse un bâtiment posé pour le déplacer.",
+    aideDepartDoigt: "Touche un bâtiment dans Construire, puis une case vide. Glisse un bâtiment posé pour le déplacer. Pour démolir : 🧨, au bout de la liste.",
     aideDeplacer: "Déplacer : clique sur la case d'arrivée (au clavier : flèches, puis Entrée). Échap pour annuler.",
     aideClavierGrille: "Au clavier : les flèches promènent le curseur, Entrée construit ou choisit, Suppr démolit, la touche Menu (ou Maj+F10) ouvre le menu du bâtiment.",
     nomCase: "{nom} ({x}, {y})",

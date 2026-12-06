@@ -1971,18 +1971,203 @@ dialog button.principal:hover { background: #33444a; }
 
 
 /* --- 9. Petits écrans et mouvement réduit --- */
+/* Grand écran : ni barre d'onglets, ni bouton ⚙ (voir onglets.js). */
+#onglets, #bouton-reglages { display: none; }
+
+/* Petits écrans (1150 px ou moins) : la maquette prend la page ; le
+   dock, le menu Vente et les Détails deviennent des « tiroirs » qui
+   montent du bas, ouverts par la barre d'onglets (onglets.js). Un seul
+   tiroir à la fois : celui de body[data-onglet]. */
 @media (max-width: 1150px) {
-  #jeu { grid-template-columns: 1fr; }
-  #dock, #details { position: static; max-height: none; }
-  #dock { display: flex; gap: 12px; overflow-x: auto; }
-  #dock .tuiles { grid-template-columns: repeat(6, 64px); }
-  /* La grille est sous le dock : glisser vers le bas emmène le bâtiment. */
-  .tuiles:not(.outils) .tuile { touch-action: pan-x; }
-  #hud { flex-wrap: wrap; }
+  :root { --hauteur-onglets: 58px; }
+  #jeu {
+    grid-template-columns: 1fr;
+    /* De quoi faire défiler la maquette au-dessus du tiroir ouvert. */
+    padding-bottom: calc(var(--hauteur-tiroir, 0px) + var(--hauteur-onglets) + var(--hauteur-actualites) + 20px);
+  }
   #nom-entreprise { display: none; }
+  /* Pas la place pour toute la barre du haut sur une ligne : les
+     réglages passent à la ligne (sous 680 px, ils vont dans le menu ⚙). */
+  #hud { flex-wrap: wrap; }
+  /* Rien ne dépasse sur les côtés (les arbres au bord de la maquette) :
+     sinon un téléphone dézoome toute la page. */
+  #centre { overflow-x: clip; }
+
+  /* La barre d'onglets, juste au-dessus du bandeau d'actualités. */
+  #onglets {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--hauteur-actualites);
+    z-index: 26;
+    display: flex;
+    height: var(--hauteur-onglets);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 -2px 10px rgba(31, 42, 46, 0.12);
+  }
+  #onglets button {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: none;
+    background: none;
+    font: 600 11px/1.1 var(--chiffres);
+    color: var(--encre-douce);
+  }
+  #onglets .icone-onglet { font-size: 20px; line-height: 1; }
+  #onglets button.actif { color: var(--encre); background: rgba(47, 143, 91, 0.12); box-shadow: inset 0 3px 0 var(--billet); }
+  #onglets .compte {
+    position: absolute;
+    top: 5px;
+    left: calc(50% + 6px);
+    min-width: 18px;
+    padding: 2px 5px;
+    border-radius: 999px;
+    background: var(--billet);
+    color: #fff;
+    font-size: 11px;
+    text-align: center;
+    box-sizing: border-box;
+  }
+  #onglets .compte[hidden] { display: none; }
+
+  /* Les tiroirs : posés sur la barre d'onglets, au plus la moitié de
+     l'écran, et ils défilent. Fermés, ils sont cachés. */
+  #dock, #vente, #details {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--hauteur-onglets) + var(--hauteur-actualites));
+    z-index: 24;
+    display: none;
+    width: auto;
+    max-width: none;
+    max-height: 48vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 16px 16px 0 0;
+    background: rgba(250, 250, 247, 0.97);
+    box-shadow: 0 -6px 20px rgba(31, 42, 46, 0.18);
+    box-sizing: border-box;
+  }
+  body[data-onglet="construire"] #dock,
+  body[data-onglet="communication"] #dock,
+  body[data-onglet="vendre"] #vente,
+  body[data-onglet="details"] #details { display: block; }
+  /* Le dock sert deux onglets : les bâtiments, ou la Communication. */
+  body[data-onglet="construire"] #communication,
+  body[data-onglet="communication"] #boutique { display: none; }
+
+  /* Construire : une seule rangée de vignettes qui défile de côté (la
+     maquette reste bien visible), chaque palier précédé de son titre
+     écrit à la verticale. */
+  #boutique {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-bottom: 4px;
+  }
+  #boutique .separateur.repliable {
+    flex: none;
+    width: auto;
+    margin: 0;
+    padding: 4px 6px;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    border-radius: 8px;
+    background: rgba(31, 42, 46, 0.06);
+    min-height: 64px;
+  }
+  #boutique .tuiles {
+    flex: none;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 64px;
+  }
+  #boutique .tuiles.outils { margin-top: 0; }
+  /* Glisser une vignette vers le haut l'emmène sur la maquette (le
+     tiroir, lui, défile de côté). */
+  .tuiles:not(.outils) .tuile { touch-action: pan-x; }
+  /* Communication : une grille de vignettes qui défile en hauteur. */
+  #communication .tuiles { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+  #communication .separateur { margin-top: 0; }
+
+  /* Benji et les messages se posent au-dessus du tiroir ouvert. */
+  #conseiller { bottom: calc(var(--hauteur-tiroir, 0px) + var(--hauteur-onglets) + var(--hauteur-actualites) + 4px); }
+  /* (Le message passe devant la bulle de Benji : sur un écran étroit,
+     ils se chevauchent, et le message, lui, ne reste que quelques secondes.) */
+  #message { bottom: calc(var(--hauteur-tiroir, 0px) + var(--hauteur-onglets) + var(--hauteur-actualites) + 14px); z-index: 31; }
   /* Benji rapetisse pour moins cacher le jeu. */
   #benji { width: 96px; height: 118px; }
   #bulle { max-width: min(290px, calc(100vw - 40px)); margin-right: 14px; }
+}
+
+/* Téléphones (680 px ou moins) : la barre du haut tient sur une ligne
+   (argent, pollution, ⚙), le palier en fine barre dessous ; les
+   réglages passent dans le menu ⚙. Le menu Vente met chaque produit
+   sur deux lignes. Pareil sur un téléphone tenu en paysage (peu de
+   hauteur : la barre du haut doit rester fine). */
+@media (max-width: 680px), (max-width: 1150px) and (max-height: 500px) {
+  #hud { flex-wrap: wrap; gap: 6px 8px; padding: 6px 10px; }
+  #logo-entreprise svg { width: 30px; height: 30px; }
+  #hud .compteur { padding: 5px 10px; gap: 6px; }
+  #argent { min-width: 0; font-size: 19px; }
+  #bloc-pollution { min-width: 0; }
+  #bouton-reglages { display: flex; flex: none; justify-content: center; width: 38px; height: 34px; padding: 0; font-size: 17px; cursor: pointer; }
+  /* Le palier : une fine barre sur toute la largeur, sous la ligne. */
+  #bloc-fortune { order: 10; flex: 1 0 100%; box-sizing: border-box; padding: 3px 10px; font-size: 12px; }
+  #bloc-fortune .barre-fine { flex: 1; width: auto; }
+  #bloc-evenement { order: 11; flex: 1 0 100%; }
+  /* Le menu ⚙ : les réglages, sous la barre, à droite. */
+  #hud #reglages {
+    position: absolute;
+    top: 100%;
+    right: 10px;
+    display: none;
+    padding: 8px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 8px 24px rgba(31, 42, 46, 0.2);
+  }
+  #hud.reglages-ouverts #reglages { display: flex; }
+
+  /* Menu Vente : nom, stock et gains sur la 1re ligne ; vente, prix et
+     demande sur la 2e. L'en-tête des colonnes ne sert plus à l'écran
+     (gardé pour les lecteurs d'écran). */
+  #vente .ligne-vente:not(.titre-groupe),
+  #vente.avec-prix-auto .ligne-vente:not(.titre-groupe) {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "produit produit stock gains"
+      "vendre prix prix demande";
+    row-gap: 2px;
+    padding: 5px 6px;
+    border-bottom: 1px solid rgba(31, 42, 46, 0.07);
+  }
+  #vente .ligne-vente > :nth-child(1) { grid-area: produit; }
+  #vente .ligne-vente > :nth-child(2) { grid-area: stock; justify-self: end; }
+  #vente .ligne-vente > :nth-child(3) { grid-area: vendre; }
+  #vente .ligne-vente > :nth-child(4) { grid-area: prix; }
+  #vente .ligne-vente > :nth-child(5) { grid-area: demande; }
+  #vente .ligne-vente > :nth-child(6) { grid-area: gains; justify-self: end; }
+  #vente #entete-vente {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #vente { overflow-x: hidden; }
 }
 
 /* Moins d'animations (réglage du système, ou bouton ✨ de la barre du
@@ -2057,6 +2242,14 @@ dialog button.principal:hover { background: #33444a; }
   box-shadow: 0 10px 30px rgba(31, 42, 46, 0.35);
 }
 #admin:not([open]) { width: auto; padding-bottom: 8px; }
+/* Petits écrans : au-dessus de la barre d'onglets (et du tiroir). */
+@media (max-width: 1150px) {
+  #admin {
+    bottom: calc(var(--hauteur-tiroir, 0px) + var(--hauteur-onglets) + var(--hauteur-actualites) + 8px);
+    /* (Ouvert, il ne dépasse pas en haut de l'écran.) */
+    max-height: calc(100vh - var(--hauteur-tiroir, 0px) - var(--hauteur-onglets) - var(--hauteur-actualites) - 70px);
+  }
+}
 #admin summary { cursor: pointer; font-weight: 600; }
 #admin .aide { margin: 6px 0 4px; color: #c9d3d5; font-size: 12px; line-height: 1.35; }
 #admin .section-admin { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }

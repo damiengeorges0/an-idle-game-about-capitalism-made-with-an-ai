@@ -702,6 +702,8 @@ function afficherDetails() {
     afficherDetailsProduit(zone, selection.id);
   }
   rejouerAnimation(zone, "apparait");
+  // Petit écran : une nouvelle sélection ouvre le tiroir Détails (onglets.js).
+  if (typeof suivreSelectionOnglets === "function") suivreSelectionOnglets();
 }
 
 // --- Rien de choisi : le tableau de bord ---

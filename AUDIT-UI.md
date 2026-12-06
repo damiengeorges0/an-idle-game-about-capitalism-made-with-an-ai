@@ -31,6 +31,8 @@ La page fait 3,3 écrans de haut. À l'ouverture, on ne voit presque que le dock
 
 **Piste :** sous 1 150 px, transformer le dock en une seule rangée de vignettes qui défile de côté, juste sous la barre du haut. La maquette remonte alors dans le premier écran. Le menu Vente et le panneau Détails peuvent devenir deux onglets sous la maquette.
 
+**Traité (avec le point 2).** Sous 1 150 px, la maquette prend la page, et une barre d'onglets fixe en bas (🏗️ Construire, 💰 Vendre, 📣 Communication, 🔎 Détails) ouvre un tiroir qui monte du bas, par-dessus le jeu. Retoucher l'onglet ouvert referme le tiroir. Construire est une seule rangée de vignettes qui défile de côté, ouverte au départ. Choisir un bâtiment ou un produit ouvre Détails tout seul. L'onglet Communication porte la pastille des achats à ta portée. À 1024 × 768, toute la maquette tient au-dessus de la rangée Construire.
+
 ### 2. Sur téléphone, la barre du haut cache l'usine et le menu Vente est coupé
 
 À 375 px de large :
@@ -45,6 +47,8 @@ La page fait 3,3 écrans de haut. À l'ouverture, on ne voit presque que le dock
 - sur téléphone, le menu Vente sur deux lignes par produit (nom et stock, puis vente, prix et gains) ;
 - des consignes au doigt (« Touche un bâtiment, puis une case »).
 
+**Traité.** Sous 680 px, la barre du haut tient sur une ligne : l'argent, la jauge, et un bouton ⚙ qui ouvre le son, les animations et la langue. La grille ne déborde plus (cases jusqu'à 16 px sur téléphone), et la page fait juste la largeur de l'écran. Le menu Vente passe sur deux lignes par produit : nom et stock, puis vente, prix et gains. Sur un écran tactile, la consigne de départ parle de toucher. Benji et les messages se posent au-dessus du tiroir ouvert.
+
 ### 3. Les achats de Communication sont cachés en bas du dock
 
 La section Communication est sous le dernier palier de bâtiments. Au palier 4, sur un écran de 1440 × 900, elle commence à 947 px : sous le bas de l'écran, dans un dock qui défile (1 212 px de contenu pour 802 px visibles). Rien n'indique qu'il y a quelque chose plus bas.
@@ -56,7 +60,7 @@ Pourtant, c'est là que se trouvent le greenwashing, la tarification dynamique, 
 - ou donner à Communication sa propre zone, par exemple sous la vitrine ;
 - au minimum, une pastille « nouvel achat disponible » sur le dock.
 
-**Traité.** Les titres de palier du dock sont devenus des boutons (▾ ouvert, ▸ replié) : un clic replie ou rouvre leurs vignettes. Quand un palier s'ouvre, ceux d'au moins deux paliers plus tôt se replient tout seuls (au palier 3, le palier 1 ; au palier 4, les paliers 1 et 2), et le joueur peut les rouvrir. Le titre « Communication » porte une pastille verte avec le nombre d'achats à ta portée (lue « Achats à ta portée : 7 » par les lecteurs d'écran). Au palier 4, en 1440 × 900, la Communication tient maintenant en entier dans l'écran (de 494 à 821 px), et le dock ne défile plus. **Limite :** sous 1 150 px de large, le dock devient une rangée horizontale et la Communication reste à droite, hors de l'écran sur téléphone ; c'est à régler avec les points 1 et 2.
+**Traité.** Les titres de palier du dock sont devenus des boutons (▾ ouvert, ▸ replié) : un clic replie ou rouvre leurs vignettes. Quand un palier s'ouvre, ceux d'au moins deux paliers plus tôt se replient tout seuls (au palier 3, le palier 1 ; au palier 4, les paliers 1 et 2), et le joueur peut les rouvrir. Le titre « Communication » porte une pastille verte avec le nombre d'achats à ta portée (lue « Achats à ta portée : 7 » par les lecteurs d'écran). Au palier 4, en 1440 × 900, la Communication tient maintenant en entier dans l'écran (de 494 à 821 px), et le dock ne défile plus. Sous 1 150 px de large, la Communication a maintenant son propre onglet (voir les points 1 et 2), avec la même pastille.
 
 ### 4. Le menu Vente devient très long
 
@@ -113,4 +117,4 @@ Tant que rien n'est choisi, la colonne de droite montre un grand cadre avec une 
 
 1. **Le point 3 (Communication cachée)** : rapide, et il touche tous les joueurs sur ordinateur.
 2. **Les points 4 et 5** : petits changements, gros gain de lisibilité en fin de partie.
-3. **Les points 1 et 2 (petits écrans)** : c'est le plus gros chantier. C'est à faire avant de publier, si le jeu doit se jouer sur tablette ou sur téléphone.
+3. **Les points 1 et 2 (petits écrans)** : c'est le plus gros chantier. C'est à faire avant de publier, si le jeu doit se jouer sur tablette ou sur téléphone. **Fait.**

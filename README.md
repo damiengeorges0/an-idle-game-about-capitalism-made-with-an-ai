@@ -20,6 +20,7 @@ Une partie dure environ 45 minutes. Elle se termine quand la jauge de pollution 
 - L'usine tourne aussi onglet fermé (jusqu'à 8 h), et la partie est sauvegardée dans le navigateur. Pendant ton absence, elle se met en pause à 95 % de pollution : la fin se joue toujours devant toi.
 - Le bouton 🔊 en haut à droite règle le volume de la musique d'ascenseur et des bruitages, ou coupe tout (sons fabriqués par le navigateur, sans fichier son).
 - Le bouton ✨ en haut à droite règle les animations (comme le système, activées ou désactivées).
+- **Petit écran (tablette, téléphone) :** la maquette prend la page, et une barre d'onglets en bas ouvre Construire, Vendre, Communication ou Détails dans un tiroir. Touche un bâtiment dans Construire, puis une case. Sur téléphone, le son, les animations et la langue sont dans le menu ⚙.
 
 ## Lancer le jeu en local
 
@@ -40,6 +41,7 @@ JavaScript sans framework ni étape de build, commenté en français.
 | `js/sons.js` | Les bruitages et la musique, synthétisés avec Web Audio, et le bouton du son. |
 | `js/grille.js` | La maquette en 3D (CSS, une div par case) et les gestes à la souris. |
 | `js/panneaux.js` | Dock des bâtiments, Communication, menu Vente, panneau Détails. |
+| `js/onglets.js` | La disposition des petits écrans : barre d'onglets en bas, tiroirs, menu ⚙. |
 | `style.css` | L'habillage, la 3D et les animations. |
 | `img/batiments/` | Les dessins des bâtiments (une image par bâtiment, fond transparent). |
 | `outils/batiments_blender.py` | Le script Blender qui fabrique ces dessins (modèles, matières, rendu) et mesure leurs repères. |

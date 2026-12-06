@@ -154,7 +154,18 @@ function ajusterTailleCases() {
   const place = Math.min(scene.clientWidth || 700, 900);
   // (largeur + 1,6) : on garde de la place pour l'herbe, les arbres et la
   // rivière autour du plateau (monde.js).
-  const taille = Math.max(30, Math.min(86, Math.floor(place * 0.94 / ((largeur + 1.6) * 1.414))));
+  // (Au moins 30 px, sauf sur un téléphone : une grande grille y
+  // déborderait de l'écran. 16 px au plus petit.)
+  const minimum = place < 500 ? 16 : 30;
+  let taille = Math.min(86, Math.floor(place * 0.94 / ((largeur + 1.6) * 1.414)));
+  // Petit écran (onglets.js) : la maquette tient aussi en hauteur, sous
+  // la barre du haut et au-dessus de la barre d'onglets (sa hauteur vaut
+  // environ cases × 0,74 + 1,6 cases, voir #scene dans style.css).
+  if (typeof ecranEtroit !== "undefined" && ecranEtroit.matches) {
+    const hauteur = window.innerHeight - 180;
+    taille = Math.min(taille, Math.floor(hauteur / (largeur * 0.74 + 1.6)));
+  }
+  taille = Math.max(minimum, taille);
   scene.style.setProperty("--taille-case", taille + "px");
   scene.style.setProperty("--cases", largeur);
   scene.classList.toggle("petites-cases", taille < 48);
@@ -336,7 +347,7 @@ function debutGeste(evenement) {
   } else if (lireCase(etatJeu, c.x, c.y)) {
     geste = { mode: "deplacer", depart: c, arrivee: c, pointeur: evenement.pointerId };
   } else {
-    afficherAide(T.aideDepart); // clic sur une case vide sans outil
+    afficherAide(texteAideDepart()); // clic sur une case vide sans outil (interface.js)
     return;
   }
   mettreAJourGrille();

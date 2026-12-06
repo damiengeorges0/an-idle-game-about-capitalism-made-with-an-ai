@@ -403,6 +403,11 @@ function afficherBilan(bilan) {
 }
 
 
+// La consigne de départ : au doigt, elle parle de toucher plutôt que de glisser.
+function texteAideDepart() {
+  return window.matchMedia("(pointer: coarse)").matches ? T.aideDepartDoigt : T.aideDepart;
+}
+
 // L'écran de fin de partie est dans fin.js (afficherFin).
 
 
@@ -461,7 +466,9 @@ function initialiserInterface(etat, palierDejaAnnonce) {
   construireActualites(); // actualites.js
   construireVente();    // panneaux.js
   afficherDetails();    // panneaux.js
-  afficherAide(T.aideDepart);
+  construireOnglets();  // onglets.js (petits écrans)
+  // (Au doigt, la consigne parle de toucher plutôt que de glisser.)
+  afficherAide(texteAideDepart());
   palierAffiche = palierDejaAnnonce;
 
   // Échap repose l'outil choisi.
@@ -664,6 +671,7 @@ function mettreAJourAffichage() {
   mettreAJourActualites();   // actualites.js
   mettreAJourVente();        // panneaux.js
   mettreAJourTableauDeBord(); // panneaux.js (après la Vente : elle compte les gains)
+  mettreAJourOnglets();      // onglets.js (après la Communication : il recopie sa pastille)
   mettreAJourProgression();  // panneaux.js
   mettreAJourEvenement();
   mettreAJourSon();          // sons.js

@@ -6,15 +6,15 @@
   <!-- Couleur de la barre du navigateur sur téléphone : le ciel du jeu. -->
   <meta name="theme-color" content="#bcd6dc">
   <title>An idle game about capitalism made with an AI</title>
-  <!-- « ?v=70 » : numéro de version. À augmenter à chaque mise à jour du jeu,
+  <!-- « ?v=77 » : numéro de version. À augmenter à chaque mise à jour du jeu,
        pour que les navigateurs reprennent les nouveaux fichiers au lieu de
        garder les anciens en mémoire (sinon un vieux style.css avec un
        nouveau JavaScript peut casser l'affichage). -->
-  <link rel="stylesheet" href="style.css?v=70">
+  <link rel="stylesheet" href="style.css?v=77">
   <!-- L'icône du site : Benji, le conseiller (img/logo.svg ; la version
        PNG pour l'écran d'accueil des téléphones). -->
-  <link rel="icon" href="img/logo.svg?v=70" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="img/logo-180.png?v=70">
+  <link rel="icon" href="img/logo.svg?v=77" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/logo-180.png?v=77">
 </head>
 <body>
   <!-- Lien d'évitement : au clavier, le premier Tab propose d'aller
@@ -72,6 +72,8 @@
       <span id="evenement"></span>
     </div>
 
+    <!-- Sur téléphone, les réglages sont rangés dans un menu ⚙ (onglets.js) -->
+    <button id="bouton-reglages" class="compteur"></button>
     <!-- Les réglages, groupés (sur petit écran, ils passent à la ligne ensemble) -->
     <div id="reglages">
       <!-- Son : le bouton ouvre le panneau des volumes (sons.js) -->
@@ -135,6 +137,10 @@
       <div id="info"></div>
     </aside>
   </main>
+
+  <!-- Petits écrans : la barre d'onglets du bas, qui ouvre le dock, le
+       menu Vente, la Communication ou les Détails en tiroir (onglets.js). -->
+  <nav id="onglets"></nav>
 
   <!-- Le bandeau d'actualités, tout en bas (actualites.js). « marquee » :
        les lecteurs d'écran ne lisent pas chaque changement tout seuls. -->
@@ -260,23 +266,24 @@
   </dialog>
 
   <!-- Les scripts, dans cet ordre : chacun utilise ceux d'avant. -->
-  <script src="js/data.js?v=70"></script>
-  <script src="js/anglais.js?v=70"></script> <!-- les textes en anglais -->
-  <script src="js/langue.js?v=70"></script>  <!-- choisit la langue (avant tout le reste) -->
-  <script src="js/etat.js?v=70"></script>
-  <script src="js/moteur.js?v=70"></script>
-  <script src="js/sauvegarde.js?v=70"></script>
-  <script src="js/interface.js?v=70"></script>
-  <script src="js/effets.js?v=70"></script>
-  <script src="js/sons.js?v=70"></script>
-  <script src="js/grille.js?v=70"></script>
-  <script src="js/panneaux.js?v=70"></script>
-  <script src="js/vitrine.js?v=70"></script>
-  <script src="js/conseiller.js?v=70"></script>
-  <script src="js/monde.js?v=70"></script>
-  <script src="js/actualites.js?v=70"></script>
-  <script src="js/fin.js?v=70"></script>
-  <script src="js/main.js?v=70"></script>
-  <script src="js/admin.js?v=70"></script> <!-- seulement avec « ?admin » dans l'adresse -->
+  <script src="js/data.js?v=77"></script>
+  <script src="js/anglais.js?v=77"></script> <!-- les textes en anglais -->
+  <script src="js/langue.js?v=77"></script>  <!-- choisit la langue (avant tout le reste) -->
+  <script src="js/etat.js?v=77"></script>
+  <script src="js/moteur.js?v=77"></script>
+  <script src="js/sauvegarde.js?v=77"></script>
+  <script src="js/interface.js?v=77"></script>
+  <script src="js/effets.js?v=77"></script>
+  <script src="js/sons.js?v=77"></script>
+  <script src="js/grille.js?v=77"></script>
+  <script src="js/panneaux.js?v=77"></script>
+  <script src="js/vitrine.js?v=77"></script>
+  <script src="js/conseiller.js?v=77"></script>
+  <script src="js/monde.js?v=77"></script>
+  <script src="js/actualites.js?v=77"></script>
+  <script src="js/fin.js?v=77"></script>
+  <script src="js/onglets.js?v=77"></script>
+  <script src="js/main.js?v=77"></script>
+  <script src="js/admin.js?v=77"></script> <!-- seulement avec « ?admin » dans l'adresse -->
 </body>
 </html>
