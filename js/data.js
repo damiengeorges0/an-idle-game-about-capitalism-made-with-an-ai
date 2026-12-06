@@ -1217,6 +1217,8 @@ const DONNEES = {
     aideVente: "Les produits cochés sont vendus automatiquement, dans la limite de la demande. Plus le prix est haut, moins les clients achètent. Clique sur un nom pour sa fabrication et ses nouvelles versions.",
     produit: "Produit",
     quantite: "Stock",
+    matieresEtComposants: "Matières et composants ({n})",
+    aideMatieresRepliees: "Clique pour montrer ou cacher les matières et composants. Ceux que tu vends restent toujours visibles.",
     vendre: "Vendre",
     prix: "Prix",
     demande: "Demande",
@@ -1231,7 +1233,7 @@ const DONNEES = {
     aidePrixAuto: "<p><strong>Prix automatique</strong></p><p>Le prix monte quand le stock se vide et baisse quand il s'accumule : tout ce que tu produis se vend, au prix le plus haut possible. Un clic sur − ou + reprend la main.</p>",
     gains: "Gains",
     gainsNuls: "–", // aucune vente ces dernières secondes
-    aideMarge: "Demande = ce que les clients achètent par seconde à ce prix. Gains = argent que rapportent chaque seconde les ventes de ce produit (moyenne des dernières secondes). Au survol : la marge par unité (prix − valeur des ingrédients) ; si elle est négative, mieux vaut vendre les ingrédients.",
+    aideMarge: "Demande = ce que les clients achètent par seconde à ce prix. Gains = argent que rapportent chaque seconde les ventes de ce produit (moyenne des dernières secondes). Au survol : la marge par unité (prix − valeur des ingrédients) ; si elle est négative, mieux vaut vendre les ingrédients (ouvre « Matières et composants » en bas du tableau).",
     bonusDemandeTotal: "Demande de tous les produits : +{n} % (marketing et image de marque).",
     detailPrix: "{n} % du prix de base",
     detailMarge: "Marge par unité : {marge} (ingrédients : {cout} {monnaie})",

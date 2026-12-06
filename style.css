@@ -907,6 +907,11 @@ button:disabled { cursor: default; }
   background: rgba(255, 255, 255, 0.78);
 }
 .etiquette.vitesse-case { padding: 1px 4px; font-size: 9px; }
+/* Les ▲ (bâtiment accéléré) seulement quand on choisit où construire :
+   le reste du temps, la grille ne montre que les ▼, les problèmes à
+   régler (sinon une grande usine se couvre de pastilles). La vitesse
+   reste dans l'infobulle et dans Détails. */
+body:not(.outil-construire) .etiquette.vitesse-case.rapide { display: none; }
 .petites-cases .etiquette { font-size: 9px; padding: 1px 4px; }
 .rapide { color: var(--billet-texte); }
 .lent { color: var(--alarme); }
@@ -1074,6 +1079,11 @@ button:disabled { cursor: default; }
 .ligne-vente.eteinte { color: var(--encre-douce); }
 .ligne-vente.eteinte .icone-produit { opacity: 0.6; }
 .ligne-vente.choisi { background: rgba(31, 42, 46, 0.08); }
+.ligne-vente[hidden] { display: none; } /* (sinon « display: grid » l'emporterait) */
+/* Ligne-titre « Matières et composants » : sur toute la largeur. */
+.ligne-vente.titre-groupe { display: block; padding-top: 6px; }
+.ligne-vente.titre-groupe:hover { background: none; }
+.ligne-vente.titre-groupe .separateur { margin: 0; }
 .ligne-vente.type-fini .nom-produit { font-weight: 600; }
 /* Achat « Label vert » : un petit label à côté de chaque produit fini. */
 .label-vert .ligne-vente.type-fini .nom-produit::after { content: " 🏷️"; font-size: 0.85em; }

@@ -66,6 +66,8 @@ En fin de partie, le tableau a 27 lignes. Il commence à 539 px sur un écran de
 - deux groupes : « Produits finis » toujours ouverts, et « Matières et composants (14) » repliés par défaut ;
 - ou mettre en haut les produits en vente.
 
+**Traité.** Les produits finis sont en haut du tableau. En dessous, une ligne-titre « Matières et composants (17) » replie les autres, et elle est repliée au départ. Une matière mise en vente reste toujours visible, et une matière dont on vient d'arrêter la vente reste là jusqu'au prochain clic sur le titre, pour pouvoir la recocher. Au palier 4, le tableau passe de 28 lignes à 11, et de 1 033 px de haut à 446 px.
+
 ### 5. Les étiquettes de vitesse encombrent une grande usine
 
 Sur une grille 12 × 12, 77 pastilles ▲ ou ▼ restent affichées en permanence au-dessus des bâtiments. Elles sont écrites en 9 px, donc illisibles, et elles cachent les bâtiments et les icônes de ce qu'ils fabriquent. Sur téléphone, la maquette devient un nuage de pastilles.
@@ -73,6 +75,8 @@ Sur une grille 12 × 12, 77 pastilles ▲ ou ▼ restent affichées en permanenc
 **Pistes :**
 - n'afficher que les ▼ (les problèmes à régler) ;
 - ou afficher les ▲ et les ▼ seulement quand un outil est choisi, ou au survol d'un bâtiment.
+
+**Traité.** La grille ne montre plus que les ▼ (les bâtiments ralentis, à régler). Les ▲ reviennent quand on choisit un bâtiment à construire, et la vitesse reste dans l'infobulle et dans le panneau Détails. Au palier 4, la grille montre 34 pastilles au lieu de 77.
 
 ### 6. Un bilan d'absence vide
 

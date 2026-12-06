@@ -426,9 +426,17 @@ function construireVente() {
   const corps = document.getElementById("lignes-vente");
   corps.innerHTML = "";
 
-  for (const idProduit in DONNEES.produits) {
+  // Les produits finis d'abord, puis les matières et composants, sous un
+  // titre qui les replie (voir matieresRepliees).
+  const debloques = Object.keys(DONNEES.produits).filter(function (idProduit) {
+    return DONNEES.produits[idProduit].palier <= etatJeu.palier;
+  });
+  const finis = debloques.filter(function (idProduit) { return DONNEES.produits[idProduit].type === "fini"; });
+  const autres = debloques.filter(function (idProduit) { return DONNEES.produits[idProduit].type !== "fini"; });
+
+  for (const idProduit of finis.concat(autres)) {
     const produit = DONNEES.produits[idProduit];
-    if (produit.palier > etatJeu.palier) continue; // pas encore débloqué
+    if (idProduit === autres[0]) corps.appendChild(creerTitreMatieres(autres, colonnes.length));
 
     const ligne = document.createElement("div");
     ligne.className = "ligne-vente type-" + produit.type;
@@ -490,6 +498,8 @@ function construireVente() {
       etatJeu.aVendre[idProduit] = caseACocher.checked;
       // Plus de vente : plus de prix automatique non plus.
       if (!caseACocher.checked) delete etatJeu.prixAuto[idProduit];
+      // (Groupe replié : la ligne reste là, voir matieresGardees.)
+      if (!caseACocher.checked) matieresGardees.add(idProduit);
       mettreAJourVente();
     };
 
@@ -506,6 +516,46 @@ function construireVente() {
       return remplir(T.detailMarge, { marge: (marge > 0 ? "+" : "") + formaterArgent(marge), cout: cout });
     });
   }
+}
+
+// Les matières et composants du menu Vente sont-ils repliés ? Au début,
+// oui : ce sont les produits finis qui rapportent. Une matière mise en
+// vente reste visible même repliée. (Pas sauvegardé : un réglage d'affichage.)
+let matieresRepliees = true;
+// Matières dont le joueur vient d'arrêter la vente, groupe replié : leur
+// ligne reste visible (elle ne disparaît pas sous la souris, on peut
+// recocher) jusqu'au prochain clic sur le titre.
+const matieresGardees = new Set();
+
+// La ligne-titre « Matières et composants (14) » : un bouton qui replie
+// ou rouvre ces lignes (▾ ouvert, ▸ replié, comme les paliers du dock).
+// matieres : les identifiants des produits du groupe ; nombreColonnes :
+// celles du tableau (la seule cellule de la ligne les couvre toutes).
+function creerTitreMatieres(matieres, nombreColonnes) {
+  const ligne = document.createElement("div");
+  ligne.className = "ligne-vente titre-groupe";
+  ligne.setAttribute("role", "row");
+  const cellule = document.createElement("span");
+  cellule.setAttribute("role", "cell");
+  // (Pour les lecteurs d'écran : une cellule sur toute la largeur.)
+  cellule.setAttribute("aria-colspan", String(nombreColonnes));
+  const bouton = document.createElement("button");
+  bouton.className = "separateur repliable";
+  bouton.id = "titre-matieres";
+  bouton.textContent = remplir(T.matieresEtComposants, { n: matieres.length });
+  // Les lignes que ce bouton montre ou cache (comme les titres du dock).
+  bouton.setAttribute("aria-controls", matieres.map(function (id) { return "ligne-" + id; }).join(" "));
+  bouton.setAttribute("aria-expanded", String(!matieresRepliees));
+  definirInfobulle(bouton, function () { return T.aideMatieresRepliees; });
+  bouton.onclick = function () {
+    matieresRepliees = !matieresRepliees;
+    matieresGardees.clear();
+    bouton.setAttribute("aria-expanded", String(!matieresRepliees));
+    mettreAJourVente();
+  };
+  cellule.appendChild(bouton);
+  ligne.appendChild(cellule);
+  return ligne;
 }
 
 // Gains par seconde de chaque produit. Le moteur compte l'argent rapporté
@@ -593,6 +643,11 @@ function mettreAJourVente() {
     // Ligne éteinte : ni stock ni vente.
     const ligne = document.getElementById("ligne-" + idProduit);
     ligne.classList.toggle("eteinte", stock === 0 && !aVendre);
+    // Matières repliées : seules celles en vente restent visibles.
+    const cachee = matieresRepliees && DONNEES.produits[idProduit].type !== "fini" && !aVendre &&
+      !matieresGardees.has(idProduit) &&
+      !(selection && selection.genre === "produit" && selection.id === idProduit); // (le produit choisi reste là)
+    if (ligne.hidden !== cachee) ligne.hidden = cachee;
     ligne.classList.toggle("en-vente", aVendre);
     ligne.classList.toggle("choisi", !!(selection && selection.genre === "produit" && selection.id === idProduit));
   }
